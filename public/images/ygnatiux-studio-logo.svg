@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg-obsidian" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#1A1D24" />
+      <stop offset="55%" stop-color="#0E1014" />
+      <stop offset="100%" stop-color="#07080A" />
+    </radialGradient>
+
+    <linearGradient id="magazine-gloss" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.11" />
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.03" />
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.00" />
+      <stop offset="52%" stop-color="#D4AF37" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.35" />
+    </linearGradient>
+
+    <radialGradient id="zen-aura" cx="50%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.14" />
+      <stop offset="70%" stop-color="#D4AF37" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="gold-metallic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDF0C2" />
+      <stop offset="28%" stop-color="#DFB85C" />
+      <stop offset="52%" stop-color="#FFF4D4" />
+      <stop offset="76%" stop-color="#B98A2E" />
+      <stop offset="100%" stop-color="#8A6218" />
+    </linearGradient>
+
+    <linearGradient id="silver-metallic" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#CBD5E1" />
+      <stop offset="30%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#E2E8F0" />
+      <stop offset="80%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+
+    <filter id="metallic-grain" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="14" result="noise" />
+      <feColorMatrix type="matrix" values="
+        1 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        0 0 0 0.14 0" in="noise" result="softNoise" />
+      <feComposite operator="in" in="softNoise" in2="SourceGraphic" result="texturedNoise" />
+      <feBlend mode="overlay" in="SourceGraphic" in2="texturedNoise" />
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg-obsidian)" />
+  <rect width="1024" height="1024" fill="url(#magazine-gloss)" />
+  <circle cx="512" cy="495" r="380" fill="url(#zen-aura)" />
+
+  <path d="M 0,0 L 1024,0 L 1024,260 Q 512,380 0,210 Z" fill="#FFFFFF" opacity="0.025" />
+
+  <circle cx="512" cy="512" r="356" fill="none" stroke="url(#gold-metallic)" stroke-width="0.9" opacity="0.22" />
+
+  <g transform="translate(512, 494)">
+    <path d="M -52,-98 A 56,56 0 1,1 52,-98" fill="none" stroke="url(#gold-metallic)" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+
+    <text x="0" y="-8" text-anchor="middle" font-family="'Cinzel', 'Cormorant Garamond', 'Optima', 'Didot', 'Times New Roman', serif" font-size="88" font-weight="400" letter-spacing="11" fill="url(#gold-metallic)" filter="url(#metallic-grain)">
+      YGNATIUX
+    </text>
+
+    <line x1="-175" y1="22" x2="175" y2="22" stroke="url(#silver-metallic)" stroke-width="1" opacity="0.50" />
+
+    <text x="8" y="0" text-anchor="middle" transform="translate(0, 78) scale(0.92, 1.32)" font-family="'Bahnschrift', 'DIN Alternate', 'Segoe UI', 'Helvetica Neue', sans-serif" font-size="38" font-weight="400" letter-spacing="16" fill="url(#silver-metallic)" filter="url(#metallic-grain)">
+      STUDIO
+    </text>
+  </g>
+</svg>
