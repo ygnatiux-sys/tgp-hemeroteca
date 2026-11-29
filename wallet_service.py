@@ -63,7 +63,7 @@ def create_save_jwt(sa_info: dict) -> str:
         "classId": CLASS_ID,
         "logo": {
             "sourceUri": {
-                "uri": "https://ygnatiuxstudio.pages.dev/images/ygnatiux-studio-logo.png"
+                "uri": "https://ygnatiuxstudio.pages.dev/ygnatiux-studio-logo.png"
             },
             "contentDescription": {
                 "defaultValue": {

@@ -113,6 +113,7 @@ export const tgpIntegrations = [
 export const tgpViteConfig = {
   plugins: [tailwindcss()],
   build: {
+    sourcemap: false,
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
       onwarn(warning, warn) {
