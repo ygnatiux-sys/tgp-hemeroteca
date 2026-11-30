@@ -106,4 +106,19 @@ El agente debe entender que la doctrina y el estilo de Xavier Benítez constituy
    - **Prohibida la tibieza burocrática:** Jamás usar *"en conclusión"*, *"es importante destacar"*, *"cabe mencionar"* ni listados mecánicos sin nervio narrativo.
 
 
+# PROTOCOLO DE SÍNTESIS DE VOZ Y GUIONES DE AUDIO (TGP PODCASTS Y RSS)
+
+Para la generación de audios de la serie "Enigmas del Pasado" y el feed RSS con Google Cloud Text-to-Speech:
+1. **Configuración del Motor de Voz:**
+   - **Voz / Modelo:** `es-ES-Studio-F` (Familia Studio, registro masculino documental)
+   - **Idioma:** `es-ES`
+   - **Velocidad (`speakingRate`):** `0.96` (pausado, peso documental)
+   - **Tono (`pitch`):** `-1.0` (un punto más grave que el neutro `0.0`)
+   - **Formato:** `MP3`
+2. **Regla Obligatoria de Imperativo Rioplatense Argentino:**
+   - Aunque el sintetizador use la fonética de `es-ES-Studio-F`, la redacción del guion DEBE mantener estrictamente el modo imperativo argentino con voseo (*"visitá"*, *"explorá"*, *"ingresá"*, *"comprobá"* en lugar de *"visita"* o *"explora"*).
+   - Queda estrictamente PROHIBIDO castellanizar los verbos al español peninsular. La voz editorial de Xavier Benítez es rioplatense innegociable en todos los guiones, cierres y llamadas a la acción.
+
+
+
 

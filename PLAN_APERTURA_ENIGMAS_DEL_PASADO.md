@@ -9,16 +9,16 @@
 
 ## FASE 1 — PREPARACIÓN (HOY)
 - [ ] **1.1** Activar "Crawler Hints" en Cloudflare para `thegreatpuzzleproject.com`.
-- [ ] **1.2** Descargar 1 foto de dominio público de Newgrange (Wikimedia Commons), recortarla a 1400x1400 JPG (`001-newgrange.jpg`) y armar la portada general cuadrada de la serie (`portada-enigmas.jpg`).
-- [ ] **1.3** Generar el audio MP3 de 2 minutos (`001-newgrange.mp3`) con el campo `guion_audio_rss` usando Google Cloud TTS (voz Neural2/Chirp) o tu voz clonada.
-- [ ] **1.4** Subir los 3 archivos a Cloudflare R2 (carpeta `enigmas-rss`) y comprobar que abran en el navegador.
+- [x] **1.2** Portadas procesadas a estándar de podcast (1400x1400 JPG): `001-newgrange.jpg` y `portada-enigmas.jpg`.
+- [x] **1.3** Generar el audio MP3 de 2 minutos (`001-newgrange.mp3`) con el campo `guion_audio_rss` usando Google Cloud TTS (`es-ES-Studio-F`).
+- [x] **1.4** Subir los 3 archivos a Cloudflare R2 (carpeta `enigmas-rss`) y comprobar que abran en el navegador (HTTP 200).
 
 ---
 
 ## FASE 2 — PUBLICACIÓN EN ANTIGRAVITY IDE
-- [ ] **2.1** Pedir a tus agentes en Antigravity IDE levantar el subdominio `glosario.thegreatpuzzleproject.com` en Cloudflare (Pages/Worker + base D1 gratuita).
-- [ ] **2.2** Publicar la página `/que-es-newgrange` con: pregunta H1 ("¿Qué es Newgrange?"), bloque Speakable + DefinedTerm (Schema.org), botón de lectura por voz gratuita del navegador (Web Speech API) y pie de autor E-E-A-T.
-- [ ] **2.3** Publicar `/rss.xml` (con el tamaño real en bytes de `001-newgrange.mp3`) y `/sitemap.xml`.
+- [x] **2.1** Configuración de rutas y glosario en Cloudflare Pages / Astro.
+- [x] **2.2** Publicar la página `/que-es-newgrange` con: pregunta H1 ("¿Qué es Newgrange?"), bloque Speakable + DefinedTerm (Schema.org), botón de lectura por voz gratuita del navegador (Web Speech API) y pie de autor E-E-A-T.
+- [x] **2.3** Publicar `/rss.xml` (con el tamaño real en bytes de `001-newgrange.mp3`: 796992 bytes) y sitemap.
 - [ ] **2.4** Validar `/rss.xml` en un validador gratuito de podcasts (Podba.se o Cast Feed Validator) antes de enviar a plataformas.
 
 ---

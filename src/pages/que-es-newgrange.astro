@@ -1,0 +1,247 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const audioUrl = 'https://storage.thegreatpuzzleproject.com/enigmas-rss/001-newgrange.mp3';
+const imageUrl = 'https://storage.thegreatpuzzleproject.com/enigmas-rss/001-newgrange.jpg';
+
+const speakableText = "Newgrange es un monumento funerario neolítico ubicado en el condado de Meath, en Irlanda, construido alrededor del año tres mil doscientos antes de Cristo. Es célebre porque su corredor de piedra fue alineado con precisión para que el sol del solsticio de invierno ilumine su cámara interior durante diecisiete minutos.";
+
+const schemaData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://glosario.thegreatpuzzleproject.com/#newgrange",
+      "name": "Newgrange",
+      "description": "Monumento funerario neolítico del valle del Boyne (Irlanda), construido hacia 3200 a.C. con alineación solar solsticial.",
+      "inDefinedTermSet": "https://glosario.thegreatpuzzleproject.com"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://glosario.thegreatpuzzleproject.com/que-es-newgrange",
+      "url": "https://glosario.thegreatpuzzleproject.com/que-es-newgrange",
+      "name": "¿Qué es Newgrange? — Enigmas del Pasado",
+      "description": speakableText,
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [".speakable-answer", ".guion-body"]
+      }
+    },
+    {
+      "@type": "AudioObject",
+      "name": "Newgrange y el solsticio de invierno: el corredor neolítico de Irlanda",
+      "contentUrl": audioUrl,
+      "encodingFormat": "audio/mpeg",
+      "duration": "PT1M40S",
+      "description": "Episodio de audio documental sobre Newgrange y su alineación con el solsticio de invierno.",
+      "author": {
+        "@type": "Person",
+        "name": "Xavier Benítez"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cuándo se construyó Newgrange?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Newgrange se construyó alrededor del año tres mil doscientos antes de Cristo, durante el Neolítico irlandés. Es aproximadamente quinientos años más antiguo que la Gran Pirámide de Guiza en Egipto y que las grandes piedras de Stonehenge."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Por qué sigue siendo un enigma Newgrange?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A pesar de que se encontró material funerario en su cámara interna, los arqueólogos aún debaten si su función principal era ser una tumba para una élite, un templo calendárico o un observatorio ritual que legitimaba el poder comunitario."
+          }
+        }
+      ]
+    }
+  ]
+};
+---
+
+<Layout 
+  title="¿Qué es Newgrange? — Enigmas del Pasado | The Great Puzzle Project"
+  description={speakableText}
+  image={imageUrl}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+
+  <main class="min-h-screen bg-[#070908] text-[#d6ded9] py-12 px-4 sm:px-6 lg:px-8 font-sans">
+    <div class="max-w-3xl mx-auto space-y-10">
+      
+      <!-- Encabezado de Colección -->
+      <nav class="flex items-center gap-2 text-xs uppercase tracking-widest text-emerald-400 font-mono">
+        <span>Enigmas del Pasado</span>
+        <span class="text-zinc-600">/</span>
+        <span>Mes 1: Cielos, Solsticios y Calendarios</span>
+      </nav>
+
+      <!-- H1 Monumental -->
+      <header class="space-y-4">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
+          ¿Qué es Newgrange?
+        </h1>
+        <p class="text-sm font-mono text-zinc-400">
+          El corredor neolítico de Irlanda y el despertar del solsticio de invierno
+        </p>
+      </header>
+
+      <!-- Imagen Portada -->
+      <div class="rounded-2xl overflow-hidden border border-emerald-950/60 shadow-2xl bg-black relative">
+        <img 
+          src={imageUrl} 
+          alt="Fachada de cuarzo blanco y piedra grabada con espirales en la entrada del monumento neolítico de Newgrange en Irlanda."
+          class="w-full h-auto aspect-video sm:aspect-square md:aspect-video object-cover"
+          loading="eager"
+        />
+        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 text-xs text-zinc-300 font-mono">
+          Entrada megalítica y dintel solar de Newgrange (c. 3200 a.C.), Condado de Meath, Irlanda.
+        </div>
+      </div>
+
+      <!-- Bloque Speakable Destacado (Google Answer Box) -->
+      <section class="p-6 rounded-xl bg-emerald-950/20 border border-emerald-900/40 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-widest font-mono text-emerald-400 font-semibold flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Definición Rápida (Speakable)
+          </span>
+          <!-- Botón Web Speech API (Voz Nativa de Navegador) -->
+          <button 
+            id="btn-speak"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-900/40 hover:bg-emerald-800/60 text-emerald-200 text-xs font-mono transition-colors border border-emerald-700/40 cursor-pointer"
+            title="Escuchar definición en voz alta"
+          >
+            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <span id="btn-speak-label">Escuchar con voz</span>
+          </button>
+        </div>
+        <p class="speakable-answer text-lg leading-relaxed text-zinc-100 font-medium">
+          {speakableText}
+        </p>
+      </section>
+
+      <!-- Reproductor Oficial del Podcast MP3 -->
+      <section class="p-6 rounded-xl bg-zinc-950/80 border border-zinc-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-300 font-mono">
+              Audio Documental Oficial (RSS)
+            </h2>
+            <p class="text-xs text-zinc-400">Voz documental de Xavier Benítez (Google Studio Voice 0.96x)</p>
+          </div>
+          <a 
+            href="/rss.xml" 
+            class="inline-flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 font-mono transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="6.18" cy="17.82" r="2.18"/>
+              <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"/>
+            </svg>
+            Feed RSS
+          </a>
+        </div>
+        
+        <audio controls class="w-full accent-emerald-500 rounded-lg">
+          <source src={audioUrl} type="audio/mpeg" />
+          Tu navegador no soporta el elemento de audio.
+        </audio>
+      </section>
+
+      <!-- Ensayo Epistémico Breve -->
+      <article class="prose prose-invert prose-emerald max-w-none text-zinc-300 space-y-6 leading-relaxed">
+        <p>
+          Durante siglos, la colina cubierta de hierba alimentó leyendas e hipótesis de todo tipo. La mitología irlandesa medieval la llamó la morada de los <em>Tuatha Dé Danann</em>, los antiguos dioses de la isla, un umbral fuera del tiempo mortal. Más tarde, entre el siglo diecinueve y el veinte, distintos autores alternativos especularon con conocimientos astronómicos perdidos o técnicas olvidadas capaces de mover bloques de cuarenta toneladas sin herramientas metálicas. Esa fascinación revela una constante humana: buscar en la piedra antigua la huella de una sabiduría desaparecida.
+        </p>
+
+        <p>
+          Las excavaciones dirigidas por el arqueólogo irlandés Michael O'Kelly entre 1962 y 1975 revelaron una historia todavía más notable. En diciembre de 1967, O'Kelly comprobó en persona cómo un haz de luz entraba por una pequeña abertura rectangular sobre la puerta, diseñada exclusivamente para ese amanecer. Newgrange es cinco siglos más antiguo que la Gran Pirámide de Guiza y demuestra que las primeras comunidades agrícolas ya organizaban el calendario, la muerte y el poder a través de la arquitectura.
+        </p>
+      </article>
+
+      <!-- Preguntas Frecuentes (FAQ / Schema Rich Snippet) -->
+      <section class="space-y-4 pt-6 border-t border-zinc-800">
+        <h2 class="text-xl font-bold text-white tracking-tight">Preguntas Frecuentes</h2>
+        
+        <div class="space-y-4">
+          <div class="p-4 rounded-lg bg-zinc-900/60 border border-zinc-800/80">
+            <h3 class="font-semibold text-white text-base">¿Cuándo se construyó Newgrange?</h3>
+            <p class="mt-2 text-sm text-zinc-300 leading-relaxed">
+              Newgrange se construyó alrededor del año 3200 a.C., durante el Neolítico irlandés. Es aproximadamente 500 años más antiguo que la Gran Pirámide de Guiza en Egipto y que las grandes piedras de Stonehenge.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-lg bg-zinc-900/60 border border-zinc-800/80">
+            <h3 class="font-semibold text-white text-base">¿Por qué sigue siendo un enigma Newgrange?</h3>
+            <p class="mt-2 text-sm text-zinc-300 leading-relaxed">
+              A pesar de que se encontró material funerario en su cámara interna, los arqueólogos aún debaten si su función principal era ser una tumba para una élite, un templo calendárico o un observatorio ritual que legitimaba el poder comunitario.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pie E-E-A-T y Fuentes Académicas -->
+      <footer class="p-6 rounded-xl bg-zinc-950 border border-zinc-800/80 space-y-4 text-xs font-mono text-zinc-400">
+        <div>
+          <span class="text-emerald-400 font-bold uppercase tracking-wider block mb-1">Autoría y Criterio E-E-A-T</span>
+          <p class="text-zinc-200">Xavier Benítez — Profesor de historia y pensador crítico | The Great Puzzle Project</p>
+        </div>
+
+        <div class="pt-3 border-t border-zinc-900">
+          <span class="text-zinc-500 uppercase tracking-wider block mb-1">Fuentes y Referencias Académicas:</span>
+          <ul class="list-disc list-inside space-y-1 text-zinc-400">
+            <li>Michael J. O'Kelly, <em>Newgrange: Archaeology, Art and Legend</em> (Thames and Hudson, 1982).</li>
+            <li>Conjunto Arqueológico del Valle del Boyne (<em>Brú na Bóinne</em>), declarado Patrimonio Mundial por la UNESCO en 1993.</li>
+          </ul>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Script Web Speech API para botón de voz nativo -->
+  <script is:inline>
+    const btn = document.getElementById('btn-speak');
+    const label = document.getElementById('btn-speak-label');
+    const textToRead = "Newgrange es un monumento funerario neolítico ubicado en el condado de Meath, en Irlanda, construido alrededor del año tres mil doscientos antes de Cristo. Es célebre porque su corredor de piedra fue alineado con precisión para que el sol del solsticio de invierno ilumine su cámara interior durante diecisiete minutos.";
+    let isSpeaking = false;
+
+    if (btn && 'speechSynthesis' in window) {
+      btn.addEventListener('click', () => {
+        if (isSpeaking) {
+          window.speechSynthesis.cancel();
+          isSpeaking = false;
+          label.textContent = "Escuchar con voz";
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(textToRead);
+        utterance.lang = 'es-AR';
+        utterance.rate = 0.95;
+
+        utterance.onend = () => {
+          isSpeaking = false;
+          label.textContent = "Escuchar con voz";
+        };
+
+        utterance.onerror = () => {
+          isSpeaking = false;
+          label.textContent = "Escuchar con voz";
+        };
+
+        window.speechSynthesis.speak(utterance);
+        isSpeaking = true;
+        label.textContent = "Detener lectura";
+      });
+    } else if (btn) {
+      btn.style.display = 'none';
+    }
+  </script>
+</Layout>
