@@ -1,19 +1,22 @@
 import type { APIRoute } from 'astro';
 
-export const prerender = false;
+export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" 
-  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" 
+<rss version="2.0"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
   xmlns:content="http://purl.org/rss/1.0/modules/content/"
-  xmlns:atom="http://www.w3.org/2005/Atom">
+  xmlns:atom="http://www.w3.org/2005/Atom"
+  xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
     <atom:link href="https://thegreatpuzzleproject.com/rss.xml" rel="self" type="application/rss+xml" />
     <title>Enigmas del Pasado</title>
     <link>https://thegreatpuzzleproject.com</link>
     <language>es-AR</language>
     <copyright>© 2026 The Great Puzzle Project</copyright>
+    <podcast:guid>e8da89ac-c98f-5c63-a1f3-0e5910b988b2</podcast:guid>
+    <podcast:locked owner="contact@thegreatpuzzleproject.com">no</podcast:locked>
     <itunes:author>Xavier Benítez</itunes:author>
     <description>Serie documental en audio y fichas epistémicas breves sobre arqueología, solsticios, anomalías materiales y calendarios ancestrales. Producido por The Great Puzzle Project.</description>
     <itunes:type>episodic</itunes:type>
@@ -50,7 +53,7 @@ export const GET: APIRoute = async () => {
     status: 200,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'public, max-age=3600, s-maxage=86400',
     },
   });
 };
