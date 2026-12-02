@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Green Puzzle Project — El Gran Puzzle Natural</title>
+  <meta name="description" content="Expediciones editoriales, fauna silvestre, selvas tropicales y crónicas sonoras de naturaleza por The Great Puzzle Project." />
+  <link rel="canonical" href="https://green.thegreatpuzzleproject.com/" />
+  <link rel="alternate" type="application/rss+xml" title="The Green Puzzle RSS" href="https://audio.thegreatpuzzleproject.com/green-puzzle/rss.xml" />
+  <style>
+    :root {
+      --canopy:#0d281c; --forest:#174731; --jungle:#246b46; --fern:#3c8f5c;
+      --paper:#f4efe2; --khaki:#e6dcc4; --sand:#cbb991;
+      --mango:#f2a900; --ochre:#df7c12; --ink:#1b241c; --muted:#4b5a4c;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; line-height:1.65; }
+    .topbar { background:var(--canopy); color:var(--paper); border-bottom:4px solid var(--mango); padding:0.9rem 1.25rem; }
+    .topbar-inner { max-width:980px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:0.75rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; letter-spacing:0.14em; text-transform:uppercase; font-weight:700; color:#fff; }
+    .ng-frame { width:18px; height:24px; border:3px solid var(--mango); display:inline-block; flex-shrink:0; }
+    .nav-links { display:flex; gap:0.6rem; flex-wrap:wrap; }
+    .nav-links a { color:var(--khaki); text-decoration:none; font-family:ui-monospace,monospace; font-size:0.75rem; padding:0.3rem 0.65rem; border:1px solid rgba(242,169,0,0.4); border-radius:4px; }
+    .nav-links a:hover { background:var(--mango); color:var(--canopy); font-weight:700; }
+    .hero { background:linear-gradient(180deg, var(--canopy) 0%, var(--forest) 65%, var(--jungle) 100%); color:var(--paper); padding:2.5rem 1.25rem 3rem; }
+    .hero-inner { max-width:980px; margin:0 auto; display:grid; grid-template-columns:1.15fr 1fr; gap:2rem; align-items:center; }
+    @media (max-width:780px) { .hero-inner { grid-template-columns:1fr; } }
+    .expedition-kicker { display:inline-block; background:var(--mango); color:var(--canopy); font-family:ui-monospace,monospace; font-size:0.72rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; padding:0.25rem 0.6rem; border-radius:3px; margin-bottom:0.85rem; }
+    h1 { margin:0 0 0.75rem; font-size:clamp(2.1rem,4.5vw,3.1rem); line-height:1.1; color:#fff; }
+    .hero p { margin:0 0 1.25rem; color:var(--khaki); font-size:1.05rem; }
+    .cta-row { display:flex; gap:0.75rem; flex-wrap:wrap; }
+    .btn-mango { background:var(--mango); color:var(--canopy); text-decoration:none; font-family:ui-monospace,monospace; font-weight:800; font-size:0.82rem; padding:0.65rem 1.1rem; border-radius:4px; text-transform:uppercase; letter-spacing:0.06em; }
+    .btn-mango:hover { background:#ffbe26; }
+    .btn-ghost { border:1.5px solid var(--sand); color:var(--paper); text-decoration:none; font-family:ui-monospace,monospace; font-size:0.82rem; padding:0.62rem 1rem; border-radius:4px; }
+    .btn-ghost:hover { border-color:var(--mango); color:var(--mango); }
+    .photo-box { border:4px solid var(--mango); border-radius:6px; overflow:hidden; box-shadow:0 20px 45px rgba(0,0,0,0.45); background:#081710; }
+    .photo-box img { width:100%; height:auto; display:block; aspect-ratio:16/10; object-fit:cover; }
+    .photo-cap { background:rgba(13,40,28,0.95); padding:0.65rem 0.9rem; font-family:ui-monospace,monospace; font-size:0.72rem; color:var(--khaki); border-top:1px solid rgba(242,169,0,0.35); }
+    main { max-width:980px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+    .section-head { display:flex; align-items:baseline; justify-content:space-between; border-bottom:2px solid var(--jungle); padding-bottom:0.5rem; margin-bottom:1.5rem; gap:1rem; flex-wrap:wrap; }
+    .section-head h2 { margin:0; font-size:1.45rem; color:var(--canopy); }
+    .section-head span { font-family:ui-monospace,monospace; font-size:0.76rem; color:var(--ochre); font-weight:700; text-transform:uppercase; letter-spacing:0.1em; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.15rem; }
+    .field-card { background:var(--khaki); border:1px solid var(--sand); border-left:5px solid var(--jungle); border-radius:6px; padding:1.25rem; color:var(--ink); }
+    .field-card .tag { font-family:ui-monospace,monospace; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--forest); font-weight:700; }
+    .field-card h3 { margin:0.4rem 0 0.45rem; font-size:1.2rem; color:var(--canopy); }
+    .field-card p { margin:0; font-size:0.93rem; color:var(--muted); }
+    .swatch-strip { display:flex; height:8px; margin-top:2.5rem; border-radius:4px; overflow:hidden; }
+    .swatch-strip div { flex:1; }
+    footer { margin-top:1.75rem; font-family:ui-monospace,monospace; font-size:0.78rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; }
+    footer a { color:var(--forest); font-weight:700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="ng-frame"></span> THE GREEN PUZZLE PROJECT · EXPEDICIÓN NATURAL</div>
+      <nav class="nav-links">
+        <a href="https://green.thegreatpuzzleproject.com">Portal Oficial</a>
+        <a href="https://audio.thegreatpuzzleproject.com/green-puzzle/rss.xml">RSS Podcast</a>
+        <a href="https://thegreatpuzzleproject.com">Hemeroteca TGP</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="expedition-kicker">Edición de Campo · Selva &amp; Biomas Sudamericanos</span>
+        <h1>The Green Puzzle Project</h1>
+        <p>El Gran Puzzle Natural: expediciones sonoras, fauna silvestre, selvas tropicales y crónicas de historia natural. Paleta editorial de aventura científica inspirada en los cuadernos de campo.</p>
+        <div class="cta-row">
+          <a class="btn-mango" href="https://green.thegreatpuzzleproject.com">Ir al Portal Live</a>
+          <a class="btn-ghost" href="https://audio.thegreatpuzzleproject.com/green-puzzle/rss.xml">Feed RSS Podcast</a>
+        </div>
+      </div>
+      <figure class="photo-box" style="margin:0;">
+        <img src="https://storage.thegreatpuzzleproject.com/green-puzzle/hero-aguara-guazu.jpg" alt="Aguará Guazú sudamericano en pastizal dorado" loading="eager" />
+        <figcaption class="photo-cap">ESPECIE INSIGNIA · Chrysocyon brachyurus · Gran Chaco y Esteros del Iberá · Archivo HD R2</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <main>
+    <div class="section-head">
+      <h2>Bitácoras y Fichas de Naturaleza</h2>
+      <span>Selva · Fauna · Conservación</span>
+    </div>
+
+    <div class="grid">
+      <article class="field-card">
+        <span class="tag">Especie Piloto · Sudamérica</span>
+        <h3>Aguará Guazú: el espectro de los pastizales</h3>
+        <p>Portada oficial 1400×1400, canal RSS PSP-1 y feed Alexa activos en Cloudflare Workers + R2.</p>
+      </article>
+      <article class="field-card">
+        <span class="tag">Expedición Selva Tropical</span>
+        <h3>Corredores biológicos y memoria vegetal</h3>
+        <p>Fichas breves Speakable para búsqueda por voz, Google, Siri y Alexa sobre biomas y fauna en riesgo.</p>
+      </article>
+    </div>
+
+    <div class="swatch-strip" aria-hidden="true">
+      <div style="background:#0d281c"></div>
+      <div style="background:#174731"></div>
+      <div style="background:#246b46"></div>
+      <div style="background:#3c8f5c"></div>
+      <div style="background:#cbb991"></div>
+      <div style="background:#f2a900"></div>
+      <div style="background:#df7c12"></div>
+    </div>
+
+    <footer>
+      <span>Xavier Benítez — Profesor de historia y pensador crítico | The Great Puzzle Project</span>
+      <span><a href="https://green.thegreatpuzzleproject.com">green.thegreatpuzzleproject.com</a> · <a href="https://storage.thegreatpuzzleproject.com/green-puzzle/portada-green-puzzle.jpg">Portada 1400×1400</a></span>
+    </footer>
+  </main>
+</body>
+</html>
