@@ -1,0 +1,45 @@
+name = "tgp-voice-hub"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# ==============================================================================
+# MAPA DE SUBDOMINIOS (Custom Domains en Cloudflare)
+# ==============================================================================
+routes = [
+  { pattern = "audio.thegreatpuzzleproject.com", custom_domain = true },
+  { pattern = "enigmas.thegreatpuzzleproject.com", custom_domain = true },
+  { pattern = "lexicon.thegreatpuzzleproject.com", custom_domain = true },
+  # Reserva futura — Culturas del mundo, patrimonio y dioramas interactivos:
+  # { pattern = "atlas.thegreatpuzzleproject.com", custom_domain = true },
+]
+
+[observability]
+enabled = true
+
+# ==============================================================================
+# VARIABLES PUBLICAS
+# ==============================================================================
+[vars]
+R2_PUBLIC_BASE = "https://storage.thegreatpuzzleproject.com"
+AUTOR_EEAT = "Xavier Benítez — Profesor de historia y pensador crítico | The Great Puzzle Project"
+
+# ==============================================================================
+# BASES DE DATOS CLOUDFLARE D1 (Plan Gratuito)
+# ==============================================================================
+[[d1_databases]]
+binding = "DB_ENIGMAS"
+database_name = "tgp-enigmas-db"
+database_id = "832b19b1-7b0d-46aa-8d5c-68445aa1b82b"
+
+[[d1_databases]]
+binding = "DB_PANLINGUA"
+database_name = "tgp-panlingua"
+database_id = "a4c11340-cec3-4273-b6d0-5691a100f09a"
+
+# ==============================================================================
+# ALMACENAMIENTO CLOUDFLARE R2 (Bucket compartido existente)
+# ==============================================================================
+[[r2_buckets]]
+binding = "R2_STORAGE"
+bucket_name = "tgp-storage"
