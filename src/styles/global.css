@@ -2225,3 +2225,244 @@ html[data-nav-state="2"] header:hover .brand-element {
   left: 50% !important;
   transform: translate(-50%, -50%) !important;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TGP LIGHT 2026 — CAPA INDEPENDIENTE DEL MODO CLARO (estilo Google, alma TGP)
+   Todo este bloque vive SOLO bajo html[data-theme='light'].
+   El Modo Dark NO lee ninguna de estas reglas.
+   Superficies: 0 = #FFFFFF · 1 = #F8F9FA · 2 = card blanca + borde #E8EAED
+   Tintas: #202124 títulos · #3C4043 cuerpo · #5F6368 metadatos · Lacre #8B261D
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── A. MENUBAR (desktop + móvil) ─────────────────────────────────────────
+   Nota: las reglas light dentro de <style> de Header.astro quedan "scoped"
+   por Astro y no alcanzan a <html>; por eso se resuelven aquí, globalmente. */
+html[data-theme='light'] header#site-header,
+html[data-theme='light'] header#site-header.is-scrolled {
+  background: rgba(255, 255, 255, 0.97) !important;
+  background-image: none !important;
+  border-bottom: 1px solid #E8EAED !important;
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.06) !important;
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+}
+
+/* Marca "THE GREAT PUZZLE PROJECT" + "HEMEROTECA": tinta sólida legible */
+html[data-theme='light'] header#site-header :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
+html[data-theme='light'] header#site-header .group\/brand:hover :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #202124 !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+html[data-theme='light'] header#site-header .brand-hemeroteca {
+  color: #5F6368 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html[data-theme='light'] header#site-header .brand-hemeroteca:hover {
+  color: #8B261D !important;
+  background-color: #F8F9FA !important;
+  border-color: #E8EAED !important;
+}
+html[data-theme='light'] header#site-header .brand-element {
+  box-shadow: none !important;
+  background-color: #F1F3F4 !important;
+}
+/* Separador vertical entre marca y HEMEROTECA */
+html[data-theme='light'] header#site-header .w-px {
+  background-color: #DADCE0 !important;
+}
+
+/* Links desktop */
+html[data-theme='light'] header#site-header .header-nav-link {
+  color: #3C4043 !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-shadow: none !important;
+  border-radius: 999px;
+}
+html[data-theme='light'] header#site-header .header-nav-link:hover {
+  color: #202124 !important;
+  background-color: #F1F3F4 !important;
+}
+html[data-theme='light'] header#site-header :is(.header-nav-link.active, .header-nav-link[data-active='true'], .header-nav-link[aria-current='page']) {
+  color: #8B261D !important;
+  background-color: rgba(139, 38, 29, 0.07) !important;
+}
+
+/* Botones de acción (tema, buscar, hamburguesa): 44px, gris suave Google */
+html[data-theme='light'] header#site-header button {
+  color: #202124 !important;
+}
+html[data-theme='light'] header#site-header button svg {
+  color: #202124 !important;
+  stroke: currentColor;
+}
+html[data-theme='light'] header#site-header #nav-mobile-btn {
+  background-color: #F1F3F4 !important;
+  border: 1px solid #E8EAED !important;
+  color: #202124 !important;
+}
+html[data-theme='light'] header#site-header #nav-mobile-btn:hover {
+  background-color: #E8EAED !important;
+}
+
+/* ── B. FOOTER (gris institucional #F8F9FA) ──────────────────────────────── */
+html[data-theme='light'] footer.site-footer {
+  background-color: #F8F9FA !important;
+  color: #3C4043 !important;
+  border-top: 1px solid #DADCE0 !important;
+}
+html[data-theme='light'] footer.site-footer :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
+html[data-theme='light'] footer.site-footer .group:hover :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #202124 !important;
+  filter: none !important;
+}
+html[data-theme='light'] footer.site-footer .group:hover :is(.gradient-steel-line-2, .gradient-steel-line-3) {
+  color: #8B261D !important;
+}
+/* Títulos de columna (NAVEGACIÓN, REDES, CONTACTO, AUTORÍA) */
+html[data-theme='light'] footer.site-footer h3 {
+  color: #5F6368 !important;
+}
+/* Todo texto pensado en blanco translúcido pasa a gris legible */
+html[data-theme='light'] footer.site-footer [class*="text-white"],
+html[data-theme='light'] footer.site-footer [class*="text-stone-"],
+html[data-theme='light'] footer.site-footer [class*="text-[#b4b4b0]"],
+html[data-theme='light'] footer.site-footer [class*="text-[#c4c4c4]"],
+html[data-theme='light'] footer.site-footer [class*="text-[#E0E0E0]"] {
+  color: #3C4043 !important;
+}
+html[data-theme='light'] footer.site-footer a.font-cinzel {
+  color: #202124 !important;
+}
+/* Links de navegación */
+html[data-theme='light'] footer.site-footer .footer-nav-link {
+  color: #202124 !important;
+  -webkit-text-fill-color: currentColor !important;
+  opacity: 1 !important;
+  background: none !important;
+  filter: none !important;
+}
+html[data-theme='light'] footer.site-footer .footer-nav-link:hover,
+html[data-theme='light'] footer.site-footer .footer-nav-link.is-active {
+  color: #8B261D !important;
+}
+/* Lema */
+html[data-theme='light'] footer.site-footer .footer-motto-text {
+  color: #3C4043 !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  filter: none !important;
+}
+/* Íconos sociales */
+html[data-theme='light'] footer.site-footer .footer-social-icon {
+  color: #5F6368 !important;
+  opacity: 1 !important;
+}
+html[data-theme='light'] footer.site-footer .footer-social-icon:hover {
+  color: #8B261D !important;
+  filter: none !important;
+}
+/* Verde lima (#a6ce39) ilegible sobre claro → verde bosque accesible */
+html[data-theme='light'] footer.site-footer [class*="text-[#a6ce39]"],
+html[data-theme='light'] footer.site-footer .xavier-benitez-link {
+  color: #3B6D11 !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  filter: none !important;
+}
+/* Separadores y bordes */
+html[data-theme='light'] footer.site-footer [class*="border-white"] {
+  border-color: #DADCE0 !important;
+}
+html[data-theme='light'] footer.site-footer .lantern-neon-pulse {
+  animation: none !important;
+  text-shadow: none !important;
+  color: #3C4043 !important;
+}
+html[data-theme='light'] footer.site-footer [class*="bg-white/5"] {
+  background-color: #E8EAED !important;
+}
+
+/* ── C. HOME: islas oscuras suaves + transición gris ─────────────────────── */
+html[data-theme='light'] #portal-netflix {
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.12) !important;
+}
+html[data-theme='light'] #home-canvas {
+  box-shadow: none !important;
+  background: linear-gradient(180deg, #F1F3F4 0px, #FFFFFF 160px) !important;
+}
+/* Fondo Documental como panel gris Google */
+html[data-theme='light'] #sec-del-archivo {
+  background-color: #F8F9FA;
+  border-radius: 28px;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+/* Eyebrows translúcidos sobre fondo claro (fuera de islas) */
+html[data-theme='light'] #home-canvas > div [class*="text-white/50"]:not(.cinematic-island *) {
+  color: #5F6368 !important;
+}
+
+/* ── D. TIPOGRAFÍA Y LECTURA (fuera de islas cinematográficas) ───────────── */
+html[data-theme='light'] main :is(h1, h2):not(.cinematic-island *):not([class*="text-white"]) {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+html[data-theme='light'] main h3:not(.cinematic-island *):not([class*="text-white"]) {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* ── E. MÓVIL (≤767px): cards limpias, toques cómodos, ritmo 2026 ────────── */
+@media (max-width: 767px) {
+  html[data-theme='light'] header#site-header {
+    box-shadow: 0 1px 0 #E8EAED !important;
+  }
+
+  /* Islas oscuras del home: esquinas inferiores redondeadas = "ventana" al cine */
+  html[data-theme='light'] #portal-netflix,
+  html[data-theme='light'] #hero-cinematic {
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+    overflow: hidden;
+  }
+
+  html[data-theme='light'] #sec-del-archivo {
+    border-radius: 20px;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  /* Jerarquía H1 > H2 > H3 legible en celular (solo texto de lienzo claro) */
+  html[data-theme='light'] main h1:not(.cinematic-island *):not([class*="text-white"]) {
+    line-height: 1.1;
+  }
+  html[data-theme='light'] main h2:not(.cinematic-island *):not([class*="text-white"]) {
+    line-height: 1.18;
+  }
+  html[data-theme='light'] main p:not(.cinematic-island *):not([class*="text-white"]) {
+    line-height: 1.6;
+  }
+
+  /* Footer apilado con áreas de toque de 44px */
+  html[data-theme='light'] footer.site-footer .footer-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  html[data-theme='light'] footer.site-footer .footer-social-icon {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 12px;
+    background-color: #FFFFFF;
+    border: 1px solid #E8EAED;
+  }
+  html[data-theme='light'] footer.site-footer .footer-motto-text {
+    font-size: 15px;
+  }
+}
