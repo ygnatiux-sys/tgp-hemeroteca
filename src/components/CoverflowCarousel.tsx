@@ -112,7 +112,7 @@ export default function CoverflowCarousel({
           </div>
 
           {/* Contador de posición */}
-          <div className="hidden sm:flex items-center gap-2 text-xs font-mono tracking-widest text-white/40">
+          <div className="hidden sm:flex items-center gap-2 text-xs font-mono tracking-widest opacity-70">
             <span className="text-rust-orange font-bold">{String(activeIndex + 1).padStart(2, '0')}</span>
             <span>/</span>
             <span>{String(posts.length).padStart(2, '0')}</span>
@@ -129,9 +129,9 @@ export default function CoverflowCarousel({
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        {/* ── FUNDIDOS LATERALES CON EL FONDO HEREDADO ── */}
-        <div className="absolute left-0 top-0 bottom-0 w-20 sm:w-36 md:w-56 lg:w-72 bg-linear-to-r from-theme-dark via-theme-dark/85 via-40% to-transparent pointer-events-none z-30" />
-        <div className="absolute right-0 top-0 bottom-0 w-20 sm:w-36 md:w-56 lg:w-72 bg-linear-to-l from-theme-dark via-theme-dark/85 via-40% to-transparent pointer-events-none z-30" />
+        {/* ── FUNDIDOS LATERALES ADAPTATIVOS AL TEMA ── */}
+        <div className="absolute left-0 top-0 bottom-0 w-20 sm:w-36 md:w-56 lg:w-72 bg-linear-to-r from-(--bg-main) via-(--bg-main)/85 via-40% to-transparent pointer-events-none z-30" />
+        <div className="absolute right-0 top-0 bottom-0 w-20 sm:w-36 md:w-56 lg:w-72 bg-linear-to-l from-(--bg-main) via-(--bg-main)/85 via-40% to-transparent pointer-events-none z-30" />
 
         {/* Pista de Tarjetas Coverflow Circular (siempre grupos de 3 equilibrados) */}
         <div className="relative w-full h-full flex justify-center items-center">
@@ -189,7 +189,7 @@ export default function CoverflowCarousel({
                 onClick={() => {
                   if (!isActive) setActiveIndex(idx);
                 }}
-                className={`absolute w-[88vw] sm:w-115 md:w-135 lg:w-155 h-120 sm:h-135 md:h-145 lg:h-155 rounded-2xl md:rounded-3xl overflow-hidden border border-white/10 transition-all duration-500 ease-out ${positionClasses} ${visualClasses}`}
+                className={`cinematic-island absolute w-[88vw] sm:w-115 md:w-135 lg:w-155 h-120 sm:h-135 md:h-145 lg:h-155 rounded-2xl md:rounded-3xl overflow-hidden border border-white/10 transition-all duration-500 ease-out ${positionClasses} ${visualClasses}`}
               >
                 {/* Imagen de Portada Cinemática */}
                 <img
@@ -237,7 +237,7 @@ export default function CoverflowCarousel({
                         <span>Explorar Colección</span>
                       </a>
                     ) : (
-                      <div className="inline-flex items-center justify-center gap-2.5 w-full py-2.5 sm:py-3 px-5 rounded-md bg-theme-dark text-white/35 border border-white/8 font-mono font-bold text-[10px] sm:text-xs uppercase tracking-[0.25em] pointer-events-none">
+                      <div className="inline-flex items-center justify-center gap-2.5 w-full py-2.5 sm:py-3 px-5 rounded-md bg-black/45 text-white/55 border border-white/15 font-mono font-bold text-[10px] sm:text-xs uppercase tracking-[0.25em] pointer-events-none">
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                         </svg>
@@ -260,14 +260,14 @@ export default function CoverflowCarousel({
             handlePrev();
           }}
           aria-label="Anterior"
-          className="group absolute left-3 sm:left-6 md:left-10 lg:left-14 top-1/2 -translate-y-1/2 z-50 pointer-events-auto p-2 text-[#E3DDD3]/50 hover:text-[#E3DDD3]/90 drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer focus:outline-none"
+          className="group absolute left-3 sm:left-6 md:left-10 lg:left-14 top-1/2 -translate-y-1/2 z-50 pointer-events-auto p-2.5 rounded-full bg-black/35 hover:bg-black/65 text-white/85 hover:text-white backdrop-blur-md border border-white/15 shadow-lg hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer focus:outline-none"
         >
           <svg
-            className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 transition-colors"
+            className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-colors"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.9"
+            strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -275,7 +275,7 @@ export default function CoverflowCarousel({
           </svg>
         </button>
 
-        {/* ── Botón Siguiente (>) Flotante con tono atenuado Gloock (#E3DDD3) ── */}
+        {/* ── Botón Siguiente (>) Flotante ── */}
         <button
           type="button"
           onClick={(e) => {
@@ -283,14 +283,14 @@ export default function CoverflowCarousel({
             handleNext();
           }}
           aria-label="Siguiente"
-          className="group absolute right-3 sm:right-6 md:right-10 lg:right-14 top-1/2 -translate-y-1/2 z-50 pointer-events-auto p-2 text-[#E3DDD3]/50 hover:text-[#E3DDD3]/90 drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer focus:outline-none"
+          className="group absolute right-3 sm:right-6 md:right-10 lg:right-14 top-1/2 -translate-y-1/2 z-50 pointer-events-auto p-2.5 rounded-full bg-black/35 hover:bg-black/65 text-white/85 hover:text-white backdrop-blur-md border border-white/15 shadow-lg hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer focus:outline-none"
         >
           <svg
-            className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-20 lg:h-20 transition-colors"
+            className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-colors"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.9"
+            strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
           >

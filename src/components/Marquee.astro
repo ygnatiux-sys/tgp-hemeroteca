@@ -44,11 +44,11 @@ const gradientClass = hasExplicitGradient ? "" : (isGloockOrSerif ? "gradient-ge
 ---
 
 <section
-  class={`dark-hero relative ${fullWidth ? 'w-full' : 'w-[calc(100%-2rem)] mx-auto mt-4'} ${heightClass} ${marginClass} flex flex-col items-center justify-center overflow-hidden ${fullWidth ? 'rounded-none' : roundedClass} ${vibeClass}`}
-  style={maskBottom ? "background-color: var(--bg-current); mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);" : "background-color: var(--bg-current);"}
+  class={`dark-hero cinematic-island relative ${fullWidth ? 'w-full' : 'w-[calc(100%-2rem)] mx-auto mt-4'} ${heightClass} ${marginClass} flex flex-col items-center justify-center overflow-hidden ${fullWidth ? 'rounded-none' : roundedClass} ${vibeClass}`}
+  style={maskBottom ? "background-color: var(--bg-current, #121413);" : "background-color: var(--bg-current, #121413);"}
   data-disable-parallax={disableParallax ? "true" : undefined}
 >
-  <div class="absolute inset-0 z-0 opacity-70 marquee-bg-pin overflow-hidden">
+  <div class="absolute inset-0 z-0 opacity-85 marquee-bg-pin overflow-hidden">
     {safeImageUrl ? (
       <img
         src={safeImageUrl}
@@ -224,6 +224,19 @@ const gradientClass = hasExplicitGradient ? "" : (isGloockOrSerif ? "gradient-ge
     /* Suavizamos la bajada de luz en hover para que no quede negro total */
     filter: brightness(0.8) contrast(1.1);
     transition: filter 1.8s ease;
+  }
+
+  :global([data-theme='light']) .dark-hero {
+    background-color: #121413 !important;
+  }
+  :global([data-theme='light']) .dark-hero .vibe-target-h2,
+  :global([data-theme='light']) .dark-hero .vibe-target-folio {
+    color: rgba(255, 255, 255, 0.85) !important;
+  }
+  :global([data-theme='light']) .dark-hero .texture-grain,
+  :global([data-theme='light']) .dark-hero .texture-scratches,
+  :global([data-theme='light']) .dark-hero .atmospheric-dust {
+    opacity: 0.12 !important;
   }
 </style>
 

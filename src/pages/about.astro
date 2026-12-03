@@ -471,19 +471,19 @@ const cinemaShowcasePosts = publishable
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div class="p-6 sm:p-7 rounded-2xl bg-[#0e0f0f]/80 border border-white/10 shadow-lg">
+              <div class="about-method-card p-6 sm:p-7 rounded-2xl bg-[#0e0f0f]/80 border border-white/10 shadow-lg">
                 <h3 class="font-serif text-xl text-[#d4af37]">1. Cruce disciplinar</h3>
                 <p class="font-['Proza_Libre'] text-sm sm:text-base text-[#C5C5BF] mt-2.5 leading-relaxed">
                   Articulamos la historia cultural, la arqueología, la semiótica, la filosofía y las ciencias cognitivas preservando siempre el peso de la evidencia material.
                 </p>
               </div>
-              <div class="p-6 sm:p-7 rounded-2xl bg-[#0e0f0f]/80 border border-white/10 shadow-lg">
+              <div class="about-method-card p-6 sm:p-7 rounded-2xl bg-[#0e0f0f]/80 border border-white/10 shadow-lg">
                 <h3 class="font-serif text-xl text-[#d4af37]">2. Rigor probatorio</h3>
                 <p class="font-['Proza_Libre'] text-sm sm:text-base text-[#C5C5BF] mt-2.5 leading-relaxed">
                   Contrastamos fuentes y exploramos conexiones profundas entre épocas, pero <strong class="text-white font-medium">sin confundir analogías con pruebas ni hipótesis con hechos demostrados</strong>.
                 </p>
               </div>
-              <div class="p-6 sm:p-7 rounded-2xl bg-[#0e0f0f]/80 border border-white/10 shadow-lg">
+              <div class="about-method-card p-6 sm:p-7 rounded-2xl bg-[#0e0f0f]/80 border border-white/10 shadow-lg">
                 <h3 class="font-serif text-xl text-[#d4af37]">3. Doble coordenada</h3>
                 <p class="font-['Proza_Libre'] text-sm sm:text-base text-[#C5C5BF] mt-2.5 leading-relaxed">
                   Cada pieza parte de un objeto concreto para responder dos preguntas: <em>¿de qué trata esta huella?</em> y <em>¿qué revela sobre cómo construimos sentido?</em>
@@ -493,7 +493,7 @@ const cinemaShowcasePosts = publishable
           </section>
 
           {/* Bloque de Cierre y Firma */}
-          <footer class="p-8 sm:p-10 rounded-3xl bg-[#0e0f0f]/90 border border-[#d4af37]/25 space-y-5 shadow-2xl">
+          <footer class="about-method-card p-8 sm:p-10 rounded-3xl bg-[#0e0f0f]/90 border border-[#d4af37]/25 space-y-5 shadow-2xl">
             <p class="font-metadata font-bold text-xs sm:text-sm uppercase tracking-[0.25em] text-[#d4af37]">
               La historia es nuestro laboratorio. La interpretación, nuestra herramienta. Comprender el presente, nuestra orientación.
             </p>
@@ -620,6 +620,52 @@ const cinemaShowcasePosts = publishable
       SHOWCASE BATCH ESTILO HBO MAX (FASE 1: LAYOUT & ESTRUCTURA ESTÁTICA)
       ═══════════════════════════════════════════════════════ */}
   <ShowcaseBatch />
+
+  <style>
+    :global([data-theme='light']) #panel-autor p,
+    :global([data-theme='light']) #panel-manifiesto p {
+      color: #3C4043 !important;
+    }
+    :global([data-theme='light']) #panel-autor strong,
+    :global([data-theme='light']) #panel-manifiesto strong,
+    :global([data-theme='light']) #panel-autor h2 a {
+      color: #202124 !important;
+      background-image: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      filter: none !important;
+    }
+    :global([data-theme='light']) #panel-autor cite {
+      color: #5F6368 !important;
+    }
+    :global([data-theme='light']) .about-method-card {
+      background-color: #F8F9FA !important;
+      border-color: #DADCE0 !important;
+      box-shadow: 0 1px 3px rgba(60, 64, 67, 0.08) !important;
+    }
+    :global([data-theme='light']) .about-method-card h3 {
+      color: #8B261D !important;
+    }
+    :global([data-theme='light']) .about-method-card blockquote {
+      color: #202124 !important;
+    }
+    :global([data-theme='light']) .about-tab-btn {
+      box-shadow: none !important;
+    }
+    :global([data-theme='light']) .about-tab-btn[aria-selected="false"] {
+      background-color: #F8F9FA !important;
+      border-color: #DADCE0 !important;
+      color: #3C4043 !important;
+    }
+    :global([data-theme='light']) .about-tab-btn[aria-selected="true"] {
+      background-color: rgba(139, 38, 29, 0.08) !important;
+      border-color: #8B261D !important;
+      color: #8B261D !important;
+    }
+    :global([data-theme='light']) #panel-autor a[target="_blank"] svg {
+      fill: #5F6368;
+    }
+  </style>
 
 </Layout>
 

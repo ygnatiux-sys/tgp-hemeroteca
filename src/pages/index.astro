@@ -798,4 +798,30 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
   @media (prefers-reduced-motion: reduce) {
     .reveal-item { transition: none !important; opacity: 1 !important; transform: none !important; }
   }
+
+  /* ── Limpieza Light Mode para textos y CTAs fuera de tarjetas fotográficas ── */
+  :global([data-theme='light']) #home-canvas p.text-\[\#EFEBE3\]\/95 {
+    color: #3C4043 !important;
+    filter: none !important;
+  }
+  :global([data-theme='light']) #home-canvas a[href^="/ensayos-cinematicos/"] {
+    color: #202124 !important;
+    background-color: #F8F9FA !important;
+    border-color: #DADCE0 !important;
+    box-shadow: 0 1px 3px rgba(60, 64, 67, 0.08) !important;
+  }
+  :global([data-theme='light']) #home-canvas a[href^="/ensayos-cinematicos/"]:hover {
+    color: #8B261D !important;
+    border-color: #8B261D !important;
+    background-color: #FFFFFF !important;
+  }
+  :global([data-theme='light']) #sec-del-archivo > div.text-center > a {
+    background-color: #F8F9FA !important;
+    border-color: #DADCE0 !important;
+    color: #202124 !important;
+  }
+  :global([data-theme='light']) #sec-del-archivo > div.text-center > a:hover {
+    border-color: #8B261D !important;
+    color: #8B261D !important;
+  }
 </style>

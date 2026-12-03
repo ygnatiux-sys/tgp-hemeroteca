@@ -665,7 +665,7 @@ function createPremierSequences(essays: typeof resolvedEssays) {
   {/* ─── PRE-FOOTER CTA (BOTTOM HERO EDITORIAL) ───────────────────────────── */}
   <section
     aria-label="Remate Editorial de Archivo"
-    class="relative w-full overflow-hidden bg-[#060709] border-t border-white/10 py-24 sm:py-32 px-6 text-center select-none"
+    class="cinematic-island relative w-full overflow-hidden bg-[#060709] border-t border-white/10 py-24 sm:py-32 px-6 text-center select-none"
   >
     {/* Textura mineral y viñeta sutil de fondo */}
     <div
@@ -702,6 +702,33 @@ function createPremierSequences(essays: typeof resolvedEssays) {
       </div>
     </div>
   </section>
+
+  <style>
+    :global([data-theme='light']) #archive-view-container {
+      background: #FFFFFF !important;
+    }
+    :global([data-theme='light']) .archive-main-tab-btn[aria-selected="true"] {
+      color: #8B261D !important;
+      border-bottom: 2px solid #8B261D !important;
+    }
+    :global([data-theme='light']) .archive-main-tab-btn[aria-selected="false"] {
+      color: #5F6368 !important;
+    }
+    :global([data-theme='light']) .cat-filter-btn,
+    :global([data-theme='light']) .year-filter-btn,
+    :global([data-theme='light']) #cat-linter-select,
+    :global([data-theme='light']) #year-linter-select {
+      color: #3C4043 !important;
+      background-color: #F8F9FA !important;
+      border: 1px solid #DADCE0 !important;
+      border-radius: 8px;
+    }
+    :global([data-theme='light']) #cat-linter-select option,
+    :global([data-theme='light']) #year-linter-select option {
+      background-color: #FFFFFF !important;
+      color: #202124 !important;
+    }
+  </style>
 
   <script>
     const setupArchiveTabsAndFilters = () => {

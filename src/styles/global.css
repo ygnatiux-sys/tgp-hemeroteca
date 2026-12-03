@@ -57,20 +57,21 @@
    4. Superficie y elevación en Papiro (#E2DFD8).
 ═════════════════════════════════════════════════════════════════════════ */
 [data-theme='light'] {
-  /* Paleta Exigida: Modo Día Editorial / Papiro Frío - Vellum */
-  --bg-main: #F5F4F0;       /* Alabastro/papiro frío. Evitar blanco óptico */
-  --bg-alt: #EBE9E1;        /* Soporte alternativo para bloques */
-  --bg-surface: #E2DFD8;    /* Elevación de tarjetas de ensayo */
-  --text-main: #1C1E21;     /* Carbón denso para titulares */
-  --text-body: #2A2927;     /* Plomo oscuro para párrafos de ensayo (mitiga halación) */
-  --accent-primary: #6E2424;/* Sangre de buey / lacre para enlaces y botones */
-  --accent-secondary: #8F6A35;/* Ocre envejecido para categorías y citas */
-  --accent-silver: #B0B5B9;/* Plata / acero - La voz de la máquina */
-  --border-subtle: rgba(42, 41, 39, 0.15); /* Marcas de agua imperceptibles */
-  --header-bg: rgba(245, 244, 240, 0.92);
-  --header-border: rgba(42, 41, 39, 0.12);
-  color: #2A2927;
-  background-color: var(--bg-main);
+  /* Paleta Editorial Limpia estilo Google Institucional + Acento TGP (Opción A) */
+  --bg-main: #FFFFFF;       /* Blanco institucional puro */
+  --bg-alt: #F8F9FA;        /* Superficie secundaria nítida (Google Cloud) */
+  --bg-surface: #F1F3F4;    /* Elevación limpia para tarjetas y pastillas */
+  --text-main: #202124;     /* Carbón sólido legible 100% */
+  --text-body: #3C4043;     /* Gris pizarra nítido para párrafos */
+  --accent-primary: #8B261D;/* Lacre / terracota sobrio TGP */
+  --accent-secondary: #9A5B13;/* Ámbar oscuro legible sobre blanco */
+  --accent-silver: #5F6368; /* Gris técnico legible */
+  --color-rust-orange: #8B261D; /* Sobrescribe crema #EFEBE3 para eyebrows y badges */
+  --border-subtle: #DADCE0; /* Borde fino institucional */
+  --header-bg: rgba(255, 255, 255, 0.96);
+  --header-border: #E8EAED;
+  color: #3C4043;
+  background-color: #FFFFFF;
 }
 
 /* Fondo y color base global respetando Dark Academia por defecto */
@@ -79,9 +80,19 @@ body {
   color: var(--text-body);
 }
 
-[data-theme='light'] body {
-  background-color: var(--bg-main) !important;
-  color: var(--text-body) !important;
+html[data-theme='light'] body {
+  --bg-main: #FFFFFF !important;
+  --bg-alt: #F8F9FA !important;
+  --bg-surface: #F1F3F4 !important;
+  --color-rust-orange: #8B261D !important;
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #3C4043 !important;
+}
+
+[data-theme='light'] #home-canvas {
+  background-color: #FFFFFF !important;
+  box-shadow: none !important;
 }
 
 [data-theme='light'] #smooth-wrapper,
@@ -512,41 +523,41 @@ html[data-nav-state="2"] header:hover .brand-element {
 
 
 [data-theme='light'] header .header-btn-codice {
-  color: #1C1E21 !important;
-  font-weight: 300 !important;
+  color: #202124 !important;
+  font-weight: 500 !important;
 }
 
 [data-theme='light'] header .header-btn-codice:hover {
-  color: #EFEBE3 !important;
-  background-color: rgba(239, 235, 227, 0.1) !important; /* Lantern Hover */
+  color: #8B261D !important;
+  background-color: rgba(139, 38, 29, 0.08) !important;
 }
 
 [data-theme='light'] header .header-action-btn {
-  color: rgba(28, 30, 33, 0.3) !important;
+  color: #202124 !important;
   background-color: transparent !important;
 }
 
 [data-theme='light'] header .header-action-btn:hover {
-  color: #EFEBE3 !important;
-  background-color: transparent !important;
-  filter: drop-shadow(0 0 5px rgba(239, 235, 227, 0.25));
+  color: #8B261D !important;
+  background-color: #F1F3F4 !important;
+  filter: none !important;
 }
 
 [data-theme='light'] header .header-action-btn svg {
-  stroke: rgba(28, 30, 33, 0.3) !important;
-  color: rgba(28, 30, 33, 0.3) !important;
+  stroke: #202124 !important;
+  color: #202124 !important;
   transition: all 0.3s ease;
 }
 
 [data-theme='light'] header .header-action-btn:hover svg {
-  stroke: #EFEBE3 !important;
-  color: #EFEBE3 !important;
+  stroke: #8B261D !important;
+  color: #8B261D !important;
 }
 
 [data-theme='light'] header .header-action-btn kbd {
-  color: #1C1E21 !important;
-  background-color: rgba(0, 0, 0, 0.06) !important;
-  border: none !important;
+  color: #3C4043 !important;
+  background-color: #F1F3F4 !important;
+  border: 1px solid #DADCE0 !important;
 }
 
 /* ─── MODO OSCURO (BASE) ─── */
@@ -616,46 +627,53 @@ html[data-nav-state="2"] header:hover .brand-element {
    DRAWER NAV MÓVIL — Estado activo y light mode
 ═════════════════════════════════════════════════════════════════════════ */
 
-/* Light theme: drawer con fondo claro */
+/* Light theme: drawer móvil blanco limpio estilo Google */
 [data-theme='light'] #nav-drawer {
-  background-color: rgba(245, 244, 240, 0.97) !important;
-  border-left-color: rgba(0, 0, 0, 0.08) !important;
+  background-color: #FFFFFF !important;
+  border-left-color: #E8EAED !important;
+  box-shadow: -8px 0 32px rgba(60, 64, 67, 0.14) !important;
 }
 
 [data-theme='light'] #nav-backdrop {
-  background-color: rgba(28, 30, 33, 0.3) !important;
+  background-color: rgba(32, 33, 36, 0.35) !important;
 }
 
 [data-theme='light'] #nav-drawer .drawer-nav-link {
-  color: rgba(28, 30, 33, 0.7) !important;
+  color: #3C4043 !important;
+  border-bottom-color: #F1F3F4 !important;
 }
 
 [data-theme='light'] #nav-drawer a[href]:not([target='_blank']).drawer-nav-link:hover,
 [data-theme='light'] #nav-drawer a[href]:not([target='_blank']).drawer-nav-link:focus {
-  color: #1C1E21 !important;
+  color: #8B261D !important;
 }
 
 [data-theme='light'] #nav-drawer .drawer-nav-link.active,
 [data-theme='light'] #nav-drawer a[href]:not([target='_blank'])[data-active='true'] {
-  color: #1C1E21 !important;
+  color: #202124 !important;
 }
 
 [data-theme='light'] #nav-drawer .drawer-nav-indicator {
-  background-color: #6E2424 !important;
+  background-color: #8B261D !important;
 }
 
 [data-theme='light'] #nav-drawer-close {
-  color: rgba(28, 30, 33, 0.5) !important;
-  background-color: rgba(28, 30, 33, 0.06) !important;
+  color: #3C4043 !important;
+  background-color: #F1F3F4 !important;
 }
 
 [data-theme='light'] #nav-drawer-close:hover {
-  color: #1C1E21 !important;
-  background-color: rgba(28, 30, 33, 0.12) !important;
+  color: #202124 !important;
+  background-color: #E8EAED !important;
 }
 
 [data-theme='light'] #nav-drawer .font-metadata {
-  color: rgba(28, 30, 33, 0.3) !important;
+  color: #5F6368 !important;
+}
+
+[data-theme='light'] #drawer-theme-toggle {
+  color: #202124 !important;
+  border-bottom-color: #E8EAED !important;
 }
 
 /* ─── 1. ESCALA DE TEXTO PRINCIPAL Y MATICES (CARBÓN & PLOMO OSCURO) ─────── */
@@ -776,10 +794,213 @@ html[data-nav-state="2"] header:hover .brand-element {
   background-image: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
-  color: #1C1E21 !important;
+  color: #202124 !important;
   filter: none !important;
   text-shadow: none !important;
   box-shadow: none !important;
+}
+
+/* ─── 3B. LIMPIEZA TOTAL DE PARTÍCULAS, NEBLINAS Y HALOS NEÓN EN MODO CLARO ─── */
+[data-theme='light'] .excerpt-dust-canvas,
+[data-theme='light'] .crown-dust-canvas,
+[data-theme='light'] .polvo-dorado-root canvas {
+  display: none !important;
+}
+
+[data-theme='light'] .word-normal,
+[data-theme='light'] .manifesto-phrase-text .word-normal {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #202124 !important;
+  filter: none !important;
+}
+
+[data-theme='light'] .word-glow,
+[data-theme='light'] .polvo-word--glow {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #8B261D !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+[data-theme='light'] .word-accent,
+[data-theme='light'] .polvo-word--accent,
+[data-theme='light'] .manifesto-phrase-text .word-accent {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #9A5B13 !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+[data-theme='light'] .polvo-headline {
+  color: #3C4043 !important;
+}
+
+[data-theme='light'] .polvo-eyebrow {
+  color: #8B261D !important;
+}
+
+[data-theme='light'] .kw-purple-giant,
+[data-theme='light'] .manifesto-lead-purple {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #8B261D !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+[data-theme='light'] .text-rust-orange,
+[data-theme='light'] .text-rust-orange\/90 {
+  color: #8B261D !important;
+}
+
+[data-theme='light'] .gallery-fade-left {
+  background: linear-gradient(to right, #FFFFFF 0%, rgba(255, 255, 255, 0.85) 45%, transparent 100%) !important;
+}
+
+[data-theme='light'] .gallery-fade-right {
+  background: linear-gradient(to left, #FFFFFF 0%, rgba(255, 255, 255, 0.85) 45%, transparent 100%) !important;
+}
+
+/* ─── 3C. PROTECCIÓN DE ISLAS CINEMÁTICAS OSCURAS Y TARJETAS FOTOGRÁFICAS ─────
+   Igual que en Google Cloud: sobre fondos blancos, las tarjetas fotográficas
+   oscuras conservan texto blanco puro y nítido, evitando "fuego amigo". */
+[data-theme='light'] :is(
+  .cinematic-island,
+  .hs-root,
+  .dark-hero,
+  .col-epigraph,
+  [id^="triptico-stage-"],
+  .four-push-stage,
+  .a24-bento-stage,
+  .gallery-card,
+  .imax-max-narrative-container,
+  .africa-series-container,
+  .asia-secrets-container,
+  .megalitismo-container,
+  .cinema-mayday-hero,
+  .apple-dual-bento-dark-section,
+  .apple-dual-bento-section,
+  .wiki-gsap-container,
+  .tgp-hero-triptych-container,
+  .visor-stage,
+  .tobogan-root,
+  .cinematic-bento-card,
+  .storybook-card,
+  .cinematic-archive-card,
+  #portal-netflix,
+  #hero-cinematic,
+  #boveda-reader-dialog
+) {
+  color: #F5F5F7;
+}
+
+[data-theme='light'] :is(
+  .cinematic-island,
+  .hs-root,
+  .dark-hero,
+  .col-epigraph,
+  [id^="triptico-stage-"],
+  .four-push-stage,
+  .a24-bento-stage,
+  .gallery-card,
+  .imax-max-narrative-container,
+  .africa-series-container,
+  .asia-secrets-container,
+  .megalitismo-container,
+  .cinema-mayday-hero,
+  .apple-dual-bento-dark-section,
+  .apple-dual-bento-section,
+  .wiki-gsap-container,
+  .tgp-hero-triptych-container,
+  .visor-stage,
+  .tobogan-root,
+  .cinematic-bento-card,
+  .storybook-card,
+  .cinematic-archive-card,
+  #portal-netflix,
+  #hero-cinematic,
+  #boveda-reader-dialog
+) :is(h1, h2, h3, h4, h5, h6, .text-white, .text-\[\#F5F5F7\], .text-\[\#F3EFE6\], .text-\[\#EFEBE3\], .gradient-general-h1, .gradient-general-h2, .gradient-steel-titanium, .gradient-metal-steel-card, .gradient-acero-ios) {
+  color: #FFFFFF !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+
+[data-theme='light'] :is(
+  .cinematic-island,
+  .hs-root,
+  .dark-hero,
+  .col-epigraph,
+  [id^="triptico-stage-"],
+  .four-push-stage,
+  .a24-bento-stage,
+  .gallery-card,
+  .imax-max-narrative-container,
+  .africa-series-container,
+  .asia-secrets-container,
+  .megalitismo-container,
+  .cinema-mayday-hero,
+  .apple-dual-bento-dark-section,
+  .apple-dual-bento-section,
+  .wiki-gsap-container,
+  .tgp-hero-triptych-container,
+  .visor-stage,
+  .tobogan-root,
+  .cinematic-bento-card,
+  .storybook-card,
+  .cinematic-archive-card,
+  #portal-netflix,
+  #hero-cinematic,
+  #boveda-reader-dialog
+) :is(p, .text-white\/90, .text-white\/85, .text-white\/80, .text-white\/75, .text-white\/70, .text-white\/65, .text-white\/60, .text-zinc-300, .hs-sub, .hs-fine) {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+[data-theme='light'] :is(
+  .cinematic-island,
+  .hs-root,
+  .dark-hero,
+  [id^="triptico-stage-"],
+  .four-push-stage,
+  .a24-bento-stage,
+  .gallery-card,
+  .imax-max-narrative-container,
+  .africa-series-container,
+  .asia-secrets-container,
+  .megalitismo-container,
+  .cinema-mayday-hero,
+  .wiki-gsap-container,
+  .tgp-hero-triptych-container,
+  .visor-stage,
+  .cinematic-bento-card,
+  .storybook-card,
+  .cinematic-archive-card
+) .text-rust-orange {
+  color: #F2A900 !important;
+}
+
+[data-theme='light'] :is(
+  [id^="triptico-stage-"],
+  .four-push-stage,
+  .a24-bento-stage,
+  .cinema-mayday-hero,
+  .wiki-gsap-container,
+  .tgp-hero-triptych-container,
+  .visor-stage,
+  .cinematic-bento-card,
+  .imax-max-narrative-container > div,
+  .africa-series-container > div
+) {
+  box-shadow: 0 8px 28px rgba(60, 64, 67, 0.14) !important;
+  border-color: #DADCE0 !important;
 }
 
 /* Excepción para Marca TGP en Footer */
@@ -1047,7 +1268,11 @@ html[data-nav-state="2"] header:hover .brand-element {
   }
 
   [data-theme='light'] .gradient-general-h1 {
-    background-image: linear-gradient(to bottom, #1c1e21 0%, rgba(28, 30, 33, 0.4) 100%);
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: #202124 !important;
+    filter: none !important;
   }
 
   /* Gradiente Metálico Elegido para H2/Labels (Didone Gloock, estructura especular multi-stop adaptada a Pergamino/Cobre) */
@@ -1075,8 +1300,11 @@ html[data-nav-state="2"] header:hover .brand-element {
   }
 
   [data-theme='light'] .gradient-general-h2 {
-    background-image: linear-gradient(to bottom, #1c1e21 0%, rgba(28, 30, 33, 0.5) 100%);
-    filter: none;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: #202124 !important;
+    filter: none !important;
   }
 
   /* Resplandor Metálico Sutil para Gloock (Champagne / Níquel Cálido — No Steel/Titanio) */
@@ -1112,8 +1340,11 @@ html[data-nav-state="2"] header:hover .brand-element {
     letter-spacing: -0.025em;
   }
   [data-theme='light'] .gradient-metal-steel-card {
-    background-image: linear-gradient(to bottom, #1c1e21 0%, rgba(28, 30, 33, 0.45) 100%);
-    filter: none;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: #202124 !important;
+    filter: none !important;
   }
 
   /* H2 Hook Inteligente Sans Outfit / Jakarta (Conciso de 2 renglones, elegante y equilibrado) */
