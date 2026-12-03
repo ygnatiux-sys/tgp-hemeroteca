@@ -318,15 +318,15 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
             {!minimalist && (
               <a 
                 href={item.href}
-                class="inline-block px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-mono text-[9px] font-bold mt-1 tracking-wider uppercase transition-colors pointer-events-auto"
+                class="light-hide-stream-noise inline-block px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-mono text-[9px] font-bold mt-1 tracking-wider uppercase transition-colors pointer-events-auto"
               >
                 MÁS
               </a>
             )}
           </div>
 
-          <!-- ESPECIFICACIONES TÉCNICAS Y RATING CON SÍMBOLO DE COLOR ESTILO APPLE TV -->
-          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-300 pt-0.5">
+          <!-- ESPECIFICACIONES TÉCNICAS Y RATING (ocultas en Light WYSIWYG) -->
+          <div class="light-hide-stream-noise flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-300 pt-0.5">
             <span class="font-bold text-white/90 drop-shadow-sm">2026 · {item.duration}</span>
             <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/45 border border-white/20 text-white font-bold text-[10px] drop-shadow-sm">
               <span>{item.ratingIcon || '🍅'}</span>

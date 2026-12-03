@@ -51,7 +51,7 @@ const publishableCinematicos = allCinematicosRaw.map(item => {
       title: data.title || 'Dossier Cinemático',
       category: data.category || 'Ensayos Cinemáticos',
       coverImage: data.coverImage || (Array.isArray(data.gallery) && data.gallery.length > 0 ? data.gallery[0] : null),
-      excerpt: data.excerpt || data.dek || 'Experiencia inmersiva GSAP a pantalla completa con diseño atmosférico.',
+      excerpt: data.excerpt || data.dek || 'Investigación documental del archivo TGP.',
       date: postDate,
       themeColor: (typeof data.atmosfera === 'object' ? data.atmosfera?.discriminant : data.atmosfera) || 'obsidiana',
       isCinematicGSAP: true,
@@ -619,7 +619,7 @@ function createPremierSequences(essays: typeof resolvedEssays) {
           client:load 
           posts={coverflowPosts}
           title="Explorador de Colecciones"
-          eyebrow="Galería 3D del Archivo"
+          eyebrow="Índice de Colecciones"
         />
       </section>
     )}
@@ -629,7 +629,7 @@ function createPremierSequences(essays: typeof resolvedEssays) {
       <div class="w-full mt-20 md:mt-28">
         <div class="flex flex-col items-center justify-center text-center pb-6 gap-2 w-full max-w-4xl mx-auto">
           <span class="font-metadata text-[12px] sm:text-xs uppercase tracking-[0.35em] text-rust-orange font-bold">
-            Showcase Editorial · Secuencia Dinámica
+            Selección del Archivo
           </span>
           <h2 class="text-2xl sm:text-3xl md:text-4xl font-gloock font-black tracking-tight leading-[1.05] gradient-general-h1 uppercase">
             Hemeroteca Destacada
@@ -708,8 +708,8 @@ function createPremierSequences(essays: typeof resolvedEssays) {
       background: #FFFFFF !important;
     }
     :global([data-theme='light']) .archive-main-tab-btn[aria-selected="true"] {
-      color: #8B261D !important;
-      border-bottom: 2px solid #8B261D !important;
+      color: #1A56DB !important;
+      border-bottom: 2px solid #1A56DB !important;
     }
     :global([data-theme='light']) .archive-main-tab-btn[aria-selected="false"] {
       color: #5F6368 !important;

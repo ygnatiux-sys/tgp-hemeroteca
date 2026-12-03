@@ -117,7 +117,7 @@ if (posts && posts.length >= 3) {
     const h1Theme = resolveShowcaseH1Theme(p1.href, p1.title, Math.floor(i / 3));
 
     computedSlides.push({
-      kicker: `${(p1.category || 'ARCHIVO TGP').toUpperCase()} // DOSSIER ${slideNumber}`,
+      kicker: `${(p1.category || 'ARCHIVO TGP').toUpperCase()}`,
       title: p1.title,
       tagLabel: p1.category || 'Investigación',
       subtitle: p1.excerpt ? p1.excerpt.replace(/[#*_`]/g, '').slice(0, 160) + '…' : 'Investigación profunda y análisis documental del acervo.',
@@ -371,7 +371,7 @@ const allSlides: SlideItem[] = computedSlides.length > 0
               {slide.kicker}
             </span>
           </div>
-          <span class="px-1.5 py-0.5 rounded text-[8.5px] font-mono tracking-wider bg-white/10 text-white/80 border border-white/15 font-bold backdrop-blur-sm">
+          <span class="light-hide-stream-noise px-1.5 py-0.5 rounded text-[8.5px] font-mono tracking-wider bg-white/10 text-white/80 border border-white/15 font-bold backdrop-blur-sm">
             {slide.badgeImax}
           </span>
         </div>
@@ -403,8 +403,8 @@ const allSlides: SlideItem[] = computedSlides.length > 0
           {slide.subtitle}
         </p>
 
-        {/* ESPECIFICACIONES TÉCNICAS (BADGES APPLE TV) */}
-        <div class="flex flex-wrap items-center gap-1.5 text-[9.5px] font-mono text-zinc-400 mb-6">
+        {/* ESPECIFICACIONES TÉCNICAS (BADGES APPLE TV — ocultas en Light WYSIWYG) */}
+        <div class="light-hide-stream-noise flex flex-wrap items-center gap-1.5 text-[9.5px] font-mono text-zinc-400 mb-6">
           <span class="font-bold text-white/70">2026 ·</span>
           {slide.techSpecs.map(spec => (
             <span class="px-1.5 py-0.5 rounded bg-white/10 backdrop-blur-sm border border-white/15 text-white/80 font-bold">
@@ -426,10 +426,10 @@ const allSlides: SlideItem[] = computedSlides.length > 0
             <span>{slide.ctaText}</span>
           </a>
 
-          {/* Botón Cristal Secundario ("Modo Cine") */}
+          {/* Botón Cristal Secundario ("Modo Cine" — oculto en Light WYSIWYG) */}
           <a 
             href={slide.ctaHref} 
-            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm backdrop-blur-md border border-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] pointer-events-auto cursor-pointer shadow-md"
+            class="light-hide-stream-noise inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm backdrop-blur-md border border-white/20 transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] pointer-events-auto cursor-pointer shadow-md"
           >
             <span>Modo Cine</span>
           </a>
