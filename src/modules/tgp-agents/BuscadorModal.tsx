@@ -156,8 +156,8 @@ export function BuscadorModal() {
         )}
       </div>
 
-      {/* BOTÓN SÁNDWICH (3 GUIONES ≡) */}
-      <div className="relative">
+      {/* BOTÓN SÁNDWICH (3 GUIONES ≡) — solo desktop; en móvil se usa #nav-mobile-btn del Header */}
+      <div className="relative hidden lg:block">
         <button
           type="button"
           onClick={() => setNavState(prev => ((prev + 1) % 3) as 0 | 1 | 2)}

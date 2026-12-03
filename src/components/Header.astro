@@ -70,8 +70,8 @@ const { transparentUntilScroll = false } = Astro.props;
     {/* ── DERECHA: Acciones ── */}
     {/* Touch targets mínimo 44×44px (WCV) */}
     <div class="flex items-center gap-1 md:gap-1.5 ml-auto z-10">
-      {/* Tema día/noche: en desktop acá; en < lg vive dentro del hamburguesa */}
-      <div class="hidden lg:block"><ThemeToggle /></div>
+      {/* Tema día/noche: visible siempre en móvil y desktop */}
+      <div class="shrink-0"><ThemeToggle /></div>
       <BuscadorModal client:load />
 
       {/* Botón Hamburguesa — visible solo en móviles y tablets (< lg) */}

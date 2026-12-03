@@ -36,9 +36,9 @@ export default function CoverflowCarousel({
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
-  const stepSize = posts.length > 3 ? 3 : 1;
+  const stepSize = 1;
 
-  // Rotación automática en grupos de a 3 cada 4.5 segundos (solo pausa en hover)
+  // Rotación automática fluida de a 1 tarjeta cada 4.5 segundos (pausa en hover)
   useEffect(() => {
     if (isHovered || posts.length <= 1) return;
     const interval = setInterval(() => {
@@ -123,6 +123,8 @@ export default function CoverflowCarousel({
       {/* ── REGLA ESTRUCTURAL: Contenedor Padre Coverflow Ampliado a los Costados ── */}
       <div 
         className="relative w-full h-135 sm:h-150 md:h-165 lg:h-175 flex justify-center items-center overflow-hidden bg-transparent"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -142,7 +144,7 @@ export default function CoverflowCarousel({
             const isActive = diff === 0;
             const absDiff = Math.abs(diff);
 
-            if (absDiff > 2) {
+            if (absDiff > 3) {
               return null;
             }
 
@@ -171,13 +173,19 @@ export default function CoverflowCarousel({
               positionClasses = 'scale-[0.66] z-10 translate-x-[142%] sm:translate-x-[154%] md:translate-x-[162%] lg:translate-x-[168%] cursor-pointer shadow-none hidden sm:block';
               visualClasses = 'opacity-45 brightness-45 hover:brightness-65';
               overlayOpacity = 'bg-black/55';
+            } else if (diff === -3) {
+              positionClasses = 'scale-[0.54] z-0 -translate-x-[195%] sm:-translate-x-[210%] pointer-events-none shadow-none hidden sm:block';
+              visualClasses = 'opacity-0';
+              overlayOpacity = 'bg-black/75';
+            } else if (diff === 3) {
+              positionClasses = 'scale-[0.54] z-0 translate-x-[195%] sm:translate-x-[210%] pointer-events-none shadow-none hidden sm:block';
+              visualClasses = 'opacity-0';
+              overlayOpacity = 'bg-black/75';
             }
 
             return (
               <div
                 key={post.id || idx}
-                onMouseEnter={() => { if (isActive) setIsHovered(true); }}
-                onMouseLeave={() => { if (isActive) setIsHovered(false); }}
                 onClick={() => {
                   if (!isActive) setActiveIndex(idx);
                 }}
