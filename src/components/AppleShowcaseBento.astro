@@ -4,6 +4,8 @@
  * Componente "Bento Ultra-Wide" estilo Apple TV (Proporción 3.4 : 1 panorámica).
  * Presenta la Colección de Historia con una sábana inclinada a -9° y rotación de dossiers destacados.
  */
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
+
 export interface BentoHistoryItem {
   slug: string;
   title: string;
@@ -85,14 +87,14 @@ const totalSlides = 1 + featuredPosts.length;
     </div>
 
     {/* ── 2. MÁSCARA DE FUSIÓN + AMBIENT GLOW COBRIZO (Fijos sobre las imágenes) ── */}
-    {/* Fundido negro cinematográfico ampliado de izquierda a derecha estilo Apple TV */}
+    {/* Fundido cinematográfico de izquierda a derecha */}
     <div
-      class="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(90deg,#000000_0%,#000000_38%,rgba(0,0,0,0.85)_54%,rgba(0,0,0,0)_76%)]"
+      class="apple-bento-mask pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(90deg,#000000_0%,#000000_38%,rgba(0,0,0,0.85)_54%,rgba(0,0,0,0)_76%)]"
     ></div>
 
     {/* Ambient Glow Cobrizo TGP en el vértice superior izquierdo */}
     <div
-      class="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_0%_0%,rgba(190,90,55,0.38)_0%,transparent_52%)]"
+      class="apple-bento-glow pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_0%_0%,rgba(190,90,55,0.38)_0%,transparent_52%)]"
     ></div>
 
     {/* ── 3. CONTENIDO EDITORIAL IZQUIERDO ESTILO APPLE TV+ (CSS GRID STACKING) ── */}
@@ -139,8 +141,10 @@ const totalSlides = 1 + featuredPosts.length;
           <p class="text-[10px] md:text-[11px] text-white/40 font-mono tracking-wide mt-4">Archivo digital TGP · Acceso abierto e inmediato</p>
         </div>
 
-        {/* TEXTO SLIDES 1+: Posts Individuales */}
-        {featuredPosts.map((post, idx) => (
+        {/* TEXTO SLIDES 1+: Posts Individuales (SEO Entity-First + Hook) */}
+        {featuredPosts.map((post, idx) => {
+          const parts = splitSeoEntityTitle(post.title, post.slug || post.href, post.subtitle);
+          return (
           <div
             class="bento-showcase-content col-start-1 row-start-1 w-full max-w-xl md:max-w-2xl opacity-0 pointer-events-none"
             data-content-index={idx + 1}
@@ -149,39 +153,47 @@ const totalSlides = 1 + featuredPosts.length;
             <!-- Brand Header Apple TV Style -->
             <div class="flex items-center gap-2 mb-3">
               <div class="flex items-baseline gap-1.5">
-                <span class="text-white/60 font-['Newsreader',serif] italic text-xs md:text-sm tracking-wider">the great puzzle project</span>
+                <span class="apple-bento-brand text-white/60 font-['Newsreader',serif] italic text-xs md:text-sm tracking-wider">the great puzzle project</span>
                 <span class="text-white/30 text-xs">·</span>
-                <span class="font-['Syne',sans-serif] font-black text-[11px] md:text-xs tracking-widest uppercase text-rust-orange">ENSAYO DESTACADO</span>
+                <span class="apple-bento-kicker font-['Syne',sans-serif] font-black text-[11px] md:text-xs tracking-widest uppercase text-rust-orange">ENSAYO DESTACADO</span>
               </div>
-              <span class="px-2 py-0.5 rounded text-[9px] font-mono tracking-wider bg-white/10 text-white/70 border border-white/10">
+              <span class="apple-bento-pill px-2 py-0.5 rounded text-[9px] font-mono tracking-wider bg-white/10 text-white/70 border border-white/10">
                 {post.category || 'HISTORIA'}
               </span>
             </div>
 
-            <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-['Syne',sans-serif] text-white leading-[1.08] tracking-tight mb-3.5 line-clamp-2 drop-shadow-md">
-              {post.title}
+            <h2 class="flex flex-col items-start gap-1.5 mb-3.5 m-0">
+              <span class="text-2xl sm:text-3xl md:text-4xl lg:text-[2.85rem] font-extrabold font-['Syne',sans-serif] text-white leading-[1.02] tracking-tight drop-shadow-md uppercase">
+                {parts.entity}
+              </span>
+              {parts.hook && (
+                <span class="apple-bento-hook font-sans font-semibold text-sm sm:text-base md:text-lg leading-snug tracking-normal normal-case text-white/90 line-clamp-2">
+                  {parts.hook}
+                </span>
+              )}
             </h2>
-            <p class="text-xs sm:text-sm md:text-base text-white/80 font-light mb-6 leading-relaxed line-clamp-3 max-w-lg sm:max-w-xl">
+            <p class="apple-bento-desc text-xs sm:text-sm md:text-base text-white/80 font-light mb-6 leading-relaxed line-clamp-3 max-w-lg sm:max-w-xl">
               {post.subtitle || 'Investigación histórica, arqueológica y documental resguardada en el archivo TGP.'}
             </p>
             <div class="flex items-center gap-3 flex-wrap">
               <a
                 href={post.href}
-                class="inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-white hover:bg-white/90 text-black text-xs sm:text-sm font-bold tracking-wide transition shadow-xl hover:scale-[1.02] active:scale-[0.98]"
+                class="apple-bento-cta-primary inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-white hover:bg-white/90 text-black text-xs sm:text-sm font-bold tracking-wide transition shadow-xl hover:scale-[1.02] active:scale-[0.98]"
               >
                 <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 Leer Dossier
               </a>
               <a
                 href={collectionHref}
-                class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white/90 text-xs sm:text-sm font-medium backdrop-blur-md transition hover:scale-[1.02] active:scale-[0.98]"
+                class="apple-bento-cta-secondary px-5 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white/90 text-xs sm:text-sm font-medium backdrop-blur-md transition hover:scale-[1.02] active:scale-[0.98]"
               >
                 Colección Historia
               </a>
             </div>
-            <p class="text-[10px] md:text-[11px] text-white/40 font-mono tracking-wide mt-4">Investigación abierta · Resguardo documental permanente</p>
+            <p class="apple-bento-fine text-[10px] md:text-[11px] text-white/40 font-mono tracking-wide mt-4">Investigación abierta · Resguardo documental permanente</p>
           </div>
-        ))}
+          );
+        })}
 
       </div>
     </div>

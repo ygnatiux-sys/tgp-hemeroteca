@@ -35,6 +35,7 @@ interface Props {
   variant?: 'collection' | 'archive';
   hideHeader?: boolean;
   actOneMode?: string;
+  maxSpotlightPosts?: number;
 }
 
 const {
@@ -48,6 +49,7 @@ const {
   nextTargetId,
   variant = 'collection',
   hideHeader = false,
+  maxSpotlightPosts = 3,
 } = Astro.props;
 
 const isArchive = variant === 'archive';
@@ -55,6 +57,7 @@ const stageId   = `triptico-stage-${instanceId}`;
 const hero = heroPost ?? posts[0] ?? null;
 const heroParts = hero ? splitSeoEntityTitle(hero.title, hero.href, hero.excerpt) : null;
 const heroTheme = hero ? resolveShowcaseH1Theme(hero.href, heroParts?.entity || hero.title, 0, 'triptico') : null;
+const spotlightPosts = posts.slice(0, Math.max(1, maxSpotlightPosts));
 const slicedPosts = posts.slice(0, 3);
 
 // Helper para formateo editorial heredado de frases (CinematicArchiveCard)
@@ -278,7 +281,7 @@ if (headline.includes('.')) {
       class="triptico-layer-spotlight absolute inset-0 opacity-0 pointer-events-none z-20 isolate"
       style="visibility: hidden; backface-visibility: hidden;"
     >
-      {slicedPosts.map((post, idx) => {
+      {spotlightPosts.map((post, idx) => {
         const isRightAligned = idx % 2 === 1; // Alterna posición de la frase
         
         // Sanitización UTF-8 para prevenir glitches de caracteres

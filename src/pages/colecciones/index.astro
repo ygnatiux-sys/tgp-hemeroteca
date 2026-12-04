@@ -159,10 +159,9 @@ const toTriplicoPosts = (col: typeof collections[number] | undefined): TriplicoP
     });
 };
 
-const georefPosts: TriplicoPost[] = publishableGeorefs
+const allGeorefMapped: Array<TriplicoPost & { isWiki: boolean }> = publishableGeorefs
   .map(e => ({ ...e, img: resolveEssayImage(e.entry, e.slug) }))
   .filter(e => e.img)
-  .slice(0, 3)
   .map(e => {
     const rawImg = e.img;
     const imgUrl = sanitizeImageUrl(
@@ -171,14 +170,36 @@ const georefPosts: TriplicoPost[] = publishableGeorefs
         : typeof rawImg === 'string' ? rawImg : ''
     );
     const parts = splitSeoEntityTitle(e.entry.title, e.slug, (e.entry as any).excerpt);
+    const rawCoverStr = String((e.entry as any)?.coverImage || imgUrl || '');
+    // Clasificación: imágenes de Wikimedia / grabados históricos vs portadas sintéticas curadas
+    const isWiki = /wikimedia|wikipedia|Lajedo_de_Pai_Mateus|Kabalutan_Bajau|meroe-la-dinastia-egipcia-nubia/i.test(
+      `${rawCoverStr} ${e.slug}`
+    );
     return {
       title: parts.cleanFullTitle,
       excerpt: (e.entry as any).excerpt ?? parts.hook ?? undefined,
       img: imgUrl,
       href: `/hemeroteca/${e.slug}/`,
       badge: 'Georreferencias',
+      isWiki,
     };
-  });
+  })
+  .filter(p => Boolean(p.img));
+
+// Intercalado estricto: cada 3 imágenes sintéticas, 1 de Wikimedia hasta completar toda la colección
+const syntheticGeorefs = allGeorefMapped.filter(p => !p.isWiki);
+const wikiGeorefs = allGeorefMapped.filter(p => p.isWiki);
+const georefPosts: TriplicoPost[] = [];
+let sIdx = 0;
+let wIdx = 0;
+while (sIdx < syntheticGeorefs.length || wIdx < wikiGeorefs.length) {
+  for (let k = 0; k < 3 && sIdx < syntheticGeorefs.length; k++) {
+    georefPosts.push(syntheticGeorefs[sIdx++]);
+  }
+  if (wIdx < wikiGeorefs.length) {
+    georefPosts.push(wikiGeorefs[wIdx++]);
+  }
+}
 // ─── COLECCIONES CONTINENTALES EDITORIALES TGP ───
 const continentalCollections = [
   {
@@ -364,12 +385,13 @@ const epigraphMap: Record<string, string> = {
 
     <div class="w-full max-w-430 2xl:max-w-460 mx-auto px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col gap-12 md:gap-16 pt-8 md:pt-12">
 
-      {/* BANNER DESTACADO: SITIOS GEOHISTÓRICOS & ARQUEOSEMIÓTICA */}
+      {/* BANNER DESTACADO: SITIOS GEOHISTÓRICOS & ARQUEOHISTÓRICOS (COLECCIÓN COMPLETA 3 SINTÉTICAS : 1 WIKI) */}
       <section class="reveal-brote w-full">
         {georefPosts.length > 0 && (
           <TriplicoRevelacion
             instanceId="arqueosemiotica"
             posts={georefPosts}
+            maxSpotlightPosts={georefPosts.length}
             label="Colección Especializada · Georreferencias"
             headline="Sitios Geohistóricos & Arqueohistóricos"
             ctaHref="/colecciones/arqueosemiotica/"

@@ -341,23 +341,23 @@ const nextCategory = mockCategories[1]; // Historia Profunda
       {activeCategory.items.map((post) => (
         <a 
           href={post.href}
-          class="group relative block aspect-video w-full rounded-md md:rounded-lg overflow-hidden bg-neutral-900 border border-white/10 shadow-lg hover:shadow-[0_16px_36px_rgba(0,0,0,0.85)] hover:border-white/30 transition-all duration-300 hover:scale-105 cursor-pointer z-10 hover:z-20"
+          class="showcase-batch-card group relative block aspect-video w-full rounded-md md:rounded-lg overflow-hidden bg-neutral-900 border border-white/10 shadow-lg hover:shadow-[0_16px_36px_rgba(0,0,0,0.65)] hover:border-white/30 transition-all duration-300 hover:scale-105 cursor-pointer z-10 hover:z-20"
         >
-          <!-- Imagen de fondo (aspect-video obligatorio) -->
+          <!-- Imagen de fondo 100% brillante -->
           <img 
             src={post.image} 
             alt={post.title}
             loading="lazy"
             decoding="async"
-            class="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-110 pointer-events-none"
+            class="w-full h-full object-cover object-center brightness-100 transition-transform duration-500 ease-out group-hover:scale-110 pointer-events-none"
           />
 
-          <!-- Scrim degradado inferior para legibilidad cinematográfica -->
-          <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 via-40% to-transparent pointer-events-none transition-opacity duration-300 group-hover:from-black"></div>
+          <!-- Scrim degradado inferior acotado -->
+          <div class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/82 via-black/32 to-transparent pointer-events-none"></div>
 
           <!-- Badge de categoría sutil superior -->
           {post.badge && (
-            <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10 text-[9px] sm:text-[10px] font-mono tracking-wider text-gray-300 uppercase pointer-events-none">
+            <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/65 backdrop-blur-md border border-white/15 text-[9px] sm:text-[10px] font-mono tracking-wider text-white uppercase pointer-events-none">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span>{post.badge}</span>
             </div>
@@ -365,11 +365,11 @@ const nextCategory = mockCategories[1]; // Historia Profunda
 
           <!-- Bloque de Título y Bajada anclado en la base -->
           <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 md:p-5 z-10 flex flex-col justify-end pointer-events-none">
-            <h3 class="font-cinzel text-xs sm:text-sm md:text-base font-bold text-white tracking-wide uppercase line-clamp-2 drop-shadow-md group-hover:text-amber-200 transition-colors duration-200">
+            <h3 class="font-sans text-xs sm:text-sm md:text-base font-extrabold tracking-tight uppercase line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]" style="color: #FFFFFF !important;">
               {post.title}
             </h3>
             {post.dek && (
-              <p class="hidden sm:block text-[11px] md:text-xs text-gray-300/80 font-sans line-clamp-1 mt-1 font-normal drop-shadow">
+              <p class="hidden sm:block text-[11px] md:text-xs font-sans line-clamp-1 mt-1 font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]" style="color: rgba(241, 245, 249, 0.92) !important;">
                 {post.dek}
               </p>
             )}
@@ -459,28 +459,28 @@ const nextCategory = mockCategories[1]; // Historia Profunda
     const createCardHTML = (post: typeof categories[0]['items'][0]) => `
       <a 
         href="${post.href}"
-        class="group relative block aspect-video w-full rounded-md md:rounded-lg overflow-hidden bg-neutral-900 border border-white/10 shadow-lg hover:shadow-[0_16px_36px_rgba(0,0,0,0.85)] hover:border-white/30 transition-all duration-300 hover:scale-105 cursor-pointer z-10 hover:z-20"
+        class="showcase-batch-card group relative block aspect-video w-full rounded-md md:rounded-lg overflow-hidden bg-neutral-900 border border-white/10 shadow-lg hover:shadow-[0_16px_36px_rgba(0,0,0,0.65)] hover:border-white/30 transition-all duration-300 hover:scale-105 cursor-pointer z-10 hover:z-20"
       >
         <img 
           src="${post.image}" 
           alt="${post.title}"
           loading="lazy"
           decoding="async"
-          class="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-110 pointer-events-none"
+          class="w-full h-full object-cover object-center brightness-100 transition-transform duration-500 ease-out group-hover:scale-110 pointer-events-none"
         />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 via-40% to-transparent pointer-events-none transition-opacity duration-300 group-hover:from-black"></div>
+        <div class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/82 via-black/32 to-transparent pointer-events-none"></div>
         ${post.badge ? `
-          <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/10 text-[9px] sm:text-[10px] font-mono tracking-wider text-gray-300 uppercase pointer-events-none">
+          <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/65 backdrop-blur-md border border-white/15 text-[9px] sm:text-[10px] font-mono tracking-wider text-white uppercase pointer-events-none">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
             <span>${post.badge}</span>
           </div>
         ` : ''}
         <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 md:p-5 z-10 flex flex-col justify-end pointer-events-none">
-          <h3 class="font-cinzel text-xs sm:text-sm md:text-base font-bold text-white tracking-wide uppercase line-clamp-2 drop-shadow-md group-hover:text-amber-200 transition-colors duration-200">
+          <h3 class="font-sans text-xs sm:text-sm md:text-base font-extrabold tracking-tight uppercase line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]" style="color: #FFFFFF !important;">
             ${post.title}
           </h3>
           ${post.dek ? `
-            <p class="hidden sm:block text-[11px] md:text-xs text-gray-300/80 font-sans line-clamp-1 mt-1 font-normal drop-shadow">
+            <p class="hidden sm:block text-[11px] md:text-xs font-sans line-clamp-1 mt-1 font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]" style="color: rgba(241, 245, 249, 0.92) !important;">
               ${post.dek}
             </p>
           ` : ''}
