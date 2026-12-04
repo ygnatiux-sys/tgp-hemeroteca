@@ -82,12 +82,13 @@ body {
 
 html[data-theme='light'] body {
   --bg-main: #FFFFFF !important;
-  --bg-alt: #F8F9FA !important;
-  --bg-surface: #F1F3F4 !important;
-  --color-rust-orange: #8B261D !important;
+  --bg-alt: #F4F6FA !important;
+  --bg-surface: #EEF3FC !important;
+  --color-rust-orange: #1A56DB !important;
   background-color: #FFFFFF !important;
   background-image: none !important;
   color: #3C4043 !important;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
 }
 
 [data-theme='light'] #home-canvas {
@@ -242,9 +243,9 @@ header .header-btn-codice {
 }
 
 /* ─── MODO CLARO (PAPIRO) ─── */
-[data-theme='light'] header {
-  background-color: rgba(245, 244, 240, 0.96) !important;
-  border-bottom: none !important;
+[data-theme='light'] header#site-header {
+  background-color: rgba(255, 255, 255, 0.97) !important;
+  border-bottom: 1px solid #E8EAED !important;
 }
 
 [data-theme='light'] header .header-brand-title,
@@ -771,22 +772,17 @@ html[data-nav-state="2"] header:hover .brand-element {
 }
 
 [data-theme='light'] ::selection {
-  background-color: rgba(110, 36, 36, 0.12) !important;
-  color: #6E2424 !important;
+  background-color: rgba(26, 86, 219, 0.14) !important;
+  color: #1A56DB !important;
 }
 
 [data-theme='light'] ::-moz-selection {
-  background-color: rgba(110, 36, 36, 0.12) !important;
-  color: #6E2424 !important;
+  background-color: rgba(26, 86, 219, 0.14) !important;
+  color: #1A56DB !important;
 }
 
 /* ─── 3. TITULARES & ENCABEZADOS LIMPIDOS Y NATURALES EN MODO CLARO ───────── */
-[data-theme='light'] main h1,
-[data-theme='light'] main h2,
-[data-theme='light'] main h3,
-[data-theme='light'] main h4,
-[data-theme='light'] main h5,
-[data-theme='light'] main h6,
+[data-theme='light'] :where(main) :where(h1, h2, h3, h4, h5, h6):where(:not(.cinematic-island *, .hs-root *, .dark-hero *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, [id^="triptico-stage-"] *, .triptico-layer-hero *, .triptico-layer-spotlight *, .triptico-layer-grid *, .four-push-stage *, .gallery-card *, .rest-tray-card *, .mubi-card *, .cinema-mayday-hero *, .bento-dark-card *, .bento-imax-card *, .wiki-gsap-container *, .visor-stage *, .tobogan-root *, .cinematic-bento-card *, .storybook-card *, .cinematic-archive-card *, #tgp-itinerary-hub *, #portal-netflix *, #hero-cinematic *, #boveda-reader-dialog *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)),
 [data-theme='light'] .prose h1,
 [data-theme='light'] .prose h2,
 [data-theme='light'] .prose h3,
@@ -821,7 +817,7 @@ html[data-nav-state="2"] header:hover .brand-element {
   background-image: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
-  color: #8B261D !important;
+  color: #1A56DB !important;
   filter: none !important;
   text-shadow: none !important;
 }
@@ -832,7 +828,7 @@ html[data-nav-state="2"] header:hover .brand-element {
   background-image: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
-  color: #9A5B13 !important;
+  color: #D93025 !important;
   filter: none !important;
   text-shadow: none !important;
 }
@@ -842,7 +838,7 @@ html[data-nav-state="2"] header:hover .brand-element {
 }
 
 [data-theme='light'] .polvo-eyebrow {
-  color: #8B261D !important;
+  color: #1A56DB !important;
 }
 
 [data-theme='light'] .kw-purple-giant,
@@ -850,14 +846,14 @@ html[data-nav-state="2"] header:hover .brand-element {
   background-image: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
-  color: #8B261D !important;
+  color: #1A56DB !important;
   filter: none !important;
   text-shadow: none !important;
 }
 
 [data-theme='light'] .text-rust-orange,
 [data-theme='light'] .text-rust-orange\/90 {
-  color: #8B261D !important;
+  color: #1A56DB !important;
 }
 
 [data-theme='light'] .gallery-fade-left {
@@ -875,25 +871,24 @@ html[data-nav-state="2"] header:hover .brand-element {
   .cinematic-island,
   .hs-root,
   .dark-hero,
-  .col-epigraph,
   [id^="triptico-stage-"],
+  .triptico-layer-hero,
+  .triptico-layer-spotlight,
+  .triptico-layer-grid,
   .four-push-stage,
-  .a24-bento-stage,
   .gallery-card,
-  .imax-max-narrative-container,
-  .africa-series-container,
-  .asia-secrets-container,
-  .megalitismo-container,
+  .rest-tray-card,
+  .mubi-card,
   .cinema-mayday-hero,
-  .apple-dual-bento-dark-section,
-  .apple-dual-bento-section,
+  .bento-dark-card,
+  .bento-imax-card,
   .wiki-gsap-container,
-  .tgp-hero-triptych-container,
   .visor-stage,
   .tobogan-root,
   .cinematic-bento-card,
   .storybook-card,
   .cinematic-archive-card,
+  #tgp-itinerary-hub,
   #portal-netflix,
   #hero-cinematic,
   #boveda-reader-dialog
@@ -905,30 +900,40 @@ html[data-nav-state="2"] header:hover .brand-element {
   .cinematic-island,
   .hs-root,
   .dark-hero,
-  .col-epigraph,
+  .interior-hero,
+  .cinematic-prologue-root,
+  .v-slider-card,
   [id^="triptico-stage-"],
+  .triptico-layer-hero,
+  .triptico-layer-spotlight,
+  .triptico-layer-grid,
   .four-push-stage,
-  .a24-bento-stage,
   .gallery-card,
-  .imax-max-narrative-container,
-  .africa-series-container,
-  .asia-secrets-container,
-  .megalitismo-container,
+  .rest-tray-card,
+  .mubi-card,
   .cinema-mayday-hero,
-  .apple-dual-bento-dark-section,
-  .apple-dual-bento-section,
+  .bento-dark-card,
+  .bento-imax-card,
   .wiki-gsap-container,
-  .tgp-hero-triptych-container,
   .visor-stage,
   .tobogan-root,
   .cinematic-bento-card,
   .storybook-card,
   .cinematic-archive-card,
+  #tgp-itinerary-hub,
   #portal-netflix,
   #hero-cinematic,
   #boveda-reader-dialog
-) :is(h1, h2, h3, h4, h5, h6, .text-white, .text-\[\#F5F5F7\], .text-\[\#F3EFE6\], .text-\[\#EFEBE3\], .gradient-general-h1, .gradient-general-h2, .gradient-steel-titanium, .gradient-metal-steel-card, .gradient-acero-ios) {
+) :is(
+  h1:not([style*="gradient"]):not(:has([style*="gradient"])),
+  h2:not([style*="gradient"]):not(:has([style*="gradient"])),
+  h3:not([style*="gradient"]):not(:has([style*="gradient"])),
+  h4, h5, h6,
+  .text-white, .text-\[\#F5F5F7\], .text-\[\#F3EFE6\], .text-\[\#EFEBE3\],
+  .gradient-general-h1, .gradient-general-h2, .gradient-steel-titanium, .gradient-metal-steel-card, .gradient-acero-ios
+) {
   color: #FFFFFF !important;
+  -webkit-text-fill-color: currentColor !important;
   background-image: none !important;
   -webkit-background-clip: border-box !important;
   background-clip: border-box !important;
@@ -938,30 +943,29 @@ html[data-nav-state="2"] header:hover .brand-element {
   .cinematic-island,
   .hs-root,
   .dark-hero,
-  .col-epigraph,
   [id^="triptico-stage-"],
+  .triptico-layer-hero,
+  .triptico-layer-spotlight,
+  .triptico-layer-grid,
   .four-push-stage,
-  .a24-bento-stage,
   .gallery-card,
-  .imax-max-narrative-container,
-  .africa-series-container,
-  .asia-secrets-container,
-  .megalitismo-container,
+  .rest-tray-card,
+  .mubi-card,
   .cinema-mayday-hero,
-  .apple-dual-bento-dark-section,
-  .apple-dual-bento-section,
+  .bento-dark-card,
+  .bento-imax-card,
   .wiki-gsap-container,
-  .tgp-hero-triptych-container,
   .visor-stage,
   .tobogan-root,
   .cinematic-bento-card,
   .storybook-card,
   .cinematic-archive-card,
+  #tgp-itinerary-hub,
   #portal-netflix,
   #hero-cinematic,
   #boveda-reader-dialog
-) :is(p, .text-white\/90, .text-white\/85, .text-white\/80, .text-white\/75, .text-white\/70, .text-white\/65, .text-white\/60, .text-zinc-300, .hs-sub, .hs-fine) {
-  color: rgba(255, 255, 255, 0.88) !important;
+) :is(p, .text-white\/90, .text-white\/85, .text-white\/80, .text-white\/75, .text-white\/70, .text-white\/65, .text-white\/60, .text-white\/50, .text-stone-200, .text-zinc-300, .hs-sub, .hs-fine) {
+  color: rgba(226, 232, 240, 0.92) !important;
 }
 
 [data-theme='light'] :is(
@@ -969,22 +973,20 @@ html[data-nav-state="2"] header:hover .brand-element {
   .hs-root,
   .dark-hero,
   [id^="triptico-stage-"],
+  .triptico-layer-grid,
   .four-push-stage,
-  .a24-bento-stage,
   .gallery-card,
-  .imax-max-narrative-container,
-  .africa-series-container,
-  .asia-secrets-container,
-  .megalitismo-container,
+  .rest-tray-card,
+  .mubi-card,
   .cinema-mayday-hero,
   .wiki-gsap-container,
-  .tgp-hero-triptych-container,
   .visor-stage,
   .cinematic-bento-card,
   .storybook-card,
-  .cinematic-archive-card
-) .text-rust-orange {
-  color: #F2A900 !important;
+  .cinematic-archive-card,
+  #tgp-itinerary-hub
+) [class*="text-rust-orange"] {
+  color: #7DD3FC !important;
 }
 
 [data-theme='light'] :is(
@@ -1067,20 +1069,12 @@ html[data-nav-state="2"] header:hover .brand-element {
   background-color: var(--bg-main) !important;
 }
 
-[data-theme='light'] .bg-white\/3,
-[data-theme='light'] .bg-white\/4,
-[data-theme='light'] .bg-white\/5,
-[data-theme='light'] .bg-white\/8,
-[data-theme='light'] .bg-white\/10,
-[data-theme='light'] .bg-white\/15 {
+/* Solo fuera de islas fotográficas oscuras, las superficies bg-white/* pasan a --bg-surface */
+[data-theme='light'] :is(.bg-white\/3, .bg-white\/4, .bg-white\/5, .bg-white\/8, .bg-white\/10, .bg-white\/15):not(.cinematic-island *):not(.hs-root *):not(.dark-hero *):not([id^="triptico-stage-"] *):not(.triptico-layer-grid *):not(.four-push-stage *):not(.a24-bento-stage *):not(.bento-dark-card *):not(.bento-imax-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not(.gallery-card *):not(#portal-netflix *):not(#hero-cinematic *) {
   background-color: var(--bg-surface) !important;
 }
 
-[data-theme='light'] .border-white\/5,
-[data-theme='light'] .border-white\/8,
-[data-theme='light'] .border-white\/10,
-[data-theme='light'] .border-white\/15,
-[data-theme='light'] .border-white\/20 {
+[data-theme='light'] :is(.border-white\/5, .border-white\/8, .border-white\/10, .border-white\/15, .border-white\/20):not(.cinematic-island *):not(.hs-root *):not(.dark-hero *):not([id^="triptico-stage-"] *):not(.triptico-layer-grid *):not(.four-push-stage *):not(.a24-bento-stage *):not(.bento-dark-card *):not(.bento-imax-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not(.gallery-card *):not(#portal-netflix *):not(#hero-cinematic *) {
   border-color: rgba(42, 41, 39, 0.14) !important;
 }
 
@@ -1267,11 +1261,12 @@ html[data-nav-state="2"] header:hover .brand-element {
     color: transparent;
   }
 
-  [data-theme='light'] .gradient-general-h1 {
+  [data-theme='light'] .gradient-general-h1:not(.cinematic-island *):not(.four-push-stage *):not([id^="triptico-stage-"] *):not(.gallery-card *):not(.rest-tray-card *):not(.mubi-card *) {
     background-image: none !important;
     -webkit-background-clip: border-box !important;
     background-clip: border-box !important;
-    color: #202124 !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: #181A1F !important;
     filter: none !important;
   }
 
@@ -1299,11 +1294,12 @@ html[data-nav-state="2"] header:hover .brand-element {
     color: transparent;
   }
 
-  [data-theme='light'] .gradient-general-h2 {
+  [data-theme='light'] .gradient-general-h2:not(.cinematic-island *):not(.four-push-stage *):not([id^="triptico-stage-"] *):not(.gallery-card *):not(.rest-tray-card *):not(.mubi-card *) {
     background-image: none !important;
     -webkit-background-clip: border-box !important;
     background-clip: border-box !important;
-    color: #202124 !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: #1F2937 !important;
     filter: none !important;
   }
 
@@ -2228,16 +2224,16 @@ html[data-nav-state="2"] header:hover .brand-element {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   TGP LIGHT 2026 — CAPA INDEPENDIENTE DEL MODO CLARO (estilo Google, alma TGP)
+   TGP LIGHT 2026 — CAPA INDEPENDIENTE DEL MODO CLARO (Google Platforms 2026 × TGP)
    Todo este bloque vive SOLO bajo html[data-theme='light'].
    El Modo Dark NO lee ninguna de estas reglas.
-   Superficies: 0 = #FFFFFF · 1 = #F8F9FA · 2 = card blanca + borde #E8EAED
-   Tintas: #202124 títulos · #3C4043 cuerpo · #5F6368 metadatos · Lacre #8B261D
+   Superficies: 0 = #FFFFFF · 1 = #F4F6FA · 2 = pastel #EEF3FC / card borde #E2E8F0
+   Tintas: H1 #181A1F + #1A56DB · H2 #1F2937 · H3/H4 #2B547E · cuerpo #3C4043 · meta #5F6368
+   Acento secundario moderno: #D93025 (Carmín Google, sin negro+óxido vintage)
+   Fuentes Light: Plus Jakarta Sans (UI/títulos modernos) + Newsreader (serif editorial)
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* ── A. MENUBAR (desktop + móvil) ─────────────────────────────────────────
-   Nota: las reglas light dentro de <style> de Header.astro quedan "scoped"
-   por Astro y no alcanzan a <html>; por eso se resuelven aquí, globalmente. */
+/* ── A. MENUBAR (desktop + móvil) + Sol/Luna siempre visible ──────────────── */
 html[data-theme='light'] header#site-header,
 html[data-theme='light'] header#site-header.is-scrolled {
   background: rgba(255, 255, 255, 0.97) !important;
@@ -2248,50 +2244,73 @@ html[data-theme='light'] header#site-header.is-scrolled {
   -webkit-backdrop-filter: saturate(180%) blur(12px);
 }
 
-/* Marca "THE GREAT PUZZLE PROJECT" + "HEMEROTECA": tinta sólida legible */
-html[data-theme='light'] header#site-header :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
-html[data-theme='light'] header#site-header .group\/brand:hover :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
+/* ── LOGO SVG INVERTIDO + BRAND PROPUESTA B (FRAUNCES BLACK CON BORLAS) ──── */
+html[data-theme='light'] .tgp-logo-dark {
+  display: none !important;
+}
+html[data-theme='light'] .tgp-logo-light {
+  display: block !important;
+}
+
+html[data-theme='light'] header#site-header :is(.brand-wordmark-line, .gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
+html[data-theme='light'] header#site-header .group\/brand:hover :is(.brand-wordmark-line, .gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
+  font-family: "Fraunces", Georgia, serif !important;
+  font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 1 !important;
+  font-weight: 900 !important;
+  font-size: clamp(14.5px, 1.3vw, 18.5px) !important;
+  letter-spacing: 0.015em !important;
+  line-height: 0.96 !important;
   background: none !important;
   -webkit-text-fill-color: currentColor !important;
-  color: #202124 !important;
+  color: #181A1F !important;
   filter: none !important;
   opacity: 1 !important;
 }
+html[data-theme='light'] header#site-header .group\/brand:hover :is(.gradient-steel-line-2, .gradient-steel-line-3) {
+  color: #1A56DB !important;
+}
 html[data-theme='light'] header#site-header .brand-hemeroteca {
-  color: #5F6368 !important;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  font-size: clamp(12.5px, 1vw, 15px) !important;
+  letter-spacing: 0.16em !important;
+  color: #4B5563 !important;
   -webkit-text-fill-color: currentColor !important;
 }
 html[data-theme='light'] header#site-header .brand-hemeroteca:hover {
-  color: #8B261D !important;
-  background-color: #F8F9FA !important;
-  border-color: #E8EAED !important;
+  color: #1A56DB !important;
+  background-color: #EEF3FC !important;
+  border-color: #D2E3FC !important;
 }
 html[data-theme='light'] header#site-header .brand-element {
   box-shadow: none !important;
-  background-color: #F1F3F4 !important;
+  background-color: #FFFFFF !important;
+  border-radius: 7px !important;
 }
-/* Separador vertical entre marca y HEMEROTECA */
 html[data-theme='light'] header#site-header .w-px {
   background-color: #DADCE0 !important;
 }
 
 /* Links desktop */
 html[data-theme='light'] header#site-header .header-nav-link {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 500 !important;
   color: #3C4043 !important;
   -webkit-text-fill-color: currentColor !important;
   text-shadow: none !important;
   border-radius: 999px;
 }
 html[data-theme='light'] header#site-header .header-nav-link:hover {
-  color: #202124 !important;
+  color: #181A1F !important;
   background-color: #F1F3F4 !important;
 }
 html[data-theme='light'] header#site-header :is(.header-nav-link.active, .header-nav-link[data-active='true'], .header-nav-link[aria-current='page']) {
-  color: #8B261D !important;
-  background-color: rgba(139, 38, 29, 0.07) !important;
+  color: #1A56DB !important;
+  background-color: #E8F0FE !important;
+  font-weight: 600 !important;
 }
 
-/* Botones de acción (tema, buscar, hamburguesa): 44px, gris suave Google */
+/* Botones de acción (Sol/Luna, Buscar, Hamburguesa): siempre visibles y limpios */
 html[data-theme='light'] header#site-header button {
   color: #202124 !important;
 }
@@ -2299,36 +2318,70 @@ html[data-theme='light'] header#site-header button svg {
   color: #202124 !important;
   stroke: currentColor;
 }
+html[data-theme='light'] header#site-header #theme-toggle-btn {
+  background-color: #F1F3F4 !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #181A1F !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+html[data-theme='light'] header#site-header #theme-toggle-btn:hover {
+  background-color: #E8F0FE !important;
+  border-color: #D2E3FC !important;
+}
+html[data-theme='light'] header#site-header #theme-toggle-btn:hover svg {
+  color: #1A56DB !important;
+}
 html[data-theme='light'] header#site-header #nav-mobile-btn {
   background-color: #F1F3F4 !important;
-  border: 1px solid #E8EAED !important;
-  color: #202124 !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #181A1F !important;
 }
 html[data-theme='light'] header#site-header #nav-mobile-btn:hover {
   background-color: #E8EAED !important;
 }
 
-/* ── B. FOOTER (gris institucional #F8F9FA) ──────────────────────────────── */
-html[data-theme='light'] footer.site-footer {
-  background-color: #F8F9FA !important;
-  color: #3C4043 !important;
-  border-top: 1px solid #DADCE0 !important;
+/* Drawer móvil en Light */
+html[data-theme='light'] #nav-drawer {
+  background-color: #FFFFFF !important;
+  color: #202124 !important;
+  border-left: 1px solid #E2E8F0 !important;
 }
-html[data-theme='light'] footer.site-footer :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
-html[data-theme='light'] footer.site-footer .group:hover :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
+html[data-theme='light'] #nav-drawer [class*="text-white"] {
+  color: #202124 !important;
+}
+
+/* ── B. FOOTER (gris institucional #F4F6FA) ──────────────────────────────── */
+html[data-theme='light'] footer.site-footer {
+  background-color: #F4F6FA !important;
+  color: #3C4043 !important;
+  border-top: 1px solid #E2E8F0 !important;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+html[data-theme='light'] footer.site-footer :is(.brand-wordmark-line, .gradient-steel-brand, .gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
+html[data-theme='light'] footer.site-footer .group:hover :is(.brand-wordmark-line, .gradient-steel-brand, .gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
+  font-family: "Fraunces", Georgia, serif !important;
+  font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 1 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.015em !important;
   background: none !important;
   -webkit-text-fill-color: currentColor !important;
-  color: #202124 !important;
+  color: #181A1F !important;
   filter: none !important;
 }
-html[data-theme='light'] footer.site-footer .group:hover :is(.gradient-steel-line-2, .gradient-steel-line-3) {
-  color: #8B261D !important;
+html[data-theme='light'] footer.site-footer .brand-element {
+  background-color: #FFFFFF !important;
+  border-radius: 7px !important;
 }
-/* Títulos de columna (NAVEGACIÓN, REDES, CONTACTO, AUTORÍA) */
+html[data-theme='light'] footer.site-footer .group:hover :is(.gradient-steel-line-2, .gradient-steel-line-3) {
+  color: #1A56DB !important;
+}
 html[data-theme='light'] footer.site-footer h3 {
   color: #5F6368 !important;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 600 !important;
 }
-/* Todo texto pensado en blanco translúcido pasa a gris legible */
 html[data-theme='light'] footer.site-footer [class*="text-white"],
 html[data-theme='light'] footer.site-footer [class*="text-stone-"],
 html[data-theme='light'] footer.site-footer [class*="text-[#b4b4b0]"],
@@ -2337,11 +2390,14 @@ html[data-theme='light'] footer.site-footer [class*="text-[#E0E0E0]"] {
   color: #3C4043 !important;
 }
 html[data-theme='light'] footer.site-footer a.font-cinzel {
-  color: #202124 !important;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  color: #181A1F !important;
 }
-/* Links de navegación */
 html[data-theme='light'] footer.site-footer .footer-nav-link {
-  color: #202124 !important;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  color: #1F2937 !important;
   -webkit-text-fill-color: currentColor !important;
   opacity: 1 !important;
   background: none !important;
@@ -2349,35 +2405,33 @@ html[data-theme='light'] footer.site-footer .footer-nav-link {
 }
 html[data-theme='light'] footer.site-footer .footer-nav-link:hover,
 html[data-theme='light'] footer.site-footer .footer-nav-link.is-active {
-  color: #8B261D !important;
+  color: #1A56DB !important;
 }
-/* Lema */
 html[data-theme='light'] footer.site-footer .footer-motto-text {
+  font-family: "Newsreader", Georgia, serif !important;
+  font-weight: 400 !important;
   color: #3C4043 !important;
   -webkit-text-fill-color: currentColor !important;
   background: none !important;
   filter: none !important;
 }
-/* Íconos sociales */
 html[data-theme='light'] footer.site-footer .footer-social-icon {
   color: #5F6368 !important;
   opacity: 1 !important;
 }
 html[data-theme='light'] footer.site-footer .footer-social-icon:hover {
-  color: #8B261D !important;
+  color: #1A56DB !important;
   filter: none !important;
 }
-/* Verde lima (#a6ce39) ilegible sobre claro → verde bosque accesible */
 html[data-theme='light'] footer.site-footer [class*="text-[#a6ce39]"],
 html[data-theme='light'] footer.site-footer .xavier-benitez-link {
-  color: #3B6D11 !important;
+  color: #1A56DB !important;
   -webkit-text-fill-color: currentColor !important;
   background: none !important;
   filter: none !important;
 }
-/* Separadores y bordes */
 html[data-theme='light'] footer.site-footer [class*="border-white"] {
-  border-color: #DADCE0 !important;
+  border-color: #E2E8F0 !important;
 }
 html[data-theme='light'] footer.site-footer .lantern-neon-pulse {
   animation: none !important;
@@ -2388,43 +2442,669 @@ html[data-theme='light'] footer.site-footer [class*="bg-white/5"] {
   background-color: #E8EAED !important;
 }
 
-/* ── C. HOME: islas oscuras suaves + transición gris ─────────────────────── */
+/* ── B2. FOOTER CORPORATIVO ORDENADO CON LINKS BOLD ─────────────────────── */
+html[data-theme='light'] footer.site-footer h3 {
+  font-size: 11px !important;
+  letter-spacing: 0.14em !important;
+  font-weight: 700 !important;
+  color: #5F6368 !important;
+}
+html[data-theme='light'] footer.site-footer .footer-nav-link {
+  font-weight: 600 !important;
+  color: #181A1F !important;
+  letter-spacing: -0.01em !important;
+}
+html[data-theme='light'] footer.site-footer .footer-nav-link:hover,
+html[data-theme='light'] footer.site-footer .footer-nav-link.is-active {
+  color: #1A56DB !important;
+}
+html[data-theme='light'] footer.site-footer a[href^="mailto:"] {
+  font-weight: 600 !important;
+  color: #181A1F !important;
+}
+
+/* ── C. HOME: islas oscuras suaves + transición gris azulada ─────────────── */
 html[data-theme='light'] #portal-netflix {
-  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.12) !important;
+  box-shadow: 0 2px 10px rgba(32, 33, 36, 0.1) !important;
 }
 html[data-theme='light'] #home-canvas {
   box-shadow: none !important;
-  background: linear-gradient(180deg, #F1F3F4 0px, #FFFFFF 160px) !important;
+  background: linear-gradient(180deg, #F4F6FA 0px, #FFFFFF 160px) !important;
 }
-/* Fondo Documental como panel gris Google */
 html[data-theme='light'] #sec-del-archivo {
-  background-color: #F8F9FA;
+  background-color: #F4F6FA;
+  border: 1px solid #E2E8F0;
   border-radius: 28px;
   padding-top: 32px;
   padding-bottom: 32px;
 }
-/* Eyebrows translúcidos sobre fondo claro (fuera de islas) */
 html[data-theme='light'] #home-canvas > div [class*="text-white/50"]:not(.cinematic-island *) {
   color: #5F6368 !important;
 }
 
-/* ── D. TIPOGRAFÍA Y LECTURA (fuera de islas cinematográficas) ───────────── */
-html[data-theme='light'] main :is(h1, h2):not(.cinematic-island *):not([class*="text-white"]) {
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-html[data-theme='light'] main h3:not(.cinematic-island *):not([class*="text-white"]) {
-  letter-spacing: -0.01em;
+/* ── D. TIPOGRAFÍA UNIFICADA GOOGLE 2026 (ESPECIFICIDAD 0 CON :where PARA NO PISAR ISLAS OSCURAS NI H1 VIBRANTES) ── */
+html[data-theme='light'] :where(main) :where(h1, h2, h3, h4):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  filter: none !important;
+  text-shadow: none !important;
   text-wrap: balance;
 }
 
-/* ── E. MÓVIL (≤767px): cards limpias, toques cómodos, ritmo 2026 ────────── */
+html[data-theme='light'] :where(main) :where(h1):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+  color: #181A1F !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+}
+
+html[data-theme='light'] :where(main) :where(h2):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+  color: #181A1F !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.022em;
+}
+
+html[data-theme='light'] :where(main) :where(h3, h4):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+  color: #1F2937 !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em;
+}
+
+html[data-theme='light'] :where(main) :where(p):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  color: #3C4043 !important;
+  font-weight: 400;
+}
+
+/* Citas y textos literarios con serif moderna Newsreader */
+html[data-theme='light'] main :is(blockquote, .polvo-headline, .excerpt-headline, .epigraph-headline, .manifesto-phrase-text) {
+  font-family: "Newsreader", Georgia, serif !important;
+  font-weight: 500 !important;
+}
+
+/* Títulos de colecciones UNIFICADOS (sin partición desprolija azul/negro) */
+html[data-theme='light'] .archivo-four-push-showcase > div:first-of-type > span:first-child {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: #EEF3FC;
+  border: 1px solid #D2E3FC;
+  color: #1A56DB !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+}
+html[data-theme='light'] .archivo-four-push-showcase h2 {
+  font-size: clamp(2rem, 4.2vw, 3.35rem) !important;
+  line-height: 1.08 !important;
+  color: #181A1F !important;
+}
+html[data-theme='light'] .archivo-four-push-showcase h2 .kw-purple-giant {
+  color: #181A1F !important;
+  font-size: 1em !important;
+  font-weight: 700 !important;
+}
+html[data-theme='light'] .archivo-four-push-showcase a[href] > span:first-child {
+  color: #1A56DB !important;
+  font-weight: 600 !important;
+}
+
+/* Dentro de cards fotográficas de Colección: título 100% blanco nítido (cero celeste partido) */
+html[data-theme='light'] .four-push-stage .kw-purple-giant,
+html[data-theme='light'] .four-push-stage .kw-purple-giant-sm {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #FFFFFF !important;
+  font-size: 1em !important;
+  filter: none !important;
+}
+
+/* ── D2. METADATA ADAPTADA (CERO ÁMBAR SOBRE BLANCO, SKY PASTEL EN OSCURO) ── */
+html[data-theme='light'] :where(main) :where([class*="text-rust-orange"], [class*="text-amber-"]):where(:not(.cinematic-island *, .hs-root *, .dark-hero *, [id^="triptico-stage-"] *, .triptico-layer-grid *, .four-push-stage *, .bento-dark-card *, .bento-imax-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, .gallery-card *, #tgp-itinerary-hub *, #portal-netflix *, #hero-cinematic *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+  color: #1A56DB !important;
+}
+
+/* Encabezados limpios de RowNetflixClasico, A24StaggeredGallery y TriplicoRevelacion */
+html[data-theme='light'] .netflix-row-root > div:first-child a,
+html[data-theme='light'] .a24-root > header a {
+  color: #1A56DB !important;
+  font-weight: 600 !important;
+  filter: none !important;
+}
+html[data-theme='light'] .netflix-row-root > div:first-child > div:last-child > span {
+  color: #5F6368 !important;
+}
+html[data-theme='light'] .a24-root > header {
+  background: transparent !important;
+  border-bottom-color: #E2E8F0 !important;
+}
+html[data-theme='light'] .a24-root > header > div:last-child > div {
+  background-color: #EEF3FC !important;
+  border: 1px solid #D2E3FC !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='light'] .a24-root > header > div:last-child > div span {
+  color: #181A1F !important;
+}
+html[data-theme='light'] .a24-root > header > div:last-child > div span.bg-amber-400 {
+  background-color: #1A56DB !important;
+}
+html[data-theme='light'] .triptico-root > header {
+  background: transparent !important;
+}
+
+/* Metadata dentro de islas fotográficas oscuras: Sky Pastel (#7DD3FC — Opción A) */
+html[data-theme='light'] :is([id^="triptico-stage-"], .triptico-layer-grid, .four-push-stage, .dark-hero, .gallery-card, .rest-tray-card, .mubi-card) :is([class*="text-amber-"], [class*="text-rust-orange"]) {
+  color: #7DD3FC !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+html[data-theme='light'] .triptico-layer-grid .grid-card-phrase span.italic,
+html[data-theme='light'] .triptico-layer-hero .hero-phrase span.italic {
+  color: #7DD3FC !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+/* MubiBlockCinematic ("Dossiers en Pantalla Completa"): cards nítidas sin sombras ni azul oscuro */
+html[data-theme='light'] .mubi-card {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+}
+html[data-theme='light'] .mubi-badge {
+  color: #7DD3FC !important;
+  border-color: rgba(125, 211, 252, 0.35) !important;
+  background-color: rgba(15, 23, 42, 0.78) !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+html[data-theme='light'] .mubi-card-title {
+  color: #FFFFFF !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+html[data-theme='light'] .mubi-card-cta {
+  color: #7DD3FC !important;
+}
+
+/* Botones de cristal dentro de tarjetas oscuras (Modo Light: mantener fondo translúcido legible) */
+html[data-theme='light'] :is(.cinematic-island, .dark-hero, .hs-root, [id^="triptico-stage-"], .four-push-stage) :is(a, button):is([class*="bg-white/5"], [class*="bg-white/10"], [class*="bg-white/12"], [class*="bg-white/15"], [class*="bg-white/20"]) {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #FFFFFF !important;
+}
+html[data-theme='light'] :is(.cinematic-island, .dark-hero) .text-stone-200 {
+  color: #FFFFFF !important;
+}
+
+/* Versión WYSIWYG minimalista en visores (oculta ruido de specs técnicas y números de serie en Light) */
+html[data-theme='light'] .light-hide-stream-noise,
+html[data-theme='light'] .light-hide-series-num {
+  display: none !important;
+}
+
+/* ── D3. CARRUSELES LATERALES, REST-TRAY & COVERFLOW: 100% NÍTIDOS SIN VELOS NI SOMBRAS ── */
+html[data-theme='light'] .coverflow-root .cinematic-island,
+html[data-theme='light'] .netflix-row-root .gallery-card,
+html[data-theme='light'] .rest-tray-card {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+}
+html[data-theme='light'] .coverflow-root .coverflow-fade,
+html[data-theme='light'] .netflix-row-root .gallery-fade-left,
+html[data-theme='light'] .netflix-row-root .gallery-fade-right,
+html[data-theme='light'] .tray-viewport > div.pointer-events-none.z-35 {
+  display: none !important;
+}
+html[data-theme='light'] .rest-tray-card .card-cta-btn {
+  background-color: rgba(15, 23, 42, 0.8) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: none !important;
+}
+
+/* ── D3B. BARRAS Y CONTADORES DE TIMELINE ESTILO GOOGLE (#1A56DB + #CBD5E1) ── */
+html[data-theme='light'] .coverflow-root .coverflow-dots button[class*="bg-amber-400"],
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-dot[class*="bg-amber-400"],
+html[data-theme='light'] .a24-bento-stage [class*="bg-amber-400"],
+html[data-theme='light'] .mubi-dot.active {
+  background-color: #1A56DB !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .coverflow-root .coverflow-dots button:not([class*="bg-amber-400"]),
+html[data-theme='light'] .mubi-dot:not(.active) {
+  background-color: #CBD5E1 !important;
+}
+html[data-theme='light'] .coverflow-root .coverflow-dots button:not([class*="bg-amber-400"]):hover,
+html[data-theme='light'] .mubi-dot:not(.active):hover {
+  background-color: #64748B !important;
+}
+
+/* ── D3C. PANELES PASTEL ESTILO APPLE / GOOGLE EN LIGHT (3 BLOQUES OSCUROS) ── */
+/* 1) ARCHIVO VIVO (#bento-tornasol-arquetipos) */
+html[data-theme='light'] #bento-tornasol-arquetipos {
+  background: linear-gradient(112deg, #F8FAFC 0%, #EEF3FC 52%, #E6EEF9 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos > div.pointer-events-none.inset-0 {
+  display: none !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos .bento-glow {
+  background: radial-gradient(circle at 65% 50%, rgba(26, 86, 219, 0.1) 0%, transparent 65%) !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos span.text-white,
+html[data-theme='light'] #bento-tornasol-arquetipos h2 {
+  color: #181A1F !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos span[class*="bg-white/10"] {
+  background-color: #E8F0FE !important;
+  border-color: #D2E3FC !important;
+  color: #1A56DB !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos a {
+  background-color: #1A56DB !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos a:hover {
+  background-color: #1545B5 !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos p {
+  color: #5F6368 !important;
+}
+
+/* 2) VISOR DE 3 TARJETAS (TgpHeroTriptych) */
+html[data-theme='light'] .tgp-hero-triptych-container {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF3FC 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: none !important;
+  color: #181A1F !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container > div:first-child {
+  display: none !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content .showcase-title {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+  color: #181A1F !important;
+  -webkit-text-fill-color: currentColor !important;
+  background-image: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content [class*="text-amber-"] {
+  color: #1A56DB !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content span[class*="text-white/60"],
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content .text-zinc-400 {
+  color: #5F6368 !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content span[class*="text-white/90"] {
+  color: #181A1F !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content span[class*="bg-white/10"] {
+  background-color: #E8F0FE !important;
+  border-color: #D2E3FC !important;
+  color: #1A56DB !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content .showcase-subtitle {
+  color: #3C4043 !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content a.showcase-cta {
+  background-color: #1A56DB !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content a.showcase-cta:hover {
+  background-color: #1545B5 !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content button[aria-label="Guardar dossier"] {
+  background-color: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #181A1F !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-cards-slide a {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-cards-slide h3 {
+  color: #FFFFFF !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-cards-slide span[class*="text-amber-"] {
+  color: #7DD3FC !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-indicators {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: #E2E8F0 !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-dot:not([class*="bg-amber-400"]) {
+  background-color: #CBD5E1 !important;
+}
+
+/* 3) REPARTO Y AUTORES DEL ACERVO (.cinema-bottom-section en AppleCinemaShowcase) */
+html[data-theme='light'] .cinema-bottom-section {
+  background-color: #F4F6FA !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .cinema-bottom-section > div.absolute.inset-0 {
+  display: none !important;
+}
+html[data-theme='light'] .cinema-bottom-section h2,
+html[data-theme='light'] .cinema-bottom-section h3 {
+  color: #181A1F !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+html[data-theme='light'] .cinema-bottom-section h3 {
+  font-weight: 600 !important;
+}
+html[data-theme='light'] .cinema-bottom-section .text-zinc-400,
+html[data-theme='light'] .cinema-bottom-section .text-zinc-500 {
+  color: #5F6368 !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-zinc-900,
+html[data-theme='light'] .cinema-bottom-section .bg-zinc-800 {
+  background-color: #E8F0FE !important;
+  border-color: #D2E3FC !important;
+  color: #1A56DB !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-black\/60 {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-black\/60 span.text-white {
+  color: #181A1F !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-black\/60 .bg-white\/10 {
+  background-color: #EEF3FC !important;
+  border-color: #D2E3FC !important;
+  color: #1A56DB !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-black\/60 .text-zinc-300 {
+  color: #5F6368 !important;
+}
+
+/* ── D4. DUDA · INVESTIGA · CONECTA EN LIGHT: CORPORATIVO DELUXE GOOGLE ─── */
+html[data-theme='light'] .cinematic-manifesto-stream {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF3FC 100%) !important;
+  background-color: #EEF3FC !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 28px !important;
+  max-width: min(1280px, calc(100% - 24px)) !important;
+  margin: 2rem auto !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .cinematic-manifesto-stream .manifesto-dust-canvas {
+  display: none !important;
+}
+html[data-theme='light'] .cinematic-manifesto-stream .manifesto-group-item .manifesto-lead-purple {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #1A56DB !important;
+  filter: none !important;
+  text-shadow: none !important;
+  letter-spacing: -0.03em !important;
+}
+html[data-theme='light'] .cinematic-manifesto-stream .manifesto-phrase-text,
+html[data-theme='light'] .cinematic-manifesto-stream .glow-metallic-gloock {
+  filter: none !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .cinematic-manifesto-stream .manifesto-phrase-text .word-normal {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #181A1F !important;
+  font-weight: 500 !important;
+}
+html[data-theme='light'] .cinematic-manifesto-stream .manifesto-phrase-text .word-accent {
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #1A56DB !important;
+  font-weight: 600 !important;
+  filter: none !important;
+}
+
+/* ── E. VISORES GSAP DINÁMICOS EN LIGHT: pastel corporativo 2026, cero negro ── */
+html[data-theme='light'] .col-epigraph,
+html[data-theme='light'] .cinematic-excerpt-rest,
+html[data-theme='light'] .polvo-dorado-root,
+html[data-theme='light'] .aguanieve-root {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF3FC 100%) !important;
+  background-color: #EEF3FC !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 2px 12px rgba(32, 33, 36, 0.04) !important;
+  max-width: min(1280px, calc(100% - 24px)) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  color: #181A1F !important;
+}
+
+/* Ocultar máscaras oscuras arriba/abajo de CollectionEpigraph en Light */
+html[data-theme='light'] .col-epigraph > div.pointer-events-none.z-10 {
+  display: none !important;
+}
+html[data-theme='light'] .col-epigraph .epigraph-headline,
+html[data-theme='light'] .cinematic-excerpt-rest .excerpt-headline,
+html[data-theme='light'] .glow-metallic-gloock {
+  filter: none !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .col-epigraph .word-normal,
+html[data-theme='light'] .cinematic-excerpt-rest .word-normal {
+  color: #181A1F !important;
+  font-weight: 500 !important;
+}
+html[data-theme='light'] .col-epigraph .word-glow,
+html[data-theme='light'] .cinematic-excerpt-rest .word-glow {
+  color: #1A56DB !important;
+  font-weight: 600 !important;
+}
+html[data-theme='light'] .col-epigraph .word-accent,
+html[data-theme='light'] .cinematic-excerpt-rest .word-accent {
+  color: #D93025 !important;
+  font-weight: 600 !important;
+}
+html[data-theme='light'] .polvo-word {
+  color: #3C4043 !important;
+}
+html[data-theme='light'] .polvo-word--glow {
+  color: #181A1F !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .polvo-word--accent,
+html[data-theme='light'] .polvo-cursor {
+  color: #1A56DB !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .polvo-divider {
+  background: linear-gradient(90deg, transparent, #1A56DB 30%, #93C5FD 70%, transparent) !important;
+}
+
+/* ── F. ENCABEZADOS DE SALAS BENTO & TARJETAS FOTOGRÁFICAS ────────────────── */
+html[data-theme='light'] :is(.apple-dual-bento-dark-section, .apple-bento-due-imax-section, .apple-dual-bento-section) > div:first-child > div:first-child {
+  background-color: #E8F0FE !important;
+  border: 1px solid #D2E3FC !important;
+  color: #1A56DB !important;
+}
+html[data-theme='light'] :is(.apple-dual-bento-dark-section, .apple-bento-due-imax-section) > div:first-child .bg-amber-400 {
+  background-color: #1A56DB !important;
+}
+html[data-theme='light'] .bento-tracking-interlude > span {
+  color: #1A56DB !important;
+  background-color: #E8F0FE;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+html[data-theme='light'] .bento-tracking-interlude .bento-tracking-title {
+  color: #181A1F !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+}
+html[data-theme='light'] .bento-tracking-interlude > div.h-px {
+  background: linear-gradient(90deg, transparent, #CBD5E1, transparent) !important;
+}
+/* Tarjetas fotográficas dark limpias, sin sombras pesadas */
+html[data-theme='light'] :is(.bento-dark-card, .bento-imax-card, .four-push-stage, .a24-bento-stage, .tgp-hero-triptych-container, [id^="triptico-stage-"]) {
+  box-shadow: 0 4px 16px rgba(32, 33, 36, 0.08) !important;
+  border-color: #E2E8F0 !important;
+}
+html[data-theme='light'] .bento-dark-card :is(.bento-kicker-text, .bento-era-text) {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* ── F2. PANEL MITOLOGÍA / A24 BENTO EN PASTEL GOOGLE 2026 ────────────────── */
+html[data-theme='light'] .a24-bento-stage {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF3FC 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 4px 18px rgba(32, 33, 36, 0.06) !important;
+}
+html[data-theme='light'] .a24-bento-stage .a24-bento-slide > div.pointer-events-none:nth-of-type(2) {
+  background: linear-gradient(90deg, #F8FAFC 0%, #F4F7FC 34%, rgba(244, 247, 252, 0.86) 49%, rgba(244, 247, 252, 0) 74%) !important;
+}
+html[data-theme='light'] .a24-bento-stage .a24-bento-slide > div.pointer-events-none:nth-of-type(3) {
+  background: radial-gradient(circle at 0% 0%, rgba(26, 86, 219, 0.08) 0%, transparent 52%) !important;
+}
+html[data-theme='light'] .a24-bento-stage h3 {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  color: #181A1F !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+html[data-theme='light'] .a24-bento-stage p {
+  color: #3C4043 !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .a24-bento-stage a:first-of-type {
+  background-color: #1A56DB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(26, 86, 219, 0.24) !important;
+}
+html[data-theme='light'] .a24-bento-stage a:first-of-type:hover {
+  background-color: #174EA6 !important;
+}
+html[data-theme='light'] .a24-bento-stage a:nth-of-type(2) {
+  background-color: #FFFFFF !important;
+  color: #181A1F !important;
+  border-color: #CBD5E1 !important;
+}
+html[data-theme='light'] .a24-bento-stage a:nth-of-type(2):hover {
+  background-color: #F1F5F9 !important;
+}
+html[data-theme='light'] .a24-bento-stage > div:last-child {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme='light'] .a24-bento-stage .a24-bento-dot {
+  background-color: #CBD5E1 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .a24-bento-stage .a24-bento-dot.bg-amber-400 {
+  background-color: #1A56DB !important;
+}
+html[data-theme='light'] .a24-bento-stage :is(.a24-bento-prev, .a24-bento-next) {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #181A1F !important;
+  border-color: #E2E8F0 !important;
+}
+
+/* ── F3. ITINERARIO DEL GRAN PUZZLE (BONAMPAK) PROTEGIDO ─────────────────── */
+html[data-theme='light'] #tgp-itinerary-hub {
+  border-radius: 28px;
+  overflow: hidden;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-meta {
+  color: #7DD3FC !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-editorial-block > div:first-child > span:first-child {
+  background-color: #7DD3FC !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-editorial-block > div:first-child > span:last-child {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-title {
+  color: #FFFFFF !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-abstract {
+  color: rgba(226, 232, 240, 0.92) !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-cta {
+  background-color: rgba(15, 23, 42, 0.65) !important;
+  border-color: rgba(125, 211, 252, 0.65) !important;
+  color: #FFFFFF !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub .itinerary-filter-btn {
+  color: rgba(255, 255, 255, 0.68) !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub .itinerary-filter-btn[aria-selected="true"] {
+  color: #FFFFFF !important;
+  border-bottom-color: #7DD3FC !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub .itinerary-thumb.is-active {
+  border-color: #7DD3FC !important;
+  box-shadow: 0 0 22px rgba(125, 211, 252, 0.35) !important;
+}
+
+/* ── F4. DUDA. INVESTIGA. CONECTA. (HOME) — GOOGLE PASTEL EXTRABOLD + LÁSER ─ */
+html[data-theme='light'] [data-adn-excerpt-root] {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF3FC 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 28px !important;
+}
+html[data-theme='light'] [data-adn-excerpt-root] .adn-lead-purple,
+html[data-theme='light'] [data-adn-excerpt-root] .conecta-3d-text {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #1A56DB !important;
+  color: #1A56DB !important;
+  filter: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+}
+html[data-theme='light'] [data-adn-excerpt-root] .conecta-ghost {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+  color: rgba(26, 86, 219, 0.1) !important;
+}
+html[data-theme='light'] [data-adn-excerpt-root] .conecta-laser-beam {
+  background: linear-gradient(180deg, transparent 0%, #1A56DB 18%, #60A5FA 50%, #1A56DB 82%, transparent 100%) !important;
+  box-shadow: 0 0 12px 2px rgba(26, 86, 219, 0.65), 0 0 28px 8px rgba(96, 165, 250, 0.45) !important;
+}
+html[data-theme='light'] [data-adn-excerpt-root] .conecta-laser-spark {
+  background: radial-gradient(circle, #FFFFFF 0%, #60A5FA 45%, transparent 75%) !important;
+  box-shadow: 0 0 18px 6px rgba(26, 86, 219, 0.55) !important;
+}
+
+/* ── G. MÓVIL (≤767px): ritmo, cards limpias y áreas de toque 44px ─────────── */
 @media (max-width: 767px) {
   html[data-theme='light'] header#site-header {
     box-shadow: 0 1px 0 #E8EAED !important;
   }
 
-  /* Islas oscuras del home: esquinas inferiores redondeadas = "ventana" al cine */
   html[data-theme='light'] #portal-netflix,
   html[data-theme='light'] #hero-cinematic {
     border-bottom-left-radius: 24px;
@@ -2438,29 +3118,36 @@ html[data-theme='light'] main h3:not(.cinematic-island *):not([class*="text-whit
     padding-bottom: 24px;
   }
 
-  /* Jerarquía H1 > H2 > H3 legible en celular (solo texto de lienzo claro) */
-  html[data-theme='light'] main h1:not(.cinematic-island *):not([class*="text-white"]) {
-    line-height: 1.1;
+  html[data-theme='light'] .col-epigraph,
+  html[data-theme='light'] .cinematic-excerpt-rest,
+  html[data-theme='light'] .polvo-dorado-root {
+    border-radius: 20px !important;
+    min-height: 48vh !important;
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
   }
-  html[data-theme='light'] main h2:not(.cinematic-island *):not([class*="text-white"]) {
+
+  html[data-theme='light'] main h1:not(.cinematic-island *):not(.bento-dark-card *):not(.four-push-stage *) {
+    line-height: 1.12;
+  }
+  html[data-theme='light'] main h2:not(.cinematic-island *):not(.bento-dark-card *):not(.four-push-stage *) {
     line-height: 1.18;
   }
-  html[data-theme='light'] main p:not(.cinematic-island *):not([class*="text-white"]) {
+  html[data-theme='light'] main p:not(.cinematic-island *):not(.bento-dark-card *):not(.four-push-stage *) {
     line-height: 1.6;
   }
 
-  /* Footer apilado con áreas de toque de 44px */
   html[data-theme='light'] footer.site-footer .footer-nav-link {
     display: flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 42px;
   }
   html[data-theme='light'] footer.site-footer .footer-social-icon {
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 42px;
+    min-height: 42px;
     border-radius: 12px;
     background-color: #FFFFFF;
-    border: 1px solid #E8EAED;
+    border: 1px solid #E2E8F0;
   }
   html[data-theme='light'] footer.site-footer .footer-motto-text {
     font-size: 15px;

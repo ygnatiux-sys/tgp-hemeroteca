@@ -41,15 +41,15 @@ const {
   cards = [],
 } = Astro.props;
 
-// Asegurar siempre un pool de 4 cards para la secuencia de 4 pasos y la pantalla final de 4
-const fourCards: CrownCardItem[] = (() => {
-  if (cards.length === 0) return [];
-  const pool: CrownCardItem[] = [];
-  for (let i = 0; i < 4; i++) {
-    pool.push(cards[i % cards.length]);
-  }
-  return pool;
-})();
+// Mostrar únicamente los artículos reales de la colección (hasta 4, nunca duplicados)
+const displayCards: CrownCardItem[] = cards.slice(0, 4);
+const isSingleCard = displayCards.length === 1;
+const gridColsClass =
+  displayCards.length === 2
+    ? "grid-cols-1 sm:grid-cols-2"
+    : displayCards.length === 3
+      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
 
 // Palabras vacías (stopwords) en español para no resaltar conectores
 const STOPWORDS = new Set([
@@ -171,16 +171,82 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════
-       ESCENARIO CINEMÁTICO:
-       1) 4 CARDS ENORMES PASANDO CON PUSH HACIA LA IZQUIERDA + FADE (PASOS RÁPIDOS)
-       2) PANTALLA FINAL CON LOS 4 DOSSIERES Y LINK INTERACTIVO
+       ESCENARIO:
+       - Si la colección tiene 1 solo post: panel principal directo sin duplicar
+       - Si tiene 2..4 posts: secuencia push + grilla final sin repeticiones
   ═══════════════════════════════════════════════════════════════════ -->
-  {fourCards.length > 0 && (
+  {isSingleCard && (() => {
+    const single = displayCards[0];
+    const safeImg = sanitizeImageUrl(single.img);
+    const titlePieces = tokenizeWithPurpleKeywords(single.title);
+    const cleanSub = (single.excerpt || "")
+      .replace(/\*\*/g, "")
+      .replace(/\[\[|\]\]/g, "")
+      .replace(/\uFFFD/g, "")
+      .trim();
+    const isPortraitOrBust = /jung|hegel|homero|saturno|busto|estatua|retrato|filosofia|nefertiti|atenea|arquetipo|grabado|woodcut|tarot/i.test(`${single.title} ${safeImg}`);
+
+    return (
+      <div class="four-push-stage relative z-10 w-full aspect-4/3 sm:aspect-19/10 min-h-[54vh] md:min-h-135 max-h-175 rounded-2xl md:rounded-3xl overflow-hidden bg-[#0b0c0d] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.85)] isolate">
+        <a
+          href={single.href}
+          class="group relative w-full h-full flex flex-col justify-end overflow-hidden no-underline"
+        >
+          {safeImg ? (
+            <img
+              src={safeImg}
+              alt={single.title}
+              loading="lazy"
+              decoding="async"
+              class="absolute inset-0 w-full h-full object-cover brightness-95 contrast-[1.03] transition-transform duration-700 group-hover:scale-[1.04]"
+              style={`object-position: ${isPortraitOrBust ? "50% 20%" : "50% 38%"};`}
+            />
+          ) : (
+            <div class="absolute inset-0 bg-stone-900" />
+          )}
+          <div
+            class="absolute inset-0 pointer-events-none"
+            style="background: radial-gradient(ellipse at center, transparent 45%, rgba(8,9,10,0.45) 85%, rgba(8,9,10,0.88) 100%);"
+          />
+          <div
+            class="absolute inset-0 pointer-events-none"
+            style="background: linear-gradient(to top, rgba(8,9,10,0.94) 0%, rgba(8,9,10,0.58) 42%, rgba(8,9,10,0.18) 75%, transparent 100%);"
+          />
+          <div class="relative z-20 w-full max-w-5xl mx-auto px-6 sm:px-10 md:px-14 pb-8 sm:pb-12 md:pb-14 flex flex-col items-center text-center gap-3">
+            <span class="font-mono text-[10px] uppercase tracking-[0.45em] text-rust-orange font-bold drop-shadow-md">
+              {single.badge || `${catLabel} · Expediente Único`}
+            </span>
+            <h3 class="four-giant-h1 font-gloock font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.95)] text-balance max-w-4xl">
+              {titlePieces.map((piece, pIdx) => (
+                <>
+                  <span class={piece.isPurple ? "kw-purple-giant" : "gradient-steel-titanium"}>
+                    {piece.text}
+                  </span>
+                  {pIdx < titlePieces.length - 1 ? " " : ""}
+                </>
+              ))}
+            </h3>
+            {cleanSub && (
+              <p class="four-giant-sub font-['Proza_Libre'] text-sm sm:text-base md:text-lg text-[#EFEBE3]/90 leading-relaxed max-w-3xl line-clamp-2 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
+                {cleanSub}
+              </p>
+            )}
+            <span class="mt-2 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 font-mono text-[10px] uppercase tracking-[0.28em] text-white transition-all">
+              <span>Acceder al Dossier</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </span>
+          </div>
+        </a>
+      </div>
+    );
+  })()}
+
+  {displayCards.length > 1 && (
     <div class="four-push-stage relative z-10 w-full aspect-4/3 sm:aspect-19/10 min-h-[54vh] md:min-h-135 max-h-175 rounded-2xl md:rounded-3xl overflow-hidden bg-[#0b0c0d] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.85)] isolate">
 
-      {/* Indicadores superiores de paso (1..4 -> Vista de 4) */}
+      {/* Indicadores superiores de paso (1..N -> Vista final) */}
       <div class="four-push-pills absolute top-4 right-5 z-40 flex items-center gap-2 pointer-events-auto">
-        {fourCards.map((_, idx) => (
+        {displayCards.map((_, idx) => (
           <button
             type="button"
             class="four-step-dot w-6 h-1 rounded-full bg-white/25 transition-all duration-300 cursor-pointer"
@@ -197,9 +263,9 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
         </button>
       </div>
 
-      {/* CAPA A: LAS 4 CARDS ENORMES QUE PASAN CON PUSH HACIA LA IZQUIERDA */}
+      {/* CAPA A: LAS CARDS QUE PASAN CON PUSH HACIA LA IZQUIERDA */}
       <div class="four-cards-track absolute inset-0 w-full h-full z-20 pointer-events-none">
-        {fourCards.map((card, idx) => {
+        {displayCards.map((card, idx) => {
           const safeImg = sanitizeImageUrl(card.img);
           const titlePieces = tokenizeWithPurpleKeywords(card.title);
           const cleanSub = (card.excerpt || "")
@@ -266,12 +332,12 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
         })}
       </div>
 
-      {/* CAPA B: PANTALLA FINAL CON LOS 4 DOSSIERES Y LINK INTERACTIVO PARA IR */}
+      {/* CAPA B: PANTALLA FINAL CON LOS DOSSIERES REALES Y LINK INTERACTIVO */}
       <div
         class="four-final-grid-layer absolute inset-0 z-30 p-3 sm:p-5 md:p-6 bg-[#0b0c0d]/95 backdrop-blur-md opacity-0 pointer-events-none flex flex-col justify-between gap-4"
       >
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5 w-full h-full">
-          {fourCards.map((card, idx) => {
+        <div class={`grid ${gridColsClass} gap-3 sm:gap-4 md:gap-5 w-full h-full`}>
+          {displayCards.map((card, idx) => {
             const safeImg = sanitizeImageUrl(card.img);
             const titlePieces = tokenizeWithPurpleKeywords(card.title);
             const cleanSub = (card.excerpt || "")
@@ -303,7 +369,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
 
                 {/* Texto e interacción */}
                 <div class="relative z-10 flex flex-col gap-1.5 text-left">
-                  <span class="font-mono text-[8.5px] uppercase tracking-[0.4em] text-rust-orange font-bold opacity-90">
+                  <span class="light-hide-series-num font-mono text-[8.5px] uppercase tracking-[0.4em] text-rust-orange font-bold opacity-90">
                     Expediente 0{idx + 1}
                   </span>
 

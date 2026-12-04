@@ -11,6 +11,8 @@
  */
 
 import { sanitizeImageUrl } from '../lib/content-filter';
+import { resolveShowcaseH1Theme } from '../lib/ooparts-catalog';
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
 
 export interface PrologueSlide {
   id: string;
@@ -39,7 +41,24 @@ const {
   autoPlayDuration = 4.8,
 } = Astro.props;
 
-const safeSlides = slides.filter(s => s && s.image).slice(0, 10);
+const safeSlides = slides
+  .filter(s => s && s.image)
+  .slice(0, 10)
+  .map((s, idx) => {
+    const parts = splitSeoEntityTitle(s.title, s.link || s.id, s.subtitle || s.excerpt);
+    const effectiveLink = parts.hrefOverride || s.link;
+    const theme = resolveShowcaseH1Theme(effectiveLink, parts.entity, idx, 'cinema');
+    return {
+      ...s,
+      link: effectiveLink,
+      entity: parts.entity,
+      hook: parts.hook,
+      cleanTitle: parts.cleanFullTitle,
+      fontClass: theme.fontClass,
+      h1Style: theme.h1Style,
+      sizeClass: theme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]',
+    };
+  });
 const totalSlides = safeSlides.length;
 const primarySlide = safeSlides[0];
 ---
@@ -79,10 +98,9 @@ const primarySlide = safeSlides[0];
         );
       })}
 
-      {/* Scrims de opacidad controlada (25%-50% para resplandor natural de la imagen) */}
-      <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 via-40% to-transparent z-10 pointer-events-none" />
-      <div class="absolute inset-0 bg-linear-to-r from-black/55 via-black/20 via-50% to-transparent z-10 pointer-events-none" />
-      <div class="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/40 to-transparent z-10 pointer-events-none" />
+      {/* Viñeta suave localizada en el ángulo inferior-izquierdo (imagen 100% brillante en el resto del cuadro) */}
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_70%_65%_at_14%_88%,rgba(6,8,10,0.66)_0%,rgba(6,8,10,0.24)_46%,transparent_78%)] z-10 pointer-events-none" />
+      <div class="absolute inset-x-0 top-0 h-20 bg-linear-to-b from-black/25 to-transparent z-10 pointer-events-none" />
     </div>
 
     {/* ── 2. BARRA DE PROGRESO CINEMÁTICA Y METADATOS SUPERIORES ── */}
@@ -136,15 +154,28 @@ const primarySlide = safeSlides[0];
           )}
         </div>
 
-        {/* Título Monumental en Gloock con Steel Gradient */}
-        <h2 class="prologue-title font-gloock font-extrabold text-2xl sm:text-3xl md:text-5xl lg:text-[3.5rem] leading-[1.04] tracking-tight gradient-steel-titanium drop-shadow-[0_6px_35px_rgba(0,0,0,0.95)] max-w-4xl text-balance">
-          <a href={primarySlide?.link} class="prologue-link hover:brightness-110 transition-all">
-            {primarySlide?.title}
+        {/* Título SEO Entity-First en Ángulo Inferior-Izquierdo (Keyword vibrante + Hook escalado) */}
+        <h2 class="prologue-title m-0 max-w-xl text-balance">
+          <a href={primarySlide?.link} class="prologue-link flex flex-col items-start gap-1.5 hover:brightness-110 transition-all no-underline">
+            <span
+              class={`prologue-entity seo-entity-vibrant ${primarySlide?.sizeClass} ${primarySlide?.fontClass}`}
+              style={primarySlide?.h1Style}
+            >
+              {primarySlide?.entity || primarySlide?.title}
+            </span>
+            {primarySlide?.hook && (
+              <span
+                class="prologue-hook font-sans font-semibold text-sm sm:text-base md:text-lg leading-snug tracking-normal normal-case line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+              >
+                {primarySlide.hook}
+              </span>
+            )}
           </a>
         </h2>
 
         {/* Subtítulo / Frase Litúrgica */}
-        <p class="prologue-subtitle font-serif text-sm sm:text-base md:text-lg lg:text-xl text-[#E3DDD3]/95 leading-relaxed tracking-wide font-light max-w-3xl line-clamp-2 drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]">
+        <p class="prologue-subtitle font-serif text-xs sm:text-sm md:text-base text-[#E3DDD3]/95 leading-relaxed tracking-wide font-light max-w-xl line-clamp-2 drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]">
           {primarySlide?.subtitle || primarySlide?.excerpt || ""}
         </p>
 
@@ -206,18 +237,22 @@ const primarySlide = safeSlides[0];
                     : "border-white/10 hover:border-white/35 opacity-70 hover:opacity-100"
                 ]}
                 data-index={idx}
-                data-title={slide.title}
+                data-title={slide.cleanTitle}
+                data-entity={slide.entity}
+                data-hook={slide.hook}
+                data-font={`${slide.sizeClass} ${slide.fontClass}`}
+                data-style={slide.h1Style}
                 data-subtitle={slide.subtitle || slide.excerpt || ""}
                 data-badge={slide.badge || slide.category || "INVESTIGACIÓN"}
                 data-year={slide.year || ""}
                 data-link={slide.link}
-                aria-label={`Ver diapositiva: ${slide.title}`}
+                aria-label={`Ver diapositiva: ${slide.cleanTitle}`}
               >
                 {/* Imagen del thumbnail */}
                 {thumbImg ? (
                   <img
                     src={thumbImg}
-                    alt={slide.title}
+                    alt={slide.cleanTitle}
                     loading="lazy"
                     decoding="async"
                     class="w-full h-full object-cover object-center pointer-events-none group-hover:scale-105 transition-transform duration-500"
@@ -226,16 +261,16 @@ const primarySlide = safeSlides[0];
                   <div class="w-full h-full bg-stone-900" />
                 )}
 
-                {/* Scrim miniatura */}
-                <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-transparent pointer-events-none" />
+                {/* Scrim miniatura sutil */}
+                <div class="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/75 via-black/25 to-transparent pointer-events-none" />
 
                 {/* Texto dentro del thumbnail */}
                 <div class="absolute inset-x-1.5 bottom-1.5 pointer-events-none">
                   <span class="font-mono text-[7px] text-amber-300/80 uppercase block tracking-wider truncate">
-                    0{idx + 1} · {slide.badge || "DOC"}
+                    {slide.badge || "DOC"}
                   </span>
-                  <p class="font-serif text-[9px] sm:text-[10px] text-white/90 line-clamp-1 leading-tight font-medium">
-                    {slide.title}
+                  <p class="font-sans text-[9px] sm:text-[10px] text-white/95 line-clamp-1 leading-tight font-bold uppercase">
+                    {slide.entity}
                   </p>
                 </div>
               </button>
@@ -301,6 +336,8 @@ const primarySlide = safeSlides[0];
 
       // Elementos de contenido dinámico
       const titleElem = root.querySelector<HTMLElement>('.prologue-title a');
+      const entityElem = root.querySelector<HTMLElement>('.prologue-entity');
+      const hookElem = root.querySelector<HTMLElement>('.prologue-hook');
       const badgeElem = root.querySelector<HTMLElement>('.prologue-badge');
       const yearElem = root.querySelector<HTMLElement>('.prologue-year');
       const subtitleElem = root.querySelector<HTMLElement>('.prologue-subtitle');
@@ -347,7 +384,10 @@ const primarySlide = safeSlides[0];
         // 2. Transición del Contenido Textual
         const targetBtn = thumbBtns[currentIndex];
         if (targetBtn) {
-          const newTitle = targetBtn.dataset.title || '';
+          const newEntity = targetBtn.dataset.entity || targetBtn.dataset.title || '';
+          const newHook = targetBtn.dataset.hook || '';
+          const newFont = targetBtn.dataset.font || '';
+          const newStyle = targetBtn.dataset.style || '';
           const newSubtitle = targetBtn.dataset.subtitle || '';
           const newBadge = targetBtn.dataset.badge || 'INVESTIGACIÓN';
           const newYear = targetBtn.dataset.year || '';
@@ -361,8 +401,16 @@ const primarySlide = safeSlides[0];
             ease: 'power2.in',
             onComplete: () => {
               if (titleElem) {
-                titleElem.textContent = newTitle;
                 titleElem.setAttribute('href', newLink);
+              }
+              if (entityElem) {
+                entityElem.textContent = newEntity;
+                entityElem.className = `prologue-entity seo-entity-vibrant ${newFont}`;
+                entityElem.setAttribute('style', newStyle);
+              }
+              if (hookElem) {
+                hookElem.textContent = newHook;
+                hookElem.style.display = newHook ? 'block' : 'none';
               }
               if (subtitleElem) subtitleElem.textContent = newSubtitle;
               if (badgeElem) badgeElem.textContent = newBadge;

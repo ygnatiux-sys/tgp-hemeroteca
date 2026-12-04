@@ -6,7 +6,7 @@
   id="theme-toggle-btn"
   type="button"
   aria-label="Alternar entre modo oscuro y modo claro (papiro)"
-  class="toolbar-element header-action-btn group relative inline-flex items-center justify-center w-12 h-12 min-w-12 min-h-12 rounded-xl transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-rust-orange"
+  class="header-action-btn group relative inline-flex items-center justify-center w-11 h-11 md:w-12 md:h-12 min-w-11 min-h-11 rounded-xl transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-rust-orange"
 >
   {/* Icono del Sol (Visible en Modo Oscuro -> Activa Modo Claro) */}
   <svg
@@ -103,9 +103,5 @@
 </script>
 
 <style>
-  /* Sin background ni border nativos para modo light, manejado globalmente por .header-action-btn */
-  [data-theme='light'] #theme-toggle-btn {
-    background-color: transparent !important;
-    border-color: transparent !important;
-  }
+  /* Base sin background en dark; Light 2026 se controla desde global.css */
 </style>

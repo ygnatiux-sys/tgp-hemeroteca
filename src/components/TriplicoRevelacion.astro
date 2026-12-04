@@ -13,6 +13,7 @@
 
 import { isCriticalBust } from '../lib/aspect-system';
 import { resolveShowcaseH1Theme } from '../lib/ooparts-catalog';
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
 
 export interface TriplicoPost {
   title: string;
@@ -52,7 +53,8 @@ const {
 const isArchive = variant === 'archive';
 const stageId   = `triptico-stage-${instanceId}`;
 const hero = heroPost ?? posts[0] ?? null;
-const heroTheme = hero ? resolveShowcaseH1Theme(hero.href, hero.title, 0) : null;
+const heroParts = hero ? splitSeoEntityTitle(hero.title, hero.href, hero.excerpt) : null;
+const heroTheme = hero ? resolveShowcaseH1Theme(hero.href, heroParts?.entity || hero.title, 0, 'triptico') : null;
 const slicedPosts = posts.slice(0, 3);
 
 // Helper para formateo editorial heredado de frases (CinematicArchiveCard)
@@ -193,24 +195,33 @@ if (headline.includes('.')) {
             class="hero-title-stage absolute inset-0 z-30 flex opacity-100 pointer-events-none"
             style="visibility: visible; backface-visibility: hidden;"
           >
-            {/* Zona despejada 50% a la derecha para que el arte/sujeto se vea 100% libre */}
+            {/* Zona despejada a la derecha para que el arte/sujeto brille libre */}
             <div class="hidden md:block w-1/2 h-full shrink-0 order-2"></div>
-            {/* Zona 50% a la izquierda para el H1 límpido */}
-            <div class="w-full md:w-1/2 h-full flex items-center justify-start p-8 md:p-14 lg:pl-20 lg:pr-6 order-1">
-              <div class="hero-title-box flex flex-col items-start gap-4 md:gap-5 text-left max-w-[38ch]">
+            {/* Ángulo inferior-izquierdo estilo Apple TV: Keyword SEO ExtraBold + Hook escalado */}
+            <div class="w-full md:w-1/2 h-full flex items-end justify-start p-7 sm:p-10 md:p-12 lg:pl-16 lg:pb-14 lg:pr-6 order-1 bg-[radial-gradient(ellipse_90%_75%_at_12%_92%,rgba(6,8,10,0.62)_0%,transparent_76%)]">
+              <div class="hero-title-box flex flex-col items-start gap-3 text-left max-w-[36ch]">
                 <div class="flex items-center gap-3">
-                  <div class="w-8 h-px bg-rust-orange/50"></div>
-                  <span class="font-mono text-[9px] uppercase tracking-[0.55em] text-rust-orange font-bold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                    {hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')}
+                  <div class="w-7 h-px bg-rust-orange/60"></div>
+                  <span class="font-mono text-[9px] uppercase tracking-[0.45em] text-rust-orange font-bold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                    {(hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')).replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
                   </span>
-                  <div class="w-8 h-px bg-rust-orange/50"></div>
                 </div>
 
-                <h1
-                  class={`${heroTheme?.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[4.2rem]'} leading-[0.98] tracking-tight drop-shadow-[0_6px_35px_rgba(0,0,0,0.95)] text-balance ${heroTheme ? heroTheme.fontClass : 'font-gloock font-extrabold gradient-steel-titanium'}`}
-                  style={heroTheme ? heroTheme.h1Style : undefined}
-                >
-                  {cleanedHeroTitle}
+                <h1 class="flex flex-col items-start gap-1.5 m-0">
+                  <span
+                    class={`${heroTheme?.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]'} tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.92)] text-balance ${heroTheme ? heroTheme.fontClass : 'font-gloock font-extrabold gradient-steel-titanium'}`}
+                    style={heroTheme ? heroTheme.h1Style : undefined}
+                  >
+                    {heroParts?.entity || cleanedHeroTitle}
+                  </span>
+                  {heroParts?.hook && (
+                    <span
+                      class="font-sans font-semibold text-sm sm:text-base md:text-lg lg:text-[1.18rem] leading-snug tracking-normal normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                      style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                    >
+                      {heroParts.hook}
+                    </span>
+                  )}
                 </h1>
               </div>
             </div>
@@ -228,7 +239,7 @@ if (headline.includes('.')) {
               <div class="hero-text-content flex flex-col items-start gap-4 max-w-[38ch]">
                 {/* Eyebrow */}
                 <span class="font-mono text-[9px] uppercase tracking-[0.55em] text-rust-orange font-bold drop-shadow-md block">
-                  {hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')}
+                  {(hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')).replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
                 </span>
 
                 {/* LA FRASE SOBERANA */}
@@ -310,30 +321,42 @@ if (headline.includes('.')) {
             >
               {/* Zona despejada 50% para el arte enfocado */}
               <div class:list={["hidden md:block w-1/2 h-full shrink-0", isRightAligned ? "order-1" : "order-2"]}></div>
-              {/* Zona 50% lateral para el H1 límpido en el flanco opuesto */}
+              {/* Ángulo inferior lateral estilo Apple TV: Keyword SEO vibrante + Hook escalado */}
               <div 
                 class:list={[
-                  "w-full md:w-1/2 h-full flex items-center p-8 md:p-14 lg:p-20",
-                  isRightAligned ? "order-2 justify-end lg:pr-20 lg:pl-6" : "order-1 justify-start lg:pl-20 lg:pr-6"
+                  "w-full md:w-1/2 h-full flex items-end p-7 sm:p-10 md:p-12 lg:pb-14",
+                  isRightAligned
+                    ? "order-2 justify-end lg:pr-16 lg:pl-6 bg-[radial-gradient(ellipse_90%_75%_at_88%_92%,rgba(6,8,10,0.62)_0%,transparent_76%)]"
+                    : "order-1 justify-start lg:pl-16 lg:pr-6 bg-[radial-gradient(ellipse_90%_75%_at_12%_92%,rgba(6,8,10,0.62)_0%,transparent_76%)]"
                 ]}
               >
-                <div class="spotlight-title-box flex flex-col items-start gap-4 md:gap-5 text-left max-w-[38ch]">
+                <div class="spotlight-title-box flex flex-col items-start gap-3 text-left max-w-[36ch]">
                   <div class="flex items-center gap-3">
-                    <div class="w-8 h-px bg-rust-orange/50"></div>
-                    <span class="font-mono text-[9px] uppercase tracking-[0.55em] text-rust-orange font-bold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                      {post.badge || `Dossier ${idx + 1} de ${slicedPosts.length}`}
+                    <div class="w-7 h-px bg-rust-orange/60"></div>
+                    <span class="font-mono text-[9px] uppercase tracking-[0.45em] text-rust-orange font-bold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                      {(post.badge || 'INVESTIGACIÓN EDITORIAL').replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
                     </span>
-                    <div class="w-8 h-px bg-rust-orange/50"></div>
                   </div>
 
                   {(() => {
-                    const spotTheme = resolveShowcaseH1Theme(post.href, post.title, idx + 1);
+                    const spotParts = splitSeoEntityTitle(cleanedTitle, post.href, cleanedExcerpt);
+                    const spotTheme = resolveShowcaseH1Theme(post.href, spotParts.entity, idx + 1, 'triptico');
                     return (
-                      <h1
-                        class={`${spotTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[4.2rem]'} leading-[0.98] tracking-tight drop-shadow-[0_6px_35px_rgba(0,0,0,0.95)] text-balance ${spotTheme.fontClass}`}
-                        style={spotTheme.h1Style}
-                      >
-                        {cleanedTitle}
+                      <h1 class="flex flex-col items-start gap-1.5 m-0">
+                        <span
+                          class={`${spotTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]'} tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.92)] text-balance ${spotTheme.fontClass}`}
+                          style={spotTheme.h1Style}
+                        >
+                          {spotParts.entity}
+                        </span>
+                        {spotParts.hook && (
+                          <span
+                            class="font-sans font-semibold text-sm sm:text-base md:text-lg lg:text-[1.18rem] leading-snug tracking-normal normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                            style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                          >
+                            {spotParts.hook}
+                          </span>
+                        )}
                       </h1>
                     );
                   })()}
@@ -430,14 +453,33 @@ if (headline.includes('.')) {
               {/* Eyebrow: badge / categoría en mono rust-orange */}
               {post.badge && (
                 <span class="font-mono text-[8px] uppercase tracking-[0.45em] text-rust-orange font-bold opacity-85 mb-0.5">
-                  {post.badge}
+                  {post.badge.replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
                 </span>
               )}
 
-              {/* Título con font-gloock + gradient-steel-titanium — identidad heredada del Home */}
-              <h3 class="font-gloock font-bold gradient-steel-titanium text-base sm:text-lg md:text-xl leading-snug line-clamp-2 drop-shadow-md">
-                {post.title}
-              </h3>
+              {/* Título SEO Entity-First vibrante + hook escalado en la grilla final */}
+              {(() => {
+                const gridParts = splitSeoEntityTitle(post.title, post.href, gridExcerptRaw);
+                const gridTheme = resolveShowcaseH1Theme(post.href, gridParts.entity, i + 2, 'triptico');
+                return (
+                  <h3 class="flex flex-col items-start gap-0.5 m-0">
+                    <span
+                      class={`text-lg sm:text-xl md:text-2xl leading-tight tracking-tight drop-shadow-[0_3px_16px_rgba(0,0,0,0.9)] ${gridTheme.fontClass}`}
+                      style={gridTheme.h1Style}
+                    >
+                      {gridParts.entity}
+                    </span>
+                    {gridParts.hook && (
+                      <span
+                        class="font-sans font-medium text-xs sm:text-sm leading-snug line-clamp-1 normal-case tracking-normal"
+                        style="color: #F1F5F9 !important; -webkit-text-fill-color: #F1F5F9 !important; background-image: none !important;"
+                      >
+                        {gridParts.hook}
+                      </span>
+                    )}
+                  </h3>
+                );
+              })()}
 
               {/* Excerpt serifado con parseHeroPhrase (ámbar cursiva en arranque) */}
               {gridExcerptRaw && (

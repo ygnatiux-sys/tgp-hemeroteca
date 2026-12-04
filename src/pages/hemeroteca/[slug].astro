@@ -29,6 +29,8 @@ import {
 import CinematicDossier from "../../components/CinematicDossier.astro"; // reservado para uso futuro
 import CinematicGalleryEngine from "../../components/CinematicGalleryEngine.astro";
 import { recommendMetallicGradient } from "../../lib/metallic-gradients";
+import { resolveShowcaseH1Theme } from "../../lib/ooparts-catalog";
+import { splitSeoEntityTitle } from "../../lib/seo-entity-titles";
 
 export const prerender = true;
 export async function getStaticPaths() {
@@ -362,7 +364,14 @@ const articleSchema = {
   ].filter(Boolean).join(", ")
 };
 
-// Gradiente metálico adaptativo (Rojo Netflix, Azul Platinado, Titanio, Plata)
+// Si el post tiene un estilo/FX propio explícito (metallicGradient, font dedicada o Blade Wipe), se respeta intacto;
+// de lo contrario, sincroniza la fuente display vibrante y la jerarquía SEO Entity-First asignada en Colecciones.
+const hasCustomHeroStyle = Boolean(
+  doc.font || doc.metallicGradient || doc.gradientVariant || slug === 'ulyses-y-las-sirenas'
+);
+const seoHeroParts = splitSeoEntityTitle(doc.title, slug, doc.volantaHook || doc.excerpt);
+const syncedHeroTheme = resolveShowcaseH1Theme(slug, seoHeroParts.entity, 0, 'cinema');
+
 const { gradientClass: heroGradientClass, strokeClass: heroStrokeClass } = recommendMetallicGradient(
   doc.category || data.category || '',
   doc.title || '',
@@ -396,15 +405,20 @@ const heroTitleClass = `text-[clamp(2.25rem,5vw,4.5rem)] font-cinzel font-extrab
     ) : (
       <>
         <InteriorHero
-          title={doc.title || "Ensayo TGP"}
+          title={seoHeroParts.cleanFullTitle || doc.title || "Ensayo TGP"}
           image={optimizedImage}
-    imageAlt={`Portada de ${doc.title || 'Ensayo'}`}
-    imagePosition={imagePosition}
-    eyebrow={doc.category || "Archivo clasificado"}
-    subtitle={doc.volantaHook || (doc.excerpt ? `"${doc.excerpt}"` : undefined)}
-    titleClass={heroTitleClass}
-    enableBladeWipe={slug === 'ulyses-y-las-sirenas'}
-  >
+          imageAlt={`Portada de ${seoHeroParts.cleanFullTitle || doc.title || 'Ensayo'}`}
+          imagePosition={imagePosition}
+          eyebrow={doc.category || "Archivo Documental"}
+          subtitle={doc.volantaHook || (doc.excerpt ? `${doc.excerpt}` : undefined)}
+          titleClass={heroTitleClass}
+          enableBladeWipe={slug === 'ulyses-y-las-sirenas'}
+          useAppleBottomLeft={!hasCustomHeroStyle}
+          seoEntity={seoHeroParts.entity}
+          seoHook={seoHeroParts.hook}
+          entityFontClass={syncedHeroTheme.fontClass}
+          entityStyle={syncedHeroTheme.h1Style}
+        >
     <div slot="meta" class="flex flex-col items-center justify-center gap-2.5 w-full">
       <div
         class="flex items-center justify-center gap-3 font-metadata text-[9.5px] md:text-[10.5px] uppercase tracking-[0.3em] text-[#EFEBE3]/50 flex-wrap"

@@ -94,7 +94,7 @@ export default function CoverflowCarousel({
   if (!posts || posts.length === 0) return null;
 
   return (
-    <div className="w-full py-12 md:py-20 bg-transparent text-[#E3DDD3] relative overflow-hidden">
+    <div className="coverflow-root w-full py-12 md:py-20 bg-transparent text-[#E3DDD3] relative overflow-hidden">
       {/* Header Editorial con degradado general H1 y rust-orange heredado */}
       {(title || eyebrow) && (
         <div className="max-w-7xl mx-auto px-6 md:px-12 mb-8 flex items-end justify-between">
@@ -130,8 +130,8 @@ export default function CoverflowCarousel({
         onTouchEnd={onTouchEnd}
       >
         {/* ── FUNDIDOS LATERALES ADAPTATIVOS AL TEMA ── */}
-        <div className="absolute left-0 top-0 bottom-0 w-20 sm:w-36 md:w-56 lg:w-72 bg-linear-to-r from-(--bg-main) via-(--bg-main)/85 via-40% to-transparent pointer-events-none z-30" />
-        <div className="absolute right-0 top-0 bottom-0 w-20 sm:w-36 md:w-56 lg:w-72 bg-linear-to-l from-(--bg-main) via-(--bg-main)/85 via-40% to-transparent pointer-events-none z-30" />
+        <div className="coverflow-fade absolute left-0 top-0 bottom-0 w-20 sm:w-36 md:w-56 lg:w-72 bg-linear-to-r from-(--bg-main) via-(--bg-main)/85 via-40% to-transparent pointer-events-none z-30" />
+        <div className="coverflow-fade absolute right-0 top-0 bottom-0 w-20 sm:w-36 md:w-56 lg:w-72 bg-linear-to-l from-(--bg-main) via-(--bg-main)/85 via-40% to-transparent pointer-events-none z-30" />
 
         {/* Pista de Tarjetas Coverflow Circular (siempre grupos de 3 equilibrados) */}
         <div className="relative w-full h-full flex justify-center items-center">
@@ -300,7 +300,7 @@ export default function CoverflowCarousel({
       </div>
 
       {/* Indicadores de Puntos (Dots) Inferiores */}
-      <div className="flex justify-center items-center gap-2 mt-8">
+      <div className="coverflow-dots flex justify-center items-center gap-2 mt-8">
         {posts.map((_, idx) => (
           <button
             key={idx}

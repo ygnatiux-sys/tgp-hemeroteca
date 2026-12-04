@@ -20,6 +20,7 @@
  */
 import { sanitizeImageUrl, isValidImageSrc } from '../lib/content-filter';
 import { resolveShowcaseH1Theme } from '../lib/ooparts-catalog';
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
 
 export interface CinemaShowcaseItem {
   title: string;
@@ -104,17 +105,17 @@ const IMPACT_FONT_PRESETS = [
 // Fallback curado para los slides del Hero con símbolos y ratings de color Apple TV
 const DEFAULT_HERO_ITEMS: CinemaShowcaseItem[] = [
   {
-    title: "MAYDAY DEL TIEMPO",
-    subtitle: "Cuando la civilización humana quedó atrapada tras las líneas del olvido milenario en una misión por descifrar los cimientos perdidos de la Tierra.",
+    title: "SAQQARA: Imhotep y la arquitectura del tiempo",
+    subtitle: "El complejo escalonado de Zoser inaugura la ingeniería monumental en piedra tallada y el umbral sagrado de la inmortalidad egipcia.",
     category: "Arqueosemiótica",
     image: "https://storage.thegreatpuzzleproject.com/remotas/stepped-pyramid-of-djoser-at-saqqara.webp",
-    href: "/hemeroteca/la-arquitectura-del-tiempo/",
+    href: "/ensayos-cinematicos/saqqara-la-arquitectura-del-tiempo-y-el-umbral-de-la-inmortalidad/",
     fontH1: IMPACT_FONT_PRESETS[0].fontH1,
     fontH2: IMPACT_FONT_PRESETS[0].fontH2,
     accentBadge: IMPACT_FONT_PRESETS[0].accentBadge,
     serviceColor: "#2563eb",
     serviceIcon: "",
-    categoryLabel: "Investigación · Arqueosemiótica · Historia",
+    categoryLabel: "Investigación · Arqueosemiótica · Egipto",
     samRating: "SAM 13",
     ratingScore: "98%",
     ratingIcon: "🍅",
@@ -124,11 +125,11 @@ const DEFAULT_HERO_ITEMS: CinemaShowcaseItem[] = [
     director: "The Great Puzzle Project"
   },
   {
-    title: "LA CÁMARA SILENCIOSA",
-    subtitle: "En el corazón acústico de Dahshur, el granito pulido devuelve los ecos de una frecuencia litúrgica olvidada por la historiografía oficial.",
+    title: "DAHSHUR: La cámara silenciosa y la Pirámide Roja",
+    subtitle: "En el corazón acústico de Dahshur, el granito pulido devuelve los ecos de una frecuencia litúrgica olvidada por la historiografía tradicional.",
     category: "Acústica Sagrada",
     image: "https://storage.thegreatpuzzleproject.com/wikimedia/1790166100412-8c88f7a9.webp",
-    href: "/colecciones/ensayos-cinematicos/",
+    href: "/ensayos-cinematicos/la-piramide-roja-geometria-sangre-y-trascendencia-en-dahshur/",
     fontH1: IMPACT_FONT_PRESETS[1].fontH1,
     fontH2: IMPACT_FONT_PRESETS[1].fontH2,
     accentBadge: IMPACT_FONT_PRESETS[1].accentBadge,
@@ -144,11 +145,11 @@ const DEFAULT_HERO_ITEMS: CinemaShowcaseItem[] = [
     director: "Acervo Lítico TGP"
   },
   {
-    title: "GUNUNG PADANG PROFUNDO",
+    title: "GUNUNG PADANG: Georradar y terrazas megalíticas de Java",
     subtitle: "Una colina megalítica en Java Occidental donde el georradar y los estratos de basalto columnar desafían las líneas cronológicas establecidas.",
     category: "Prehistoria",
     image: "https://storage.thegreatpuzzleproject.com/alternativa/gunung-padang.webp",
-    href: "/colecciones/arqueosemiotica/",
+    href: "/colecciones/asia-secrets/gunung-padang/",
     fontH1: IMPACT_FONT_PRESETS[2].fontH1,
     fontH2: IMPACT_FONT_PRESETS[2].fontH2,
     accentBadge: IMPACT_FONT_PRESETS[2].accentBadge,
@@ -164,11 +165,11 @@ const DEFAULT_HERO_ITEMS: CinemaShowcaseItem[] = [
     director: "Cartografía Geohistórica"
   },
   {
-    title: "CANTERAS IMPERIALES",
-    subtitle: "Los monolitos inconclusos de Yangshan: millones de toneladas de piedra desprendidas de la roca madre en un acto de ingeniería ciclópea desmesurada.",
+    title: "YANGSHAN: Los monolitos imperiales inconclusos",
+    subtitle: "Millones de toneladas de piedra desprendidas de la roca madre en Nankín en un acto de ingeniería ciclópea de la dinastía Ming.",
     category: "Megalitismo",
     image: "https://storage.thegreatpuzzleproject.com/remotas/yangshan-stele-quarry.webp",
-    href: "/colecciones/historia/",
+    href: "/colecciones/asia-secrets/",
     fontH1: IMPACT_FONT_PRESETS[3].fontH1,
     fontH2: IMPACT_FONT_PRESETS[3].fontH2,
     accentBadge: IMPACT_FONT_PRESETS[3].accentBadge,
@@ -187,12 +188,17 @@ const DEFAULT_HERO_ITEMS: CinemaShowcaseItem[] = [
 
 const rawHeroItems = items && items.length > 0 ? items : DEFAULT_HERO_ITEMS;
 const finalHeroItems = rawHeroItems.map((item, idx) => {
-  if (item.h1Style) return item;
-  const resolved = resolveShowcaseH1Theme(item.href, item.title, idx);
+  const parts = splitSeoEntityTitle(item.title, item.href, item.subtitle);
+  const effectiveHref = parts.hrefOverride || item.href;
+  const resolved = resolveShowcaseH1Theme(effectiveHref, parts.entity, idx, 'cinema');
   return {
     ...item,
+    href: effectiveHref,
+    entity: parts.entity,
+    hook: parts.hook,
     fontH1: resolved.fontClass || item.fontH1,
-    h1Style: resolved.h1Style,
+    h1Style: item.h1Style || resolved.h1Style,
+    sizeClass: resolved.sizeClass,
   };
 });
 
@@ -272,61 +278,70 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
         </div>
       ))}
 
-      <!-- Viñeteado ambiental continuo ultra-suave estilo Apple TV (sin sensación de caja) -->
-      <div class="absolute inset-0 bg-linear-to-t from-[#07080a]/90 via-[#07080a]/30 via-50% to-transparent pointer-events-none z-1"></div>
-      <div class="absolute inset-y-0 left-0 w-full sm:w-3/5 bg-linear-to-r from-[#07080a]/90 via-[#07080a]/35 via-55% to-transparent pointer-events-none z-1"></div>
+      <!-- Viñeteado suave localizado en el ángulo inferior-izquierdo (deja el 75%+ de la imagen 100% brillante) -->
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_68%_65%_at_16%_88%,rgba(7,8,10,0.68)_0%,rgba(7,8,10,0.28)_45%,transparent_78%)] pointer-events-none z-1"></div>
     </div>
 
-    <!-- CONTENEDOR DE TEXTO: ESTRICTAMENTE CUADRANTE INFERIOR-CENTRO-IZQUIERDO -->
-    <div class="relative z-20 w-full h-full flex flex-col justify-end p-6 sm:p-10 md:p-14 lg:p-16 pointer-events-none">
+    <!-- CONTENEDOR DE TEXTO: ÁNGULO INFERIOR-IZQUIERDO ESTILO APPLE TV (KEYWORD GIGANTE + HOOK ESCALADO) -->
+    <div class="relative z-20 w-full h-full flex flex-col justify-end p-6 sm:p-10 md:p-12 lg:p-14 pointer-events-none">
       
       {finalHeroItems.map((item, sIdx) => (
         <div 
-          class={`mayday-content-slide absolute left-6 sm:left-10 md:left-14 lg:left-16 bottom-6 sm:bottom-10 md:bottom-14 lg:bottom-16 right-6 sm:right-10 md:right-14 max-w-xl lg:max-w-2xl flex flex-col items-start gap-2.5 transition-none ${sIdx === 0 ? 'opacity-100 z-30 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'}`}
+          class={`mayday-content-slide absolute left-6 sm:left-10 md:left-12 lg:left-14 bottom-6 sm:bottom-9 md:bottom-12 right-6 sm:right-10 max-w-lg lg:max-w-xl flex flex-col items-start gap-2.5 transition-none ${sIdx === 0 ? 'opacity-100 z-30 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'}`}
           data-mayday-content={sIdx}
           style={sIdx === 0 ? 'display: flex;' : 'display: none;'}
         >
-          <!-- TÍTULO MONUMENTAL H1 FILOSO (SHARP) Y PURO ESTILO APPLE TV (SIN CAJA NI FONDO ARTIFICIAL) -->
-          <h1
-            class={`mayday-title text-4xl sm:text-5xl md:text-6xl lg:text-[70px] leading-[0.94] max-w-2xl select-none ${item.h1Style ? '' : 'text-white'} ${item.fontH1}`}
-            style={item.h1Style}
-          >
-            {item.title}
+          <!-- H1 SEMÁNTICO DE 2 ESCALAS: PROTAGONISTA SEO VIBRANTE + HOOK ESCALADO DEBAJO -->
+          <h1 class="mayday-title flex flex-col items-start gap-1.5 max-w-xl select-none m-0">
+            <span
+              class={`${(item as any).sizeClass || 'text-3xl sm:text-5xl md:text-6xl lg:text-[3.8rem] leading-[0.96]'} text-balance ${item.h1Style ? '' : 'text-white'} ${item.fontH1}`}
+              style={item.h1Style}
+            >
+              {(item as any).entity || item.title}
+            </span>
+            {(item as any).hook && (
+              <span
+                class="font-sans font-semibold text-sm sm:text-base md:text-lg lg:text-[1.2rem] leading-snug tracking-normal normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+              >
+                {(item as any).hook}
+              </span>
+            )}
           </h1>
 
-          <!-- PÍLDORA Y CATEGORÍA ESTILO APPLE TV (CON SÍMBOLO CIRCULAR DE COLOR VIVO) -->
-          <div class="flex items-center gap-2 text-xs sm:text-sm text-white/95 pt-0.5">
+          <!-- PÍLDORA DE CATEGORÍA CON CONTRASTE GARANTIZADO SOBRE ARENA/NIEVE/LUZ -->
+          <div class="inline-flex items-center gap-2 text-xs sm:text-sm px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15">
             <span 
               class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow-[0_2px_8px_rgba(0,0,0,0.6)] shrink-0"
               style={`background-color: ${item.serviceColor || '#2563eb'}; color: #ffffff;`}
             >
               {item.serviceIcon || ''}
             </span>
-            <span class="font-medium text-white/95 tracking-wide drop-shadow-sm">
-              {item.categoryLabel || item.accentBadge}
+            <span class="font-medium tracking-wide" style="color: #FFFFFF !important;">
+              {(item.categoryLabel || item.accentBadge || '').replace(/^\s*Expediente\s*\d+\s*[·•-]\s*/i, '')}
             </span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-white/20 text-white/90 border border-white/25">
+            <span class="light-hide-stream-noise px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-white/20 text-white/90 border border-white/25">
               {item.samRating || 'SAM 13'}
             </span>
           </div>
 
-          <!-- SINOPSIS DESCRIPTIVA -->
-          <div class="relative max-w-lg">
-            <p class={`mayday-desc text-xs sm:text-sm md:text-base text-zinc-300 leading-relaxed font-normal drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2 ${item.fontH2}`}>
+          <!-- SINOPSIS DESCRIPTIVA COMPACTA -->
+          <div class="relative max-w-md">
+            <p class={`mayday-desc text-xs sm:text-sm leading-relaxed font-normal drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] line-clamp-2 ${item.fontH2}`} style="color: rgba(241,245,249,0.94) !important;">
               {item.subtitle}
             </p>
             {!minimalist && (
               <a 
                 href={item.href}
-                class="inline-block px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-mono text-[9px] font-bold mt-1 tracking-wider uppercase transition-colors pointer-events-auto"
+                class="light-hide-stream-noise inline-block px-1.5 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white font-mono text-[9px] font-bold mt-1 tracking-wider uppercase transition-colors pointer-events-auto"
               >
                 MÁS
               </a>
             )}
           </div>
 
-          <!-- ESPECIFICACIONES TÉCNICAS Y RATING CON SÍMBOLO DE COLOR ESTILO APPLE TV -->
-          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-300 pt-0.5">
+          <!-- ESPECIFICACIONES TÉCNICAS Y RATING (ocultas en Light WYSIWYG) -->
+          <div class="light-hide-stream-noise flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-300 pt-0.5">
             <span class="font-bold text-white/90 drop-shadow-sm">2026 · {item.duration}</span>
             <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/45 border border-white/20 text-white font-bold text-[10px] drop-shadow-sm">
               <span>{item.ratingIcon || '🍅'}</span>
