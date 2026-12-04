@@ -201,7 +201,7 @@ if (headline.includes('.')) {
                 <div class="flex items-center gap-3">
                   <div class="w-8 h-px bg-rust-orange/50"></div>
                   <span class="font-mono text-[9px] uppercase tracking-[0.55em] text-rust-orange font-bold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                    {hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')}
+                    {(hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')).replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
                   </span>
                   <div class="w-8 h-px bg-rust-orange/50"></div>
                 </div>
@@ -228,7 +228,7 @@ if (headline.includes('.')) {
               <div class="hero-text-content flex flex-col items-start gap-4 max-w-[38ch]">
                 {/* Eyebrow */}
                 <span class="font-mono text-[9px] uppercase tracking-[0.55em] text-rust-orange font-bold drop-shadow-md block">
-                  {hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')}
+                  {(hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')).replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
                 </span>
 
                 {/* LA FRASE SOBERANA */}
@@ -430,7 +430,7 @@ if (headline.includes('.')) {
               {/* Eyebrow: badge / categoría en mono rust-orange */}
               {post.badge && (
                 <span class="font-mono text-[8px] uppercase tracking-[0.45em] text-rust-orange font-bold opacity-85 mb-0.5">
-                  {post.badge}
+                  {post.badge.replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
                 </span>
               )}
 

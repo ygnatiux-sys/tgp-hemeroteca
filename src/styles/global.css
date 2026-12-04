@@ -883,6 +883,8 @@ html[data-nav-state="2"] header:hover .brand-element {
   .four-push-stage,
   .a24-bento-stage,
   .gallery-card,
+  .rest-tray-card,
+  .mubi-card,
   .imax-max-narrative-container,
   .africa-series-container,
   .asia-secrets-container,
@@ -891,7 +893,6 @@ html[data-nav-state="2"] header:hover .brand-element {
   .bento-dark-card,
   .bento-imax-card,
   .wiki-gsap-container,
-  .tgp-hero-triptych-container,
   .visor-stage,
   .tobogan-root,
   .cinematic-bento-card,
@@ -915,6 +916,8 @@ html[data-nav-state="2"] header:hover .brand-element {
   .four-push-stage,
   .a24-bento-stage,
   .gallery-card,
+  .rest-tray-card,
+  .mubi-card,
   .imax-max-narrative-container,
   .africa-series-container,
   .asia-secrets-container,
@@ -923,7 +926,6 @@ html[data-nav-state="2"] header:hover .brand-element {
   .bento-dark-card,
   .bento-imax-card,
   .wiki-gsap-container,
-  .tgp-hero-triptych-container,
   .visor-stage,
   .tobogan-root,
   .cinematic-bento-card,
@@ -951,6 +953,8 @@ html[data-nav-state="2"] header:hover .brand-element {
   .four-push-stage,
   .a24-bento-stage,
   .gallery-card,
+  .rest-tray-card,
+  .mubi-card,
   .imax-max-narrative-container,
   .africa-series-container,
   .asia-secrets-container,
@@ -959,7 +963,6 @@ html[data-nav-state="2"] header:hover .brand-element {
   .bento-dark-card,
   .bento-imax-card,
   .wiki-gsap-container,
-  .tgp-hero-triptych-container,
   .visor-stage,
   .tobogan-root,
   .cinematic-bento-card,
@@ -969,7 +972,7 @@ html[data-nav-state="2"] header:hover .brand-element {
   #hero-cinematic,
   #boveda-reader-dialog
 ) :is(p, .text-white\/90, .text-white\/85, .text-white\/80, .text-white\/75, .text-white\/70, .text-white\/65, .text-white\/60, .text-white\/50, .text-stone-200, .text-zinc-300, .hs-sub, .hs-fine) {
-  color: rgba(255, 255, 255, 0.88) !important;
+  color: rgba(226, 232, 240, 0.92) !important;
 }
 
 [data-theme='light'] :is(
@@ -981,19 +984,20 @@ html[data-nav-state="2"] header:hover .brand-element {
   .four-push-stage,
   .a24-bento-stage,
   .gallery-card,
+  .rest-tray-card,
+  .mubi-card,
   .imax-max-narrative-container,
   .africa-series-container,
   .asia-secrets-container,
   .megalitismo-container,
   .cinema-mayday-hero,
   .wiki-gsap-container,
-  .tgp-hero-triptych-container,
   .visor-stage,
   .cinematic-bento-card,
   .storybook-card,
   .cinematic-archive-card
 ) [class*="text-rust-orange"] {
-  color: #E8C987 !important;
+  color: #7DD3FC !important;
 }
 
 [data-theme='light'] :is(
@@ -1268,7 +1272,7 @@ html[data-nav-state="2"] header:hover .brand-element {
     color: transparent;
   }
 
-  [data-theme='light'] .gradient-general-h1:not(.cinematic-island *):not(.four-push-stage *):not([id^="triptico-stage-"] *) {
+  [data-theme='light'] .gradient-general-h1:not(.cinematic-island *):not(.four-push-stage *):not([id^="triptico-stage-"] *):not(.gallery-card *):not(.rest-tray-card *):not(.mubi-card *) {
     background-image: none !important;
     -webkit-background-clip: border-box !important;
     background-clip: border-box !important;
@@ -1301,7 +1305,7 @@ html[data-nav-state="2"] header:hover .brand-element {
     color: transparent;
   }
 
-  [data-theme='light'] .gradient-general-h2:not(.cinematic-island *):not(.four-push-stage *):not([id^="triptico-stage-"] *) {
+  [data-theme='light'] .gradient-general-h2:not(.cinematic-island *):not(.four-push-stage *):not([id^="triptico-stage-"] *):not(.gallery-card *):not(.rest-tray-card *):not(.mubi-card *) {
     background-image: none !important;
     -webkit-background-clip: border-box !important;
     background-clip: border-box !important;
@@ -2580,57 +2584,237 @@ html[data-theme='light'] .triptico-root > header {
   background: transparent !important;
 }
 
-/* Metadata dentro de islas fotográficas oscuras: Champán elegante (#E8C987), legible */
-html[data-theme='light'] :is([id^="triptico-stage-"], .triptico-layer-grid, .four-push-stage, .a24-bento-stage, .tgp-hero-triptych-container, .dark-hero, .gallery-card) :is([class*="text-amber-"], [class*="text-rust-orange"]) {
-  color: #E8C987 !important;
+/* Metadata dentro de islas fotográficas oscuras: Sky Pastel (#7DD3FC — Opción A) */
+html[data-theme='light'] :is([id^="triptico-stage-"], .triptico-layer-grid, .four-push-stage, .a24-bento-stage, .dark-hero, .gallery-card, .rest-tray-card, .mubi-card) :is([class*="text-amber-"], [class*="text-rust-orange"]) {
+  color: #7DD3FC !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
 }
 html[data-theme='light'] .triptico-layer-grid .grid-card-phrase span.italic,
 html[data-theme='light'] .triptico-layer-hero .hero-phrase span.italic {
-  color: #E8C987 !important;
+  color: #7DD3FC !important;
   text-shadow: none !important;
   filter: none !important;
 }
 
+/* MubiBlockCinematic ("Dossiers en Pantalla Completa"): cards nítidas sin sombras ni azul oscuro */
+html[data-theme='light'] .mubi-card {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+}
+html[data-theme='light'] .mubi-badge {
+  color: #7DD3FC !important;
+  border-color: rgba(125, 211, 252, 0.35) !important;
+  background-color: rgba(15, 23, 42, 0.78) !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+html[data-theme='light'] .mubi-card-title {
+  color: #FFFFFF !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+html[data-theme='light'] .mubi-card-cta {
+  color: #7DD3FC !important;
+}
+
 /* Botones de cristal dentro de tarjetas oscuras (Modo Light: mantener fondo translúcido legible) */
-html[data-theme='light'] :is(.cinematic-island, .dark-hero, .tgp-hero-triptych-container, .hs-root, [id^="triptico-stage-"], .four-push-stage) :is(a, button):is([class*="bg-white/5"], [class*="bg-white/10"], [class*="bg-white/12"], [class*="bg-white/15"], [class*="bg-white/20"]) {
+html[data-theme='light'] :is(.cinematic-island, .dark-hero, .hs-root, [id^="triptico-stage-"], .four-push-stage) :is(a, button):is([class*="bg-white/5"], [class*="bg-white/10"], [class*="bg-white/12"], [class*="bg-white/15"], [class*="bg-white/20"]) {
   background-color: rgba(255, 255, 255, 0.14) !important;
   border-color: rgba(255, 255, 255, 0.32) !important;
   color: #FFFFFF !important;
 }
-html[data-theme='light'] :is(.cinematic-island, .dark-hero, .tgp-hero-triptych-container) .text-stone-200 {
+html[data-theme='light'] :is(.cinematic-island, .dark-hero) .text-stone-200 {
   color: #FFFFFF !important;
 }
 
-/* Versión WYSIWYG minimalista en visores Netflix/Apple (oculta ruido de specs técnicas solo en Light) */
-html[data-theme='light'] .light-hide-stream-noise {
+/* Versión WYSIWYG minimalista en visores (oculta ruido de specs técnicas y números de serie en Light) */
+html[data-theme='light'] .light-hide-stream-noise,
+html[data-theme='light'] .light-hide-series-num {
   display: none !important;
 }
-html[data-theme='light'] .tgp-hero-triptych-container .showcase-title {
+
+/* ── D3. CARRUSELES LATERALES, REST-TRAY & COVERFLOW: 100% NÍTIDOS SIN VELOS NI SOMBRAS ── */
+html[data-theme='light'] .coverflow-root .cinematic-island,
+html[data-theme='light'] .netflix-row-root .gallery-card,
+html[data-theme='light'] .rest-tray-card {
+  box-shadow: none !important;
+  border: 1px solid #E2E8F0 !important;
+}
+html[data-theme='light'] .coverflow-root .coverflow-fade,
+html[data-theme='light'] .netflix-row-root .gallery-fade-left,
+html[data-theme='light'] .netflix-row-root .gallery-fade-right,
+html[data-theme='light'] .tray-viewport > div.pointer-events-none.z-35 {
+  display: none !important;
+}
+html[data-theme='light'] .rest-tray-card .card-cta-btn {
+  background-color: rgba(15, 23, 42, 0.8) !important;
   color: #FFFFFF !important;
-  -webkit-text-fill-color: currentColor !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: none !important;
 }
 
-/* ── D3. CARRUSELES LATERALES & COVERFLOW NÍTIDOS SIN SOMBRAS ───────────── */
-html[data-theme='light'] .coverflow-root .cinematic-island {
+/* ── D3B. BARRAS Y CONTADORES DE TIMELINE ESTILO GOOGLE (#1A56DB + #CBD5E1) ── */
+html[data-theme='light'] .coverflow-root .coverflow-dots button[class*="bg-amber-400"],
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-dot[class*="bg-amber-400"],
+html[data-theme='light'] .a24-bento-stage [class*="bg-amber-400"],
+html[data-theme='light'] .mubi-dot.active {
+  background-color: #1A56DB !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .coverflow-root .coverflow-dots button:not([class*="bg-amber-400"]),
+html[data-theme='light'] .mubi-dot:not(.active) {
+  background-color: #CBD5E1 !important;
+}
+html[data-theme='light'] .coverflow-root .coverflow-dots button:not([class*="bg-amber-400"]):hover,
+html[data-theme='light'] .mubi-dot:not(.active):hover {
+  background-color: #64748B !important;
+}
+
+/* ── D3C. PANELES PASTEL ESTILO APPLE / GOOGLE EN LIGHT (3 BLOQUES OSCUROS) ── */
+/* 1) ARCHIVO VIVO (#bento-tornasol-arquetipos) */
+html[data-theme='light'] #bento-tornasol-arquetipos {
+  background: linear-gradient(112deg, #F8FAFC 0%, #EEF3FC 52%, #E6EEF9 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos > div.pointer-events-none.inset-0 {
+  display: none !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos .bento-glow {
+  background: radial-gradient(circle at 65% 50%, rgba(26, 86, 219, 0.1) 0%, transparent 65%) !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos span.text-white,
+html[data-theme='light'] #bento-tornasol-arquetipos h2 {
+  color: #181A1F !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos span[class*="bg-white/10"] {
+  background-color: #E8F0FE !important;
+  border-color: #D2E3FC !important;
+  color: #1A56DB !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos a {
+  background-color: #1A56DB !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos a:hover {
+  background-color: #1545B5 !important;
+}
+html[data-theme='light'] #bento-tornasol-arquetipos p {
+  color: #5F6368 !important;
+}
+
+/* 2) VISOR DE 3 TARJETAS (TgpHeroTriptych) */
+html[data-theme='light'] .tgp-hero-triptych-container {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF3FC 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: none !important;
+  color: #181A1F !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container > div:first-child {
+  display: none !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content .showcase-title {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+  color: #181A1F !important;
+  -webkit-text-fill-color: currentColor !important;
+  background-image: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content [class*="text-amber-"] {
+  color: #1A56DB !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content span[class*="text-white/60"],
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content .text-zinc-400 {
+  color: #5F6368 !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content span[class*="text-white/90"] {
+  color: #181A1F !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content span[class*="bg-white/10"] {
+  background-color: #E8F0FE !important;
+  border-color: #D2E3FC !important;
+  color: #1A56DB !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content .showcase-subtitle {
+  color: #3C4043 !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content a.showcase-cta {
+  background-color: #1A56DB !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content a.showcase-cta:hover {
+  background-color: #1545B5 !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-content button[aria-label="Guardar dossier"] {
+  background-color: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #181A1F !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-cards-slide a {
   box-shadow: none !important;
   border: 1px solid #E2E8F0 !important;
 }
-html[data-theme='light'] .coverflow-root .coverflow-fade {
-  width: 3rem !important;
-  opacity: 0.9 !important;
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-cards-slide h3 {
+  color: #FFFFFF !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
 }
-@media (min-width: 768px) {
-  html[data-theme='light'] .coverflow-root .coverflow-fade {
-    width: 5rem !important;
-  }
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-cards-slide span[class*="text-amber-"] {
+  color: #7DD3FC !important;
 }
-html[data-theme='light'] .netflix-row-root .gallery-card {
-  box-shadow: none !important;
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-indicators {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: #E2E8F0 !important;
+}
+html[data-theme='light'] .tgp-hero-triptych-container .triptych-dot:not([class*="bg-amber-400"]) {
+  background-color: #CBD5E1 !important;
+}
+
+/* 3) REPARTO Y AUTORES DEL ACERVO (.cinema-bottom-section en AppleCinemaShowcase) */
+html[data-theme='light'] .cinema-bottom-section {
+  background-color: #F4F6FA !important;
   border: 1px solid #E2E8F0 !important;
+  box-shadow: none !important;
 }
-html[data-theme='light'] .netflix-row-root .gallery-fade-left,
-html[data-theme='light'] .netflix-row-root .gallery-fade-right {
-  width: 2.5rem !important;
+html[data-theme='light'] .cinema-bottom-section > div.absolute.inset-0 {
+  display: none !important;
+}
+html[data-theme='light'] .cinema-bottom-section h2,
+html[data-theme='light'] .cinema-bottom-section h3 {
+  color: #181A1F !important;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
+}
+html[data-theme='light'] .cinema-bottom-section h3 {
+  font-weight: 600 !important;
+}
+html[data-theme='light'] .cinema-bottom-section .text-zinc-400,
+html[data-theme='light'] .cinema-bottom-section .text-zinc-500 {
+  color: #5F6368 !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-zinc-900,
+html[data-theme='light'] .cinema-bottom-section .bg-zinc-800 {
+  background-color: #E8F0FE !important;
+  border-color: #D2E3FC !important;
+  color: #1A56DB !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-black\/60 {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-black\/60 span.text-white {
+  color: #181A1F !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-black\/60 .bg-white\/10 {
+  background-color: #EEF3FC !important;
+  border-color: #D2E3FC !important;
+  color: #1A56DB !important;
+}
+html[data-theme='light'] .cinema-bottom-section .bg-black\/60 .text-zinc-300 {
+  color: #5F6368 !important;
 }
 
 /* ── D4. DUDA · INVESTIGA · CONECTA EN LIGHT: CORPORATIVO DELUXE GOOGLE ─── */

@@ -300,7 +300,7 @@ export default function CoverflowCarousel({
       </div>
 
       {/* Indicadores de Puntos (Dots) Inferiores */}
-      <div className="flex justify-center items-center gap-2 mt-8">
+      <div className="coverflow-dots flex justify-center items-center gap-2 mt-8">
         {posts.map((_, idx) => (
           <button
             key={idx}
