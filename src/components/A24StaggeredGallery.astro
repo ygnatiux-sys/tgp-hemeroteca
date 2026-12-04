@@ -12,6 +12,8 @@
  */
 
 import { resolveEssayImage, sanitizeImageUrl, formatCategory } from "../lib/content-filter";
+import { resolveShowcaseH1Theme } from "../lib/ooparts-catalog";
+import { splitSeoEntityTitle } from "../lib/seo-entity-titles";
 
 interface Item {
   title?: string;
@@ -241,20 +243,20 @@ const activeCollections: ActiveCollection[] = Object.entries(realCollectionsMap)
       {/* Flechas de Navegación Manual Flotantes */}
       <button 
         type="button" 
-        class="a24-bento-prev absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/20 backdrop-blur-md transition-all duration-300 flex items-center justify-center opacity-0 group-hover/bento:opacity-100 hover:scale-110 active:scale-95 cursor-pointer shadow-2xl pointer-events-auto"
+        class="a24-bento-prev absolute left-2 md:left-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/20 backdrop-blur-md transition-all duration-300 flex items-center justify-center opacity-0 group-hover/bento:opacity-100 hover:scale-110 active:scale-95 cursor-pointer shadow-xl pointer-events-auto"
         aria-label="Colección anterior"
       >
-        <svg class="w-6 h-6 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <svg class="w-5 h-5 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
         </svg>
       </button>
 
       <button 
         type="button" 
-        class="a24-bento-next absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-40 w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/20 backdrop-blur-md transition-all duration-300 flex items-center justify-center opacity-0 group-hover/bento:opacity-100 hover:scale-110 active:scale-95 cursor-pointer shadow-2xl pointer-events-auto"
+        class="a24-bento-next absolute right-2 md:right-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/20 backdrop-blur-md transition-all duration-300 flex items-center justify-center opacity-0 group-hover/bento:opacity-100 hover:scale-110 active:scale-95 cursor-pointer shadow-xl pointer-events-auto"
         aria-label="Colección siguiente"
       >
-        <svg class="w-6 h-6 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <svg class="w-5 h-5 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
         </svg>
       </button>
@@ -281,8 +283,8 @@ const activeCollections: ActiveCollection[] = Object.entries(realCollectionsMap)
             <div class="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(90deg,#000000_0%,#000000_30%,rgba(0,0,0,0.85)_46%,rgba(0,0,0,0)_74%)]"></div>
             <div class="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_0%_0%,rgba(190,90,55,0.45)_0%,transparent_50%)]"></div>
 
-            <!-- Bloque Editorial Izquierdo -->
-            <div class="absolute inset-y-0 left-0 z-20 w-full md:w-[56%] lg:w-[50%] pl-6 sm:pl-10 md:pl-16 pr-6 flex flex-col justify-center">
+            <!-- Bloque Editorial Izquierdo (con aire lateral para no chocar con el botón <) -->
+            <div class="absolute inset-y-0 left-0 z-20 w-full md:w-[46%] lg:w-[42%] pl-14 sm:pl-16 md:pl-20 pr-6 flex flex-col justify-center">
               
               <div class="flex items-center gap-2 mb-3">
                 <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-500 font-bold block font-mono">
@@ -390,25 +392,47 @@ const activeCollections: ActiveCollection[] = Object.entries(realCollectionsMap)
                     class="relative z-10 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover/card:scale-105 pointer-events-none"
                   />
 
-                  <!-- Scrim degradado inferior -->
-                  <div class="absolute inset-0 z-15 bg-linear-to-t from-black/95 via-black/45 to-transparent pointer-events-none"></div>
+                  <!-- Scrim degradado inferior acotado (deja el 65% superior de la imagen brillante) -->
+                  <div class="absolute inset-x-0 bottom-0 h-3/5 z-15 bg-linear-to-t from-black/82 via-black/34 to-transparent pointer-events-none"></div>
 
                   <!-- Badge Superior Flotante -->
-                  <div class="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 pointer-events-none">
+                  <div class="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 pointer-events-none">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    <span class="text-[10px] md:text-[11px] font-mono tracking-wider text-zinc-300 uppercase">
+                    <span class="text-[10px] md:text-[11px] font-mono tracking-wider text-white/95 uppercase">
                       {post.badge}
                     </span>
                   </div>
 
-                  <!-- Bloque Editorial al Pie -->
+                  <!-- Bloque Editorial al Pie: SEO Entity-First vibrante (Fuentes R2) + Subs legibles -->
                   <div class="absolute bottom-0 left-0 right-0 p-5 sm:p-6 lg:p-7 z-20 flex flex-col gap-1.5 pointer-events-none">
-                    <h3 class="font-cinzel text-xl sm:text-2xl font-bold uppercase tracking-tight text-white drop-shadow leading-snug transition-colors duration-300 group-hover/card:text-amber-200 line-clamp-2">
-                      {post.title}
-                    </h3>
+                    {(() => {
+                      const parts = splitSeoEntityTitle(post.title, post.href, post.excerpt);
+                      const theme = resolveShowcaseH1Theme(post.href, parts.entity, cIdx * 3 + pIdx, 'triptico');
+                      return (
+                        <h3 class="flex flex-col items-start gap-1 m-0">
+                          <span
+                            class={`seo-entity-vibrant text-xl sm:text-2xl leading-[1.04] tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.92)] ${theme.fontClass}`}
+                            style={theme.h1Style}
+                          >
+                            {parts.entity}
+                          </span>
+                          {parts.hook && (
+                            <span
+                              class="font-sans font-semibold text-xs sm:text-sm leading-snug line-clamp-1 normal-case tracking-normal drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]"
+                              style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                            >
+                              {parts.hook}
+                            </span>
+                          )}
+                        </h3>
+                      );
+                    })()}
 
                     {post.excerpt && (
-                      <p class="font-sans text-xs sm:text-sm text-zinc-300/85 line-clamp-2 leading-relaxed font-normal mt-0.5">
+                      <p
+                        class="font-sans text-xs sm:text-sm line-clamp-2 leading-relaxed font-normal mt-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+                        style="color: rgba(241, 245, 249, 0.92) !important;"
+                      >
                         {post.excerpt}
                       </p>
                     )}

@@ -7,6 +7,8 @@
  * - Autoplay controlado (7s), loop infinito, pausa al hover y controles táctiles
  */
 
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
+
 export interface MubiCinematicItem {
   title: string;
   excerpt?: string;
@@ -107,10 +109,21 @@ for (let i = 0; i < list.length; i += 3) {
                 </div>
 
                 <div class="mubi-text">
-                  <h3 class="mubi-card-title">{card.title}</h3>
-                  {card.excerpt && (
-                    <p class="mubi-card-excerpt">{card.excerpt}</p>
-                  )}
+                  {(() => {
+                    const parts = splitSeoEntityTitle(card.title, card.href, card.excerpt);
+                    const cleanEx = (card.excerpt || '')
+                      .replace(/^#+\s*(?:[IVXLCDM]+\.\s*)?/i, '')
+                      .replace(/[*_`]/g, '')
+                      .trim();
+                    return (
+                      <>
+                        <h3 class="mubi-card-title">{parts.cleanFullTitle}</h3>
+                        {cleanEx && (
+                          <p class="mubi-card-excerpt">{cleanEx}</p>
+                        )}
+                      </>
+                    );
+                  })()}
                   <span class="mubi-card-cta">
                     Explorar Dossier
                     <svg

@@ -1,6 +1,8 @@
 ---
 import { resolveMultivisionClass } from "../lib/multivision";
 import { sanitizeImageUrl } from '../lib/content-filter';
+import { resolveShowcaseH1Theme } from '../lib/ooparts-catalog';
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
 
 interface Props {
   collections: any[];
@@ -44,29 +46,41 @@ const epigraphMap: Record<string, string> = {
     <div class="absolute top-0 left-0 right-0 h-20 bg-linear-to-b from-black/25 to-transparent z-40 pointer-events-none"></div>
     <div class="absolute bottom-0 left-0 right-0 h-20 bg-linear-to-t from-black/25 to-transparent z-40 pointer-events-none"></div>
 
-    {/* Controles (Z-index 50) */}
+    {/* Controles Laterales Izquierda / Derecha modernos (Z-index 50) */}
     <button 
       type="button"
-      class="slider-prev-btn absolute top-6 left-1/2 -translate-x-1/2 z-50 w-24 h-10 md:w-32 md:h-12 rounded-full bg-black/40 hover:bg-black/85 text-[#E3DDD3]/40 hover:text-[#EFEBE3] border border-[#E3DDD3]/10 hover:border-[#E3DDD3]/30 backdrop-blur-md transition-all duration-300 flex items-center justify-center opacity-80 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-0 disabled:pointer-events-none"
-      aria-label="Anterior"
+      class="slider-prev-btn absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-50 w-11 h-11 md:w-12 md:h-12 rounded-full bg-black/55 hover:bg-black/85 text-white border border-white/20 backdrop-blur-md transition-all duration-300 flex items-center justify-center opacity-85 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer shadow-xl"
+      aria-label="Colección anterior"
     >
-      <svg class="w-6 h-6 -translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+      <svg class="w-5 h-5 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
       </svg>
     </button>
 
     <button 
       type="button"
-      class="slider-next-btn absolute bottom-6 left-1/2 -translate-x-1/2 z-50 w-24 h-10 md:w-32 md:h-12 rounded-full bg-black/40 hover:bg-black/85 text-[#E3DDD3]/40 hover:text-[#EFEBE3] border border-[#E3DDD3]/10 hover:border-[#E3DDD3]/30 backdrop-blur-md transition-all duration-300 flex items-center justify-center opacity-80 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-0 disabled:pointer-events-none"
-      aria-label="Siguiente"
+      class="slider-next-btn absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-50 w-11 h-11 md:w-12 md:h-12 rounded-full bg-black/55 hover:bg-black/85 text-white border border-white/20 backdrop-blur-md transition-all duration-300 flex items-center justify-center opacity-85 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer shadow-xl"
+      aria-label="Siguiente colección"
     >
-      <svg class="w-6 h-6 translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+      <svg class="w-5 h-5 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
       </svg>
     </button>
 
-    {/* Pista de tarjetas */}
-    <div class="v-slider-track flex flex-col w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] z-10">
+    {/* Indicadores horizontales inferiores */}
+    <div class="absolute bottom-4 right-5 sm:right-8 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/15">
+      {collections.map((_, dIdx) => (
+        <button
+          type="button"
+          class={`v-slider-dot h-1.5 rounded-full transition-all duration-300 cursor-pointer ${dIdx === 0 ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/75'}`}
+          data-dot-index={dIdx}
+          aria-label={`Ir a colección ${dIdx + 1}`}
+        />
+      ))}
+    </div>
+
+    {/* Pista HORIZONTAL de tarjetas (desplazamiento automático hacia la derecha) */}
+    <div class="v-slider-track flex flex-row w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] z-10">
       {collections.map((col, idx) => {
         const rawImg = col.coverEssay?.img;
         const imgUrl = sanitizeImageUrl(typeof rawImg === 'object' && rawImg?.src ? rawImg.src : (typeof rawImg === 'string' ? rawImg : '')) || 'https://images.unsplash.com/photo-1547036967-23d11aacaee0?q=80&w=1200&auto=format&fit=crop';
@@ -77,42 +91,52 @@ const epigraphMap: Record<string, string> = {
         const isPortraitArt = /mercurio|homero|saturno|wiki|busto|estatua|retrato|filosofia|hegel/i.test(imgUrl) || /filosofia|hegel/i.test(col.key);
         const fitClass = isPortraitArt ? 'object-contain! bg-[#08090a]' : 'object-cover';
 
+        const colTheme = resolveShowcaseH1Theme(linkUrl, col.label, idx, 'cinema');
+        const leadParts = col.coverEssay?.entry?.title
+          ? splitSeoEntityTitle(col.coverEssay.entry.title, col.coverEssay.slug, col.coverEssay.entry.excerpt)
+          : null;
+
         return (
           <a
             href={linkUrl}
             data-index={idx}
-            class="v-slider-card w-full h-full shrink-0 relative group focus:outline-none isolate"
+            class="v-slider-card w-full h-full shrink-0 relative group focus:outline-none isolate block no-underline"
           >
-            {/* Contenedor de Imagen con foto limpidamente brillante y transición cinemática */}
+            {/* Contenedor de Imagen 100% brillante */}
             <div class="absolute inset-0 w-full h-full overflow-hidden bg-[#0a0b0b]">
               <img 
                 src={imgUrl}
                 alt={col.label}
-                class={`card-image absolute inset-0 w-full h-full pointer-events-none brightness-95 contrast-[1.02] z-0 ${fitClass}`}
+                class={`card-image absolute inset-0 w-full h-full pointer-events-none brightness-100 contrast-[1.03] z-0 ${fitClass}`}
                 style="object-position: 50% 50%; transition: object-position 3s cubic-bezier(0.25, 1, 0.5, 1), transform 3s cubic-bezier(0.25, 1, 0.5, 1);"
                 loading="lazy"
                 decoding="async"
               />
             </div>
 
-            {/* UI Normal (Título, Hero style limpio con gradiente inferior acotado estilo Derinkuyu) */}
-            <div class="normal-ui absolute inset-0 transition-opacity duration-1000 ease-in-out">
-              <div class="absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-black/70 via-black/20 to-transparent pointer-events-none z-10" />
-              <div class="relative z-20 p-8 md:p-14 lg:p-18 flex flex-col justify-end h-full pointer-events-auto select-text cursor-text">
-                <span class="font-mono text-xs sm:text-sm uppercase tracking-[0.35em] text-rust-orange font-bold mb-2 block">
-                  Colección TGP
+            {/* UI Normal: Ángulo Inferior-Izquierdo Apple TV con Entity-First vibrante (Fuentes R2) */}
+            <div class="normal-ui absolute inset-0 transition-opacity duration-700 ease-in-out">
+              <div class="absolute inset-0 bg-[radial-gradient(ellipse_74%_64%_at_16%_90%,rgba(6,8,10,0.72)_0%,rgba(6,8,10,0.28)_48%,transparent_80%)] pointer-events-none z-10" />
+              <div class="relative z-20 p-7 sm:p-10 md:p-14 lg:pl-16 lg:pb-14 flex flex-col justify-end items-start h-full max-w-2xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] font-bold mb-3" style="color: #7DD3FC !important;">
+                  Colección TGP {col.count ? `· ${col.count} ${col.count === 1 ? 'Documento' : 'Documentos'}` : ''}
                 </span>
-                <h3 class="gradient-general-h2 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-black leading-tight mb-2">
-                  {col.label}
+                <h3 class="flex flex-col items-start gap-1.5 m-0 mb-2">
+                  <span
+                    class={`seo-entity-vibrant ${colTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.6rem] leading-[0.98]'} drop-shadow-[0_6px_28px_rgba(0,0,0,0.92)] ${colTheme.fontClass}`}
+                    style={colTheme.h1Style}
+                  >
+                    {col.label.toUpperCase()}
+                  </span>
+                  {leadParts && (
+                    <span
+                      class="font-sans font-semibold text-sm sm:text-base md:text-lg leading-snug tracking-normal normal-case line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]"
+                      style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                    >
+                      {leadParts.cleanFullTitle}
+                    </span>
+                  )}
                 </h3>
-                {col.coverEssay?.entry?.title && (
-                  <p class="font-serif text-white/70 text-sm sm:text-base md:text-lg line-clamp-1 mb-2 tracking-wide font-light">
-                    {col.coverEssay.entry.title}
-                  </p>
-                )}
-                <p class="font-mono text-xs sm:text-sm text-white/50 mt-1">
-                  {col.count ? `${col.count} ${col.count === 1 ? 'Documento' : 'Documentos'}` : ''}
-                </p>
               </div>
             </div>
 
@@ -264,15 +288,28 @@ const epigraphMap: Record<string, string> = {
         }, 1200));
       }
 
-      function updateSlider(triggerCinematic = true) {
-        if (!track) return;
-        track.style.transform = `translate3d(0, -${currentIndex * 100}%, 0)`;
-        
-        // Actualizar botones
-        if (prevBtn) prevBtn.disabled = currentIndex === 0;
-        if (nextBtn) nextBtn.disabled = currentIndex === itemsCount - 1;
+      const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('.v-slider-dot'));
+      let autoInterval: ReturnType<typeof setInterval> | null = null;
+      let isHovered = false;
 
-        // Limpiar animaciones de otras cards
+      function updateDots(activeIdx: number) {
+        dots.forEach((dot, i) => {
+          if (i === activeIdx) {
+            dot.classList.add('w-6', 'bg-white');
+            dot.classList.remove('w-2', 'bg-white/40');
+          } else {
+            dot.classList.remove('w-6', 'bg-white');
+            dot.classList.add('w-2', 'bg-white/40');
+          }
+        });
+      }
+
+      function updateSlider(triggerCinematic = false) {
+        if (!track) return;
+        // Desplazamiento horizontal suave hacia la derecha
+        track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
+        updateDots(currentIndex);
+
         const allCards = Array.from(track.children) as HTMLElement[];
         allCards.forEach(c => {
           const ui = c.querySelector<HTMLElement>('.normal-ui');
@@ -292,7 +329,6 @@ const epigraphMap: Record<string, string> = {
           }
         });
 
-        // Marcar activa y disparar secuencia
         allCards.forEach(c => c.classList.remove('active-card'));
         const activeCard = allCards[currentIndex];
         if (activeCard) {
@@ -305,41 +341,46 @@ const epigraphMap: Record<string, string> = {
         }
       }
 
+      function startAutoAdvance() {
+        if (autoInterval) clearInterval(autoInterval);
+        autoInterval = setInterval(() => {
+          if (isHovered || document.hidden) return;
+          const rect = root.getBoundingClientRect();
+          const isVisible = rect.bottom > 80 && rect.top < window.innerHeight - 80;
+          if (!isVisible) return;
+          currentIndex = (currentIndex + 1) % itemsCount;
+          updateSlider(false);
+        }, 4800);
+      }
+
       nextBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        stopAutoPush();
-        if (currentIndex < itemsCount - 1) {
-          currentIndex++;
-          updateSlider(true);
-        }
+        currentIndex = (currentIndex + 1) % itemsCount;
+        updateSlider(false);
+        startAutoAdvance();
       });
 
       prevBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        stopAutoPush();
-        if (currentIndex > 0) {
-          currentIndex--;
-          updateSlider(true);
-        }
+        currentIndex = (currentIndex - 1 + itemsCount) % itemsCount;
+        updateSlider(false);
+        startAutoAdvance();
       });
 
-      // Desactivar avance automático al interactuar con el slider
-      track.addEventListener('click', () => stopAutoPush());
-      root.addEventListener('wheel', () => stopAutoPush(), { passive: true });
-      root.addEventListener('touchmove', () => stopAutoPush(), { passive: true });
+      dots.forEach((dot, idx) => {
+        dot.addEventListener('click', (e) => {
+          e.preventDefault();
+          currentIndex = idx;
+          updateSlider(false);
+          startAutoAdvance();
+        });
+      });
 
-      // Inicializar (con cinemática en la primera carta si el usuario se detiene a verla)
-      // Para evitar reproducirlo solo cargando la página, podríamos usar IntersectionObserver
-      // pero por ahora lo lanzamos al inicio
-      const observer = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting) {
-          updateSlider(true);
-          observer.disconnect(); // Solo iniciar cinemática la primera vez que se ve el slider
-        }
-      }, { threshold: 0.5 });
-      observer.observe(root);
-      
-      updateSlider(false); // Iniciar sin cinemática hasta que entre en viewport
+      root.addEventListener('mouseenter', () => { isHovered = true; });
+      root.addEventListener('mouseleave', () => { isHovered = false; });
+
+      updateSlider(false);
+      startAutoAdvance();
     });
   }
 
