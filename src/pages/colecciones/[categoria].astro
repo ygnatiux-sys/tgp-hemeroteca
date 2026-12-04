@@ -25,6 +25,7 @@ import {
 import { recommendMetallicGradient } from '../../lib/metallic-gradients';
 import { resolveShowcaseH1Theme } from '../../lib/ooparts-catalog';
 import { splitSeoEntityTitle } from '../../lib/seo-entity-titles';
+import { isFaunaSlug, getFaunaOrder } from '../../lib/fauna-collection';
 
 // ─── GENERACIÓN ESTÁTICA DE RUTAS ────────────────────────────────────────────
 export const prerender = true;
@@ -39,12 +40,13 @@ export async function getStaticPaths() {
   const publishableCinematicos = allCinematicosRaw.map(item => {
     const data = item.data as any;
     const postDate = data.date ? new Date(data.date).toISOString() : new Date().toISOString();
+    const slug = item.id.replace(/\/index$/, '');
     return {
-      slug: item.id.replace(/\/index$/, ''),
+      slug,
       isCinematicGSAP: true,
       entry: {
         title: data.title || 'Dossier Cinemático',
-        category: data.category || 'Ensayos Cinemáticos',
+        category: data.category || (isFaunaSlug(slug) ? 'Historia Natural' : 'Ensayos Cinemáticos'),
         coverImage: data.coverImage || (Array.isArray(data.gallery) && data.gallery.length > 0 ? data.gallery[0] : null),
         excerpt: data.excerpt || data.dek || 'Experiencia inmersiva GSAP a pantalla completa con diseño atmosférico.',
         date: postDate,
@@ -67,14 +69,27 @@ export async function getStaticPaths() {
     }
   }));
 
+  const publishableGeorefs = getPublishableEssays(allGeorefsRaw, isProd);
   const publishable = [
     ...publishableCinematicos,
     ...publishableNotas,
     ...getPublishableEssays(allEssaysRaw, isProd),
     ...getPublishableEssays(allArquetiposRaw, isProd),
-    ...getPublishableEssays(allGeorefsRaw, isProd)
+    ...publishableGeorefs
   ];
   const groups = groupByCategory(publishable, 1);
+
+  // Sumar expedientes de fauna provenientes de georreferencias (ej. Santuario de Ballenas)
+  // a /colecciones/historia-natural/ y ordenarlos según FAUNA_SLUGS.
+  const faunaExtras = publishableGeorefs.filter(e => isFaunaSlug(e.slug));
+  if (groups.has('historia-natural') || faunaExtras.length > 0) {
+    const existing = groups.get('historia-natural') ?? [];
+    const seen = new Set(existing.map(e => e.slug));
+    const merged = [...existing, ...faunaExtras.filter(e => !seen.has(e.slug))].sort(
+      (a, b) => getFaunaOrder(a.slug) - getFaunaOrder(b.slug)
+    );
+    groups.set('historia-natural', merged);
+  }
 
   const paths = Array.from(groups.entries()).map(([key, essays]) => ({
     params: { categoria: key },

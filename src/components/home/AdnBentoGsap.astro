@@ -115,7 +115,14 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
     box-decoration-break: clone;
     line-height: 0.95;
     letter-spacing: -0.03em;
-    will-change: transform, opacity, filter;
+    opacity: 0;
+    visibility: hidden;
+    will-change: transform, opacity;
+  }
+
+  .conecta-cnc-wrap {
+    opacity: 0;
+    visibility: hidden;
   }
 
   /* ── Aspecto 3D metálico profundo (9 capas de extrusión) post-fusión para "Conecta." ── */
@@ -493,6 +500,11 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
 
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduceMotion) {
+        const dudaEl = slides[0]?.querySelector<HTMLElement>(".adn-lead-purple");
+        if (dudaEl) {
+          dudaEl.style.opacity = "1";
+          dudaEl.style.visibility = "visible";
+        }
         dustEffect?.start();
         return;
       }
@@ -611,6 +623,7 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
           root.removeEventListener("mouseleave", handleMouseLeave);
           dustEffect?.destroy();
           ctx.revert();
+          delete root.dataset.adnInit;
         }, { once: true });
       }, root);
     });

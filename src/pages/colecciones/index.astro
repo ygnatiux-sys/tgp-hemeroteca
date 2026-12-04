@@ -33,6 +33,7 @@ import imgDerinkuyu from '../../assets/alternativa/derinkuyu.jpg';
 import imgNanMadol from '../../assets/alternativa/nan-madol.jpg';
 import { OOPART_ITEMS } from '../../lib/ooparts-catalog';
 import { splitSeoEntityTitle } from '../../lib/seo-entity-titles';
+import { isFaunaSlug, getFaunaOrder } from '../../lib/fauna-collection';
 
 // ─── CARGA Y FILTRADO ────────────────────────────────────────────────────────
 const allEssaysRaw = await getCollection('ensayos').catch(() => []);
@@ -45,12 +46,13 @@ const publishableGeorefs = getPublishableEssays(allGeorefsRaw, isProd);
 const publishableCinematicos = allCinematicosRaw.map(item => {
   const data = item.data as any;
   const postDate = data.date ? new Date(data.date).toISOString() : new Date().toISOString();
+  const slug = item.id.replace(/\/index$/, '');
   return {
-    slug: item.id.replace(/\/index$/, ''),
+    slug,
     isCinematicGSAP: true,
     entry: {
       title: data.title || 'Dossier Cinemático',
-      category: data.category || 'Ensayos Cinemáticos',
+      category: data.category || (isFaunaSlug(slug) ? 'Historia Natural' : 'Ensayos Cinemáticos'),
       coverImage: data.coverImage || (Array.isArray(data.gallery) && data.gallery.length > 0 ? data.gallery[0] : null),
       excerpt: data.excerpt || data.dek || 'Experiencia inmersiva GSAP a pantalla completa.',
       date: postDate,
@@ -87,6 +89,19 @@ const georefCoverEssay = publishableGeorefs
 
 // ─── TODAS LAS COLECCIONES TEMÁTICAS (≥ 1 ARTÍCULO) ──────────────────────────
 const categoryGroups = groupByCategory(publishable, 1);
+
+// Sumar expedientes de fauna provenientes de georreferencias (ej. Santuario de Ballenas)
+// a la colección unificada "historia-natural" sin quitarlos de Georreferencias.
+const faunaExtrasFromGeorefs = publishableGeorefs.filter(e => isFaunaSlug(e.slug));
+if (faunaExtrasFromGeorefs.length > 0) {
+  const existingNatural = categoryGroups.get('historia-natural') ?? [];
+  const existingSlugs = new Set(existingNatural.map(e => e.slug));
+  const mergedNatural = [
+    ...existingNatural,
+    ...faunaExtrasFromGeorefs.filter(e => !existingSlugs.has(e.slug)),
+  ];
+  categoryGroups.set('historia-natural', mergedNatural);
+}
 
 // Convertir a array ordenado por número de artículos (descendente)
 const collections = Array.from(categoryGroups.entries())
@@ -200,6 +215,33 @@ while (sIdx < syntheticGeorefs.length || wIdx < wikiGeorefs.length) {
     georefPosts.push(wikiGeorefs[wIdx++]);
   }
 }
+const displayCollections = collections.filter(c => c.key !== 'historia-natural');
+
+const faunaPosts: TriplicoPost[] = publishable
+  .filter(e => isFaunaSlug(e.slug))
+  .sort((a, b) => getFaunaOrder(a.slug) - getFaunaOrder(b.slug))
+  .map(e => ({ ...e, img: resolveEssayImage(e.entry, e.slug) }))
+  .filter(e => e.img)
+  .map(e => {
+    const rawImg = e.img;
+    const imgUrl = sanitizeImageUrl(
+      typeof rawImg === 'object' && (rawImg as any)?.src
+        ? (rawImg as any).src
+        : typeof rawImg === 'string' ? rawImg : ''
+    );
+    const isCine = Boolean((e as any).isCinematicGSAP);
+    const postHref = isCine ? `/ensayos-cinematicos/${e.slug}/` : `/hemeroteca/${e.slug}/`;
+    const parts = splitSeoEntityTitle(e.entry.title, e.slug, (e.entry as any).excerpt);
+    return {
+      title: parts.cleanFullTitle,
+      excerpt: (e.entry as any).excerpt ?? parts.hook ?? undefined,
+      img: imgUrl,
+      href: parts.hrefOverride || postHref,
+      badge: 'Historia Natural & Fauna',
+    };
+  })
+  .filter(p => Boolean(p.img));
+
 // ─── COLECCIONES CONTINENTALES EDITORIALES TGP ───
 const continentalCollections = [
   {
@@ -401,23 +443,47 @@ const epigraphMap: Record<string, string> = {
         )}
       </section>
 
-      {/* ─── EPÍGRAFE CINEMÁTICO: entre Sitios Geohistóricos y las Colecciones Temáticas ─── */}
+      {/* ─── EPÍGRAFE CINEMÁTICO: entre Sitios Geohistóricos y Fauna Austral ─── */}
       <CollectionEpigraph
         id="epigraph-geohistoricos"
         text="[[Coordenadas]] del pasado. El espacio como **texto cifrado,** la piedra como memoria viva de lo que fuimos."
-        collectionLabel={collections[0]?.label || "Sitios Geohistóricos & Arqueohistoria"}
-        nextTargetId={`triptico-stage-col-${collections[0]?.key}`}
+        collectionLabel="Fauna Austral & Historia Natural"
+        nextTargetId="triptico-stage-fauna-historia-natural"
+      />
+
+      {/* BANNER DESTACADO: FAUNA AUSTRAL & HISTORIA NATURAL (COLECCIÓN UNIFICADA COMPLETA) */}
+      <section class="reveal-brote w-full">
+        {faunaPosts.length > 0 && (
+          <TriplicoRevelacion
+            instanceId="fauna-historia-natural"
+            posts={faunaPosts}
+            maxSpotlightPosts={faunaPosts.length}
+            label="Colección Especializada · Historia Natural & Fauna"
+            headline="Fauna Austral & Historia Natural"
+            ctaHref="/colecciones/historia-natural/"
+            ctaLabel="Explorar Historia Natural"
+            nextTargetId="epigraph-fauna"
+          />
+        )}
+      </section>
+
+      {/* ─── EPÍGRAFE CINEMÁTICO: entre Fauna Austral y las Colecciones Temáticas ─── */}
+      <CollectionEpigraph
+        id="epigraph-fauna"
+        text={epigraphMap["historia-natural"]}
+        collectionLabel={displayCollections[0]?.label || "Colecciones Temáticas"}
+        nextTargetId={`triptico-stage-col-${displayCollections[0]?.key}`}
       />
 
       {/* ═══════════════════════════════════════════════════════════════════
           COLECCIONES TEMÁTICAS GENERALES — PANTALLAS DE CINE FULL-HEIGHT CINEMÁTICAS
       ═══════════════════════════════════════════════════════════════════ */}
       <section class="flex flex-col gap-12 sm:gap-16 md:gap-24 w-full">
-        {collections.slice(0, 3).map((col, index) => {
+        {displayCollections.slice(0, 3).map((col, index) => {
           const epigraphText = epigraphMap[col.key] || `**${col.label}:** una [[colección]] de registros del pensamiento humano en expansión.`;
           const colPosts = toTriplicoPosts(col);
           const stageTargetId = `triptico-stage-col-${col.key}`;
-          const nextTarget = index < collections.slice(0, 3).length - 1 ? `epigraph-${collections[index + 1]?.key}` : 'sec-col-vertical';
+          const nextTarget = index < displayCollections.slice(0, 3).length - 1 ? `epigraph-${displayCollections[index + 1]?.key}` : 'sec-col-vertical';
 
           return (
             <div id={`sec-col-${index}`} class="flex flex-col w-full gap-8 md:gap-12">
@@ -462,9 +528,9 @@ const epigraphMap: Record<string, string> = {
     <div class="w-full max-w-430 2xl:max-w-460 mx-auto px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col gap-12 md:gap-16 pt-12 md:pt-16">
 
       {/* ─── RESTO DE COLECCIONES: VERTICAL STACK CON CHEVRON CTA ─── */}
-      {collections.length > 3 && (
+      {displayCollections.length > 3 && (
         <div id="sec-col-vertical" class="w-full">
-          <VerticalCollectionsStack collections={collections.slice(3)} />
+          <VerticalCollectionsStack collections={displayCollections.slice(3)} />
         </div>
       )}
     </div>
