@@ -23,6 +23,8 @@ import {
   sanitizeImageUrl,
 } from '../../lib/content-filter';
 import { recommendMetallicGradient } from '../../lib/metallic-gradients';
+import { resolveShowcaseH1Theme } from '../../lib/ooparts-catalog';
+import { splitSeoEntityTitle } from '../../lib/seo-entity-titles';
 
 // ─── GENERACIÓN ESTÁTICA DE RUTAS ────────────────────────────────────────────
 export const prerender = true;
@@ -298,31 +300,48 @@ const dustText = categoryDustTexts[key] ?? defaultDustText;
             const isNota = (item as any).isNota || (item.entry as any)?.isNota || item.entry?.category === 'Notas de Cuaderno';
             const linkUrl = isNota ? `/notas/${item.slug}/` : isCine ? `/ensayos-cinematicos/${item.slug}/` : `/hemeroteca/${item.slug}/`;
 
+            const parts = splitSeoEntityTitle(item.entry.title, item.slug, item.entry.excerpt);
+            const finalHref = parts.hrefOverride || linkUrl;
+            const cardTheme = resolveShowcaseH1Theme(finalHref, parts.entity, idx, 'triptico');
+
             return (
               <a
-                href={linkUrl}
-                class="group relative overflow-hidden rounded-xl md:rounded-2xl border border-white/10 bg-theme-dark/90 hover:border-white/25 hover:shadow-2xl hover:shadow-black/60 transition-all duration-500 flex flex-col justify-end isolate aspect-5/8 md:aspect-auto md:min-h-[62vh]"
+                href={finalHref}
+                class="gallery-card group relative overflow-hidden rounded-xl md:rounded-2xl border border-white/10 bg-theme-dark/90 hover:border-white/25 hover:shadow-2xl hover:shadow-black/40 transition-all duration-500 flex flex-col justify-end isolate aspect-5/8 md:aspect-auto md:min-h-[62vh]"
               >
                 {itemImg ? (
                   <Image
                     src={itemImg}
-                    alt={item.entry.title}
+                    alt={parts.cleanFullTitle}
                     inferSize={true}
                     format="webp"
                     loading={idx < 6 ? "eager" : "lazy"}
                     decoding="async"
-                    class="absolute inset-0 object-cover object-center brightness-85 contrast-[1.05] pointer-events-none -z-10 transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] group-hover:brightness-95 img-nativa"
+                    class="absolute inset-0 object-cover object-center brightness-100 contrast-[1.03] pointer-events-none -z-10 transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] img-nativa"
                   />
                 ) : (
                   <div class="absolute inset-0 w-full h-full bg-linear-to-br from-[#1b1c24] via-theme-dark to-black -z-10" />
                 )}
 
-                {/* Scrim global único y suave */}
-                <div class="absolute inset-0 bg-linear-to-t from-black/95 via-black/40 via-40% to-transparent pointer-events-none z-10" />
+                {/* Scrim inferior acotado (deja el 65% superior de la fotografía 100% brillante) */}
+                <div class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/76 via-black/28 to-transparent pointer-events-none z-10" />
 
-                <div class="relative z-20 p-6 md:p-8 flex flex-col justify-end h-full">
-                  <h3 class="font-gloock font-bold text-2xl md:text-3xl leading-tight mb-4 gradient-general-h1 glow-metallic-gloock drop-shadow-xl">
-                    {item.entry.title}
+                <div class="relative z-20 p-6 md:p-7 flex flex-col justify-end h-full">
+                  <h3 class="flex flex-col items-start gap-1 mb-3 m-0">
+                    <span
+                      class={`seo-entity-vibrant text-2xl md:text-3xl leading-[1.02] tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.92)] ${cardTheme.fontClass}`}
+                      style={cardTheme.h1Style}
+                    >
+                      {parts.entity}
+                    </span>
+                    {parts.hook && (
+                      <span
+                        class="font-sans font-medium text-xs sm:text-sm md:text-[15px] leading-snug line-clamp-2 normal-case tracking-normal drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]"
+                        style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                      >
+                        {parts.hook}
+                      </span>
+                    )}
                   </h3>
 
                   <div class="pt-3 border-t border-white/10 flex items-center justify-between">
@@ -390,7 +409,7 @@ const dustText = categoryDustTexts[key] ?? defaultDustText;
 
                     {/* Title */}
                     <h3 class="font-serif text-lg md:text-xl lg:text-2xl group-hover:text-white transition-colors leading-tight font-medium line-clamp-2 md:line-clamp-3">
-                      {entry.title}
+                      {splitSeoEntityTitle(entry.title, slug, entry.excerpt).cleanFullTitle}
                     </h3>
                     
                     {/* Optional Excerpt */}

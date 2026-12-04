@@ -8,9 +8,12 @@
  */
 import { sanitizeImageUrl, isValidImageSrc } from '../lib/content-filter';
 import { isCriticalBust, IMMERSIVE_CLASSES } from '../lib/aspect-system';
+import { resolveShowcaseH1Theme } from '../lib/ooparts-catalog';
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
 
 interface Props {
   title: string;
+  slug?: string;
   excerpt?: string;
   atmosfera?: string;
   coverImage?: string | any;
@@ -20,12 +23,16 @@ interface Props {
 
 const {
   title,
+  slug = '',
   excerpt = '',
   atmosfera = 'Obsidiana',
   coverImage,
   secondaryImage,
   instanceId = 'hero-cinematic-bento',
 } = Astro.props;
+
+const seoParts = splitSeoEntityTitle(title, slug, excerpt);
+const seoTheme = resolveShowcaseH1Theme(slug, seoParts.entity, 0, 'cinema');
 
 const safeCover = (coverImage && isValidImageSrc(coverImage)) ? sanitizeImageUrl(coverImage) : null;
 const safeSecondary = (secondaryImage && isValidImageSrc(secondaryImage)) ? sanitizeImageUrl(secondaryImage) : null;
@@ -70,15 +77,9 @@ const badgeFormatLabel = isBust
       </div>
     )}
 
-    {/* ── 2. GRADIENTES CINEMATOGRÁFICOS DE LECTURA Y PROFUNDIDAD (OPACIDAD CONTROLADA) ── */}
-    {/* Scrim lateral izquierdo suave para contraste de texto sin cegar el fondo */}
+    {/* ── 2. VIÑETA LOCALIZADA EN ÁNGULO INFERIOR-IZQUIERDO (IMAGEN 100% LUMINOSA) ── */}
     <div
-      class="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(90deg,rgba(6,7,9,0.70)_0%,rgba(6,7,9,0.45)_35%,rgba(6,7,9,0.20)_60%,transparent_85%)]"
-    ></div>
-
-    {/* Viñeta inferior y superior sutil */}
-    <div
-      class="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(6,7,9,0.45)_0%,transparent_25%,transparent_70%,rgba(6,7,9,0.65)_100%)]"
+      class="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_72%_70%_at_16%_86%,rgba(6,7,9,0.64)_0%,rgba(6,7,9,0.24)_48%,transparent_80%)]"
     ></div>
 
     {/* Glow atmosférico reactivo ámbar/dorado detrás de la figura */}
@@ -101,27 +102,40 @@ const badgeFormatLabel = isBust
       </div>
     )}
 
-    {/* ── 4. BLOQUE EDITORIAL Y METADATOS (LADO IZQUIERDO) ── */}
-    <div class="relative z-30 h-full w-full md:w-[55%] lg:w-[50%] pl-6 sm:pl-10 md:pl-14 lg:pl-16 pr-6 flex flex-col justify-center items-start pointer-events-auto">
+    {/* ── 4. BLOQUE EDITORIAL EN ÁNGULO INFERIOR-IZQUIERDO ESTILO APPLE TV ── */}
+    <div class="relative z-30 h-full w-full md:w-[56%] lg:w-[52%] pl-6 sm:pl-10 md:pl-14 lg:pl-16 pb-8 sm:pb-10 md:pb-12 pt-12 pr-6 flex flex-col justify-end items-start pointer-events-auto">
       
-      {/* Insignia / Badge minimalista estilo Apple / Archivo */}
-      <div class="flex items-center gap-2.5 mb-4">
-        <span class="text-white font-bold tracking-tight text-lg md:text-xl font-sans">
+      {/* Insignia / Badge minimalista con contraste garantizado */}
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="text-white font-bold tracking-tight text-base md:text-lg font-sans drop-shadow">
           TGP
         </span>
-        <span class="text-[10px] md:text-[11px] uppercase tracking-[0.25em] font-mono px-3 py-1 rounded-full bg-white/10 text-amber-300/90 border border-white/15 backdrop-blur-md">
+        <span class="text-[10px] md:text-[11px] uppercase tracking-[0.25em] font-mono px-3 py-1 rounded-full bg-black/45 text-amber-300/95 border border-white/15 backdrop-blur-md">
           Ensayo Cinemático · {atmosfera}
         </span>
       </div>
 
-      {/* Titular Monumental en Cinemascope */}
-      <h1 class="font-cinzel text-2xl sm:text-3xl md:text-4xl lg:text-[44px] font-extrabold text-[#EFEBE3] leading-[1.08] tracking-tight mb-4 max-w-xl drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] gradient-general-h1">
-        {title}
+      {/* Titular SEO Entity-First Sincronizado con Colecciones */}
+      <h1 class="flex flex-col items-start gap-1.5 mb-3 max-w-xl m-0">
+        <span
+          class={`seo-entity-vibrant ${seoTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.6rem] leading-[0.98]'} text-balance drop-shadow-[0_6px_28px_rgba(0,0,0,0.92)] ${seoTheme.fontClass}`}
+          style={seoTheme.h1Style}
+        >
+          {seoParts.entity}
+        </span>
+        {seoParts.hook && (
+          <span
+            class="font-sans font-semibold text-sm sm:text-base md:text-lg lg:text-[1.2rem] leading-snug tracking-normal normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+            style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+          >
+            {seoParts.hook}
+          </span>
+        )}
       </h1>
 
       {/* Excerpt Litúrgico / Dek */}
       {cleanExcerpt && (
-        <p class="font-serif italic text-white/70 text-sm sm:text-base md:text-lg leading-relaxed max-w-lg mb-6 line-clamp-3 sm:line-clamp-4">
+        <p class="font-serif italic text-white/85 text-xs sm:text-sm md:text-base leading-relaxed max-w-lg mb-5 line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
           {cleanExcerpt}
         </p>
       )}

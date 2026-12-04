@@ -32,6 +32,7 @@ import imgEsfinge from '../../assets/alternativa/esfinge-erosion.jpg';
 import imgDerinkuyu from '../../assets/alternativa/derinkuyu.jpg';
 import imgNanMadol from '../../assets/alternativa/nan-madol.jpg';
 import { OOPART_ITEMS } from '../../lib/ooparts-catalog';
+import { splitSeoEntityTitle } from '../../lib/seo-entity-titles';
 
 // ─── CARGA Y FILTRADO ────────────────────────────────────────────────────────
 const allEssaysRaw = await getCollection('ensayos').catch(() => []);
@@ -140,11 +141,19 @@ const toTriplicoPosts = (col: typeof collections[number] | undefined): TriplicoP
           ? (rawImg as any).src
           : typeof rawImg === 'string' ? rawImg : ''
       );
+      const isCine = Boolean((e as any).isCinematicGSAP || e.entry?.category === 'Ensayos Cinemáticos');
+      const isNota = Boolean((e as any).isNota || (e.entry as any)?.isNota || e.entry?.category === 'Notas de Cuaderno');
+      const postHref = isNota
+        ? `/notas/${e.slug}/`
+        : isCine
+          ? `/ensayos-cinematicos/${e.slug}/`
+          : `/hemeroteca/${e.slug}/`;
+      const parts = splitSeoEntityTitle(e.entry.title, e.slug, (e.entry as any).excerpt);
       return {
-        title:   e.entry.title ?? 'Sin título',
-        excerpt: (e.entry as any).excerpt ?? undefined,
+        title:   parts.cleanFullTitle,
+        excerpt: (e.entry as any).excerpt ?? parts.hook ?? undefined,
         img:     imgUrl,
-        href:    `/colecciones/${col.key}/`,
+        href:    parts.hrefOverride || postHref,
         badge:   col.label,
       };
     });
@@ -161,11 +170,12 @@ const georefPosts: TriplicoPost[] = publishableGeorefs
         ? (rawImg as any).src
         : typeof rawImg === 'string' ? rawImg : ''
     );
+    const parts = splitSeoEntityTitle(e.entry.title, e.slug, (e.entry as any).excerpt);
     return {
-      title: e.entry.title ?? 'Sin título',
-      excerpt: (e.entry as any).excerpt ?? undefined,
+      title: parts.cleanFullTitle,
+      excerpt: (e.entry as any).excerpt ?? parts.hook ?? undefined,
       img: imgUrl,
-      href: `/colecciones/arqueosemiotica/${e.slug}`,
+      href: `/hemeroteca/${e.slug}/`,
       badge: 'Georreferencias',
     };
   });

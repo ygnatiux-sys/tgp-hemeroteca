@@ -48,7 +48,7 @@ const gradientClass = hasExplicitGradient ? "" : (isGloockOrSerif ? "gradient-ge
   style={maskBottom ? "background-color: var(--bg-current, #121413);" : "background-color: var(--bg-current, #121413);"}
   data-disable-parallax={disableParallax ? "true" : undefined}
 >
-  <div class="absolute inset-0 z-0 opacity-85 marquee-bg-pin overflow-hidden">
+  <div class="absolute inset-0 z-0 opacity-100 marquee-bg-pin overflow-hidden">
     {safeImageUrl ? (
       <img
         src={safeImageUrl}
@@ -62,15 +62,17 @@ const gradientClass = hasExplicitGradient ? "" : (isGloockOrSerif ? "gradient-ge
   </div>
 
   <div class="texture-grain"></div>
-  <div class="texture-scratches"></div>
   <div class="atmospheric-dust"></div>
 
   <div
-    class="absolute inset-0 z-10"
-    style="background-image: linear-gradient(to top, var(--bg-current) 0%, color-mix(in srgb, var(--bg-current) 60%, transparent) 60%, transparent 100%);"
+    class="absolute inset-0 z-10 pointer-events-none bg-[radial-gradient(ellipse_68%_58%_at_50%_50%,rgba(8,10,12,0.52)_0%,rgba(8,10,12,0.18)_58%,transparent_88%)]"
   >
   </div>
-  <div class="absolute inset-0 z-10 bg-black/40"></div>
+  <div
+    class="absolute inset-x-0 bottom-0 h-32 z-10 pointer-events-none"
+    style="background-image: linear-gradient(to top, rgba(12,14,16,0.68) 0%, transparent 100%);"
+  >
+  </div>
 
   <div
     class:list={[
@@ -203,7 +205,7 @@ const gradientClass = hasExplicitGradient ? "" : (isGloockOrSerif ? "gradient-ge
   @keyframes kenBurnsIntro {
     0% {
       transform: scale(1.04) translateY(2px);
-      filter: brightness(0.85);
+      filter: brightness(0.97);
     }
     100% {
       transform: scale(1.0) translateY(0);

@@ -782,7 +782,7 @@ html[data-nav-state="2"] header:hover .brand-element {
 }
 
 /* ─── 3. TITULARES & ENCABEZADOS LIMPIDOS Y NATURALES EN MODO CLARO ───────── */
-[data-theme='light'] :where(main) :where(h1, h2, h3, h4, h5, h6):where(:not(.cinematic-island *, .hs-root *, .dark-hero *, [id^="triptico-stage-"] *, .triptico-layer-hero *, .triptico-layer-spotlight *, .triptico-layer-grid *, .four-push-stage *, .gallery-card *, .rest-tray-card *, .mubi-card *, .cinema-mayday-hero *, .bento-dark-card *, .bento-imax-card *, .wiki-gsap-container *, .visor-stage *, .tobogan-root *, .cinematic-bento-card *, .storybook-card *, .cinematic-archive-card *, #tgp-itinerary-hub *, #portal-netflix *, #hero-cinematic *, #boveda-reader-dialog *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)),
+[data-theme='light'] :where(main) :where(h1, h2, h3, h4, h5, h6):where(:not(.cinematic-island *, .hs-root *, .dark-hero *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, [id^="triptico-stage-"] *, .triptico-layer-hero *, .triptico-layer-spotlight *, .triptico-layer-grid *, .four-push-stage *, .gallery-card *, .rest-tray-card *, .mubi-card *, .cinema-mayday-hero *, .bento-dark-card *, .bento-imax-card *, .wiki-gsap-container *, .visor-stage *, .tobogan-root *, .cinematic-bento-card *, .storybook-card *, .cinematic-archive-card *, #tgp-itinerary-hub *, #portal-netflix *, #hero-cinematic *, #boveda-reader-dialog *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)),
 [data-theme='light'] .prose h1,
 [data-theme='light'] .prose h2,
 [data-theme='light'] .prose h3,
@@ -900,6 +900,9 @@ html[data-nav-state="2"] header:hover .brand-element {
   .cinematic-island,
   .hs-root,
   .dark-hero,
+  .interior-hero,
+  .cinematic-prologue-root,
+  .v-slider-card,
   [id^="triptico-stage-"],
   .triptico-layer-hero,
   .triptico-layer-spotlight,
@@ -921,7 +924,14 @@ html[data-nav-state="2"] header:hover .brand-element {
   #portal-netflix,
   #hero-cinematic,
   #boveda-reader-dialog
-) :is(h1:not([style*="gradient"]), h2:not([style*="gradient"]), h3, h4, h5, h6, .text-white, .text-\[\#F5F5F7\], .text-\[\#F3EFE6\], .text-\[\#EFEBE3\], .gradient-general-h1, .gradient-general-h2, .gradient-steel-titanium, .gradient-metal-steel-card, .gradient-acero-ios) {
+) :is(
+  h1:not([style*="gradient"]):not(:has([style*="gradient"])),
+  h2:not([style*="gradient"]):not(:has([style*="gradient"])),
+  h3:not([style*="gradient"]):not(:has([style*="gradient"])),
+  h4, h5, h6,
+  .text-white, .text-\[\#F5F5F7\], .text-\[\#F3EFE6\], .text-\[\#EFEBE3\],
+  .gradient-general-h1, .gradient-general-h2, .gradient-steel-titanium, .gradient-metal-steel-card, .gradient-acero-ios
+) {
   color: #FFFFFF !important;
   -webkit-text-fill-color: currentColor !important;
   background-image: none !important;
@@ -2473,7 +2483,7 @@ html[data-theme='light'] #home-canvas > div [class*="text-white/50"]:not(.cinema
 }
 
 /* ── D. TIPOGRAFÍA UNIFICADA GOOGLE 2026 (ESPECIFICIDAD 0 CON :where PARA NO PISAR ISLAS OSCURAS NI H1 VIBRANTES) ── */
-html[data-theme='light'] :where(main) :where(h1, h2, h3, h4):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+html[data-theme='light'] :where(main) :where(h1, h2, h3, h4):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
   background-image: none !important;
   -webkit-background-clip: border-box !important;
@@ -2484,25 +2494,25 @@ html[data-theme='light'] :where(main) :where(h1, h2, h3, h4):where(:not(.cinemat
   text-wrap: balance;
 }
 
-html[data-theme='light'] :where(main) :where(h1):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+html[data-theme='light'] :where(main) :where(h1):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   color: #181A1F !important;
   font-weight: 700 !important;
   letter-spacing: -0.025em;
 }
 
-html[data-theme='light'] :where(main) :where(h2):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+html[data-theme='light'] :where(main) :where(h2):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   color: #181A1F !important;
   font-weight: 700 !important;
   letter-spacing: -0.022em;
 }
 
-html[data-theme='light'] :where(main) :where(h3, h4):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+html[data-theme='light'] :where(main) :where(h3, h4):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   color: #1F2937 !important;
   font-weight: 600 !important;
   letter-spacing: -0.015em;
 }
 
-html[data-theme='light'] :where(main) :where(p):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
+html[data-theme='light'] :where(main) :where(p):where(:not(.cinematic-island *, .interior-hero *, .cinematic-prologue-root *, .v-slider-card *, .cinematic-bento-card *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   color: #3C4043 !important;
   font-weight: 400;

@@ -38,10 +38,10 @@ const excerpt = frontmatter.excerpt || '';
 <Layout title={title} description={excerpt} image={coverImgUrl} headerTransparentUntilScroll={true} footerVariant="minimal">
   <div class="min-h-screen bg-[#0b0c0d] text-[#e3ddd3] relative overflow-x-hidden selection:bg-[#c9a86c]/30 selection:text-white">
 
-    {/* Contenedor Ambiental Fijo (Imágenes de fondo con GSAP) */}
+    {/* Contenedor Ambiental Fijo (Imágenes de fondo con GSAP luminosas) */}
     <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden" id="obsidiana-bg-root">
-      <div class="absolute inset-0 bg-black/50 z-10"></div>
-      <div class="absolute inset-0 bg-radial from-transparent via-[#0b0c0d]/60 to-[#0b0c0d] z-10"></div>
+      <div class="absolute inset-0 bg-black/28 z-10"></div>
+      <div class="absolute inset-0 bg-radial from-transparent via-[#0b0c0d]/40 to-[#0b0c0d]/85 z-10"></div>
 
       {/* Capa de Polvo Ambiental */}
       <div
@@ -72,6 +72,7 @@ const excerpt = frontmatter.excerpt || '';
     <header class="relative z-30 w-full">
       <CinematicBentoHero
         title={title}
+        slug={Astro.url.pathname}
         excerpt={excerpt}
         atmosfera={frontmatter.atmosfera?.discriminant || frontmatter.atmosfera || 'Obsidiana'}
         coverImage={coverImgUrl}
