@@ -203,18 +203,41 @@ const slices = Array.from({ length: sliceCount }, (_, i) => {
 
 
 
+    <!-- CAPA CIERRE: COVER MISTERIOS DEL ÁFRICA SOBRE EL OSIREION CON AMBIENT GLOW SOFT -->
+    <div
+      class="afr-layer-closing absolute inset-0 z-30 flex flex-col items-center justify-center text-center px-6 opacity-0 pointer-events-none"
+      style="background: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(255, 90, 54, 0.32) 0%, rgba(20, 12, 10, 0.72) 68%, rgba(8, 5, 5, 0.88) 100%); backdrop-filter: blur(4px);"
+    >
+      <span class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.38em] text-[#FFAE70] font-bold mb-3">
+        Colección Destacada
+      </span>
+      <h2 class="afr-beat-africa font-serif font-black uppercase text-[clamp(2.8rem,8.5vw,7.5rem)] leading-[0.9] tracking-[-0.02em] m-0">
+        MISTERIOS DEL ÁFRICA
+      </h2>
+      <p class="mt-4 max-w-xl font-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-white/85">
+        Erosión pluvial en Giza, cronologías sumergidas en Abidos y memoria lítica del Nilo
+      </p>
+      <a
+        href="/colecciones/misterios-del-africa/"
+        class="mt-7 inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-[#FF5A36] hover:bg-[#ff7354] text-white font-sans font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 no-underline pointer-events-auto"
+      >
+        <span>Explorar Misterios del África</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
   </div>
 </section>
 
 <style>
-  /* Tipografía y Gradiente ROJO CINABRIO MINERAL (PERCUSIÓN ÁFRICA) */
+  /* Tipografía y Gradiente TERRACOTA SOLAR VIBRANTE 2026 (ÁFRICA) */
   .afr-beat-africa {
     font-family: 'Fraunces', serif;
     font-variation-settings: 'opsz' 9, 'SOFT' 0, 'WONK' 0;
-    background: linear-gradient(180deg, #ff8080 0%, #ff2a38 30%, #c41e3a 58%, #800000 85%, #3d0306 100%);
+    background: linear-gradient(180deg, #fff5eb 0%, #ffae70 35%, #ff5a36 75%, #e11d48 100%);
     -webkit-background-clip: text;
     background-clip: text;
-    filter: drop-shadow(0 25px 60px rgba(0, 0, 0, 0.98)) drop-shadow(0 0 65px rgba(229, 9, 20, 0.65));
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 8px 28px rgba(255, 90, 54, 0.35));
   }
 
   .afr-collection-h2 {
@@ -547,122 +570,62 @@ const slices = Array.from({ length: sliceCount }, (_, i) => {
       }
     };
 
-    // Secuencia inicial con la apertura monumental de África (H1 ÁFRICA + H2 MISTERIOS Destacado)
+    // Flujo 2026 sin explosión: Post más impactante inmediato (Giza) -> Nombre de colección (África Terracota) -> Siguiente post (Osireion) -> Cover con ambient glow soft
+    const afrClosing = container.querySelector<HTMLElement>(".afr-layer-closing");
+    const showCollectionInterlude = (onDone?: () => void) => {
+      if (cinabrioParticles) cinabrioParticles.innerHTML = "";
+      if (shockwave) gsap.set(shockwave, { display: "none" });
+      if (shockwave2) gsap.set(shockwave2, { display: "none" });
+      if (afrClosing) gsap.set(afrClosing, { opacity: 0, pointerEvents: "none" });
+
+      const introTl = gsap.timeline();
+      introTl.set(introOverlay, { opacity: 0, pointerEvents: "auto" })
+        .to(introOverlay, { opacity: 1, duration: 0.45, ease: "power3.out" }, 0)
+        .fromTo(beatAfrica, { opacity: 0, y: 18, scale: 1.04 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 0.05)
+        .fromTo(collectionH2, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.18)
+        .fromTo(introSub, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.28)
+        .to({}, { duration: 1.6 })
+        .to(introOverlay, {
+          opacity: 0,
+          duration: 0.5,
+          ease: "power2.inOut",
+          onComplete: () => {
+            introOverlay.style.pointerEvents = "none";
+            if (onDone) onDone();
+          },
+        });
+    };
+
+    const showClosingCover = () => {
+      if (!afrClosing) return;
+      gsap.fromTo(
+        afrClosing,
+        { opacity: 0, scale: 1.02 },
+        { opacity: 1, scale: 1, pointerEvents: "auto", duration: 0.65, ease: "power3.out" }
+      );
+    };
+
     const startSeriesFlow = () => {
       resetGiza();
       resetOsireion();
       stopAutoplay();
-      currentChapter = 0;
+      currentChapter = 1;
+      if (afrClosing) gsap.set(afrClosing, { opacity: 0, pointerEvents: "none" });
+      gsap.set(introOverlay, { opacity: 0, pointerEvents: "none" });
+      // Paso 1 inmediato: Giza a plena vista desde t=0
+      playGiza();
+      if (reduceMotion) return;
 
-      if (cinabrioParticles) cinabrioParticles.innerHTML = "";
-      gsap.to(layer0, { opacity: 0, duration: 0.4, pointerEvents: "none" });
-      gsap.to(layer1, { opacity: 0, duration: 0.4, pointerEvents: "none" });
-      gsap.set(introOverlay, { opacity: 1, pointerEvents: "auto" });
-      gsap.set([beatAfrica, collectionH2], { opacity: 0 });
-      gsap.set(introSub, { opacity: 0, y: 18 });
-      if (shockwave) gsap.set(shockwave, { scale: 0.2, opacity: 0 });
-      if (shockwave2) gsap.set(shockwave2, { scale: 0.3, opacity: 0 });
-
-      if (reduceMotion) {
-        gsap.set(introOverlay, { opacity: 0, pointerEvents: "none" });
-        playGiza();
-        return;
-      }
-
-      const introTl = gsap.timeline();
-
-      // Respiración previa del resplandor cinabrio
-      introTl.fromTo(
-        [orb1, orb2],
-        { scale: 0.9, opacity: 0.6 },
-        { scale: 1.05, opacity: 1, duration: 0.8, ease: "power1.inOut" }
-      );
-
-      // CLÍMAX MONUMENTAL: "ÁFRICA" (H1)
-      introTl.addLabel("beatAfrica");
-      introTl.add(() => spawnCinabrioDust(45), "beatAfrica");
-
-      if (beatAfrica) {
-        introTl.fromTo(
-          beatAfrica,
-          { opacity: 0, scale: 2.2, filter: "blur(20px)" },
-          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.68, ease: "power4.out" },
-          "beatAfrica"
-        );
-      }
-
-      if (shockwave) {
-        introTl.fromTo(
-          shockwave,
-          { scale: 0.2, opacity: 1 },
-          { scale: 7.5, opacity: 0, duration: 0.95, ease: "power2.out" },
-          "beatAfrica"
-        );
-      }
-      if (shockwave2) {
-        introTl.fromTo(
-          shockwave2,
-          { scale: 0.3, opacity: 0.9 },
-          { scale: 9.5, opacity: 0, duration: 1.15, ease: "power2.out" },
-          "beatAfrica+=0.06"
-        );
-      }
-
-      if (percussionBox) {
-        introTl.fromTo(
-          percussionBox,
-          { x: -5, y: 4 },
-          { x: 4, y: -3, duration: 0.04, repeat: 5, yoyo: true, ease: "none" },
-          "beatAfrica"
-        ).to(percussionBox, { x: 0, y: 0, duration: 0.15 });
-      }
-
-      introTl.to([orb1, orb2], { scale: 1.18, duration: 0.35, yoyo: true, repeat: 1, ease: "power2.out" }, "beatAfrica");
-
-      // REVELACIÓN DEL H2 DESTACADO: "MISTERIOS"
-      introTl.addLabel("beatMisterios", "beatAfrica+=0.3");
-      introTl.add(() => spawnCinabrioDust(18), "beatMisterios");
-
-      if (collectionH2) {
-        introTl.fromTo(
-          collectionH2,
-          { opacity: 0, scale: 1.4, y: 15, filter: "blur(10px)" },
-          { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "power3.out" },
-          "beatMisterios"
-        );
-      }
-
-      // Tagline canónico
-      if (introSub) {
-        introTl.to(introSub, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "beatMisterios+=0.25");
-      }
-
-      // Micro-reverberación
-      if (beatAfrica) {
-        introTl.to(beatAfrica, { scale: 1.02, duration: 0.6, yoyo: true, repeat: 1, ease: "sine.inOut" }, "beatMisterios+=0.5");
-      }
-
-      // Pausa de contemplación antes de pasar al primer post
-      introTl.to({}, { duration: 2.2 });
-
-      // Transición fluida hacia Capítulo I (Giza)
-      introTl.to(
-        [percussionBox, introSub],
-        { opacity: 0, scale: 0.96, duration: 0.75, ease: "power3.in" }
-      );
-      introTl.to(
-        introOverlay,
-        {
-          opacity: 0,
-          duration: 0.85,
-          ease: "power2.inOut",
-          onComplete: () => {
-            introOverlay.style.pointerEvents = "none";
-            playGiza();
-          },
-        },
-        "-=0.25"
-      );
+      // Paso 2 -> Paso 3 -> Paso 4 en secuencia fluida
+      autoplayTimer = window.setTimeout(() => {
+        showCollectionInterlude(() => {
+          currentChapter = 2;
+          playOsireion();
+          autoplayTimer = window.setTimeout(() => {
+            showClosingCover();
+          }, 4200);
+        });
+      }, 4200);
     };
 
     // Control por Scroll

@@ -328,7 +328,6 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
             </div>
           ) : (
             <div class="relative w-full h-full flex items-center justify-center select-none pointer-events-auto">
-              {idx === 1 && <span class="investiga-shockwave" aria-hidden="true"></span>}
               <div class="adn-lead-purple absolute inset-0 flex items-center justify-center text-center text-[clamp(4.5rem,16.5vw,15rem)]">
                 {batch.leadWord}
               </div>
@@ -522,37 +521,30 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
 
         const tl = gsap.timeline({ repeat: -1, paused: true });
 
-        // ── 1. DUDA. → entrada monumental + RÁPIDO FADE OUT CON DESINTEGRACIÓN ──
+        // ── 1. DUDA. → entrada editorial limpia (sin desintegración explosiva) ──
         if (dudaEl) {
-          tl.to(dudaEl, { autoAlpha: 1, scale: 1, filter: "blur(0px)", y: 0, duration: 0.42, ease: "power2.out" })
-            .to({}, { duration: 0.85 })
-            .to(dudaEl, { autoAlpha: 0, scaleX: 1.24, scaleY: 0.92, filter: "blur(18px)", duration: 0.18, ease: "power3.in" })
-            .set(dudaEl, { scale: 1.06, scaleX: 1, scaleY: 1, filter: "blur(10px)", y: 8 });
+          tl.fromTo(
+            dudaEl,
+            { autoAlpha: 0, y: 14, scale: 0.98, filter: "blur(0px)" },
+            { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: "power2.out" }
+          )
+            .to({}, { duration: 1.05 })
+            .to(dudaEl, { autoAlpha: 0, y: -10, duration: 0.28, ease: "power2.in" })
+            .set(dudaEl, { y: 14, scale: 0.98, filter: "blur(0px)" });
         }
 
         tl.to({}, { duration: 0.14 });
 
-        // ── 2. INVESTIGA. → CAE COMO GRANITO CATASTRÓFICO + ONDA EXPANSIVA + TEMBLOR ──
+        // ── 2. INVESTIGA. → entrada limpia moderna (sin golpe ni onda expansiva) ──
         if (investigaEl) {
-          tl.set(investigaEl, { autoAlpha: 1, y: -260, scale: 1.35, filter: "blur(3px)" })
-            .to(investigaEl, { y: 0, scale: 1, filter: "blur(0px)", duration: 0.34, ease: "power4.in" }, "graniteDrop");
-
-          if (shockwave) {
-            tl.set(shockwave, { opacity: 0.95, scale: 0.25 }, "graniteHit")
-              .to(shockwave, { opacity: 0, scale: 4.2, duration: 0.65, ease: "expo.out" }, "graniteHit");
-          }
-
-          if (stageBox) {
-            tl.to(stageBox, { y: 14, x: -6, rotation: -0.7, duration: 0.04, ease: "power4.out" }, "graniteHit")
-              .to(stageBox, { y: -9, x: 5, rotation: 0.6, duration: 0.05, ease: "power2.inOut" })
-              .to(stageBox, { y: 6, x: -3, rotation: -0.3, duration: 0.05, ease: "power2.inOut" })
-              .to(stageBox, { y: -3, x: 2, rotation: 0.15, duration: 0.05, ease: "power2.inOut" })
-              .to(stageBox, { y: 0, x: 0, rotation: 0, duration: 0.09, ease: "power2.out" });
-          }
-
-          tl.to({}, { duration: 1.3 })
-            .to(investigaEl, { autoAlpha: 0, y: 20, filter: "blur(6px)", duration: 0.28, ease: "power2.in" })
-            .set(investigaEl, { y: -260, scale: 1.35, filter: "blur(3px)" });
+          tl.fromTo(
+            investigaEl,
+            { autoAlpha: 0, y: 14, scale: 0.98, filter: "blur(0px)" },
+            { autoAlpha: 1, y: 0, scale: 1, duration: 0.45, ease: "power2.out" }
+          )
+            .to({}, { duration: 1.05 })
+            .to(investigaEl, { autoAlpha: 0, y: -10, duration: 0.28, ease: "power2.in" })
+            .set(investigaEl, { y: 14, scale: 0.98, filter: "blur(0px)" });
         }
 
         tl.to({}, { duration: 0.18 });

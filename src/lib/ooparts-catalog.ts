@@ -328,28 +328,134 @@ const LEGACY_POST_THEMES: Array<{
   },
 ];
 
-export function resolveShowcaseH1Theme(href?: string, title?: string, fallbackIdx: number = 0): ShowcaseH1Theme {
+// Paletas vibrantes no repetitivas para H1 en visores cinemáticos (Home & Bóveda)
+const VIBRANT_SHOWCASE_PALETTES: Array<{ fontClass: string; h1Style: string; accentColor: string }> = [
+  {
+    fontClass: "font-['Fraunces',serif] font-black tracking-[-0.02em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #fff3b0 0%, #ffb703 52%, #fb8500 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(255,183,3,0.48));",
+    accentColor: '#ffb703',
+  },
+  {
+    fontClass: "font-['Syne',sans-serif] font-extrabold tracking-[-0.02em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #a5f3fc 0%, #22d3ee 52%, #0284c7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(34,211,238,0.5));",
+    accentColor: '#22d3ee',
+  },
+  {
+    fontClass: "font-['Bodoni_Moda',serif] font-black tracking-[-0.015em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #fda4af 0%, #f43f5e 52%, #be123c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(244,63,94,0.5));",
+    accentColor: '#f43f5e',
+  },
+  {
+    fontClass: "font-['Clash_Grotesk','Plus_Jakarta_Sans',sans-serif] font-bold tracking-[-0.02em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #a7f3d0 0%, #10b981 52%, #047857 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(16,185,129,0.5));",
+    accentColor: '#10b981',
+  },
+  {
+    fontClass: "font-['Cabinet_Grotesk','Plus_Jakarta_Sans',sans-serif] font-black tracking-[-0.02em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #e9d5ff 0%, #c084fc 52%, #7e22ce 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(192,132,252,0.5));",
+    accentColor: '#c084fc',
+  },
+  {
+    fontClass: "font-['Fraunces',serif] font-black tracking-[-0.02em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #fed7aa 0%, #fb923c 52%, #ea580c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(251,146,60,0.5));",
+    accentColor: '#fb923c',
+  },
+  {
+    fontClass: "font-['Syne',sans-serif] font-extrabold tracking-[-0.02em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #bfdbfe 0%, #60a5fa 52%, #2563eb 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(96,165,250,0.5));",
+    accentColor: '#60a5fa',
+  },
+  {
+    fontClass: "font-['Bodoni_Moda',serif] font-black tracking-[-0.015em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #d9f99d 0%, #84cc16 52%, #0d9488 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(132,204,22,0.48));",
+    accentColor: '#84cc16',
+  },
+  {
+    fontClass: "font-['Clash_Grotesk','Plus_Jakarta_Sans',sans-serif] font-bold tracking-[-0.02em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #fbcfe8 0%, #ec4899 52%, #9d174d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(236,72,153,0.48));",
+    accentColor: '#ec4899',
+  },
+  {
+    fontClass: "font-['Cabinet_Grotesk','Plus_Jakarta_Sans',sans-serif] font-black tracking-[-0.02em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #fde68a 0%, #f59e0b 52%, #b45309 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(245,158,11,0.48));",
+    accentColor: '#f59e0b',
+  },
+];
+
+export function getAdaptiveShowcaseH1SizeClass(
+  title?: string,
+  context: 'triptico' | 'cinema' = 'triptico'
+): string {
+  const len = (title || '').trim().length;
+  if (len <= 22) {
+    return context === 'cinema'
+      ? 'text-3xl sm:text-5xl md:text-6xl lg:text-[3.9rem] leading-[0.96]'
+      : 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.6rem] leading-[0.98]';
+  }
+  if (len <= 42) {
+    return context === 'cinema'
+      ? 'text-2xl sm:text-4xl md:text-[2.65rem] lg:text-[2.95rem] leading-[1.02]'
+      : 'text-2xl sm:text-3xl md:text-4xl lg:text-[2.65rem] leading-[1.04]';
+  }
+  if (len <= 64) {
+    return context === 'cinema'
+      ? 'text-xl sm:text-3xl md:text-[2.15rem] lg:text-[2.4rem] leading-[1.06]'
+      : 'text-xl sm:text-2xl md:text-3xl lg:text-[2.1rem] leading-[1.08]';
+  }
+  return context === 'cinema'
+    ? 'text-lg sm:text-2xl md:text-[1.8rem] lg:text-[2.05rem] leading-[1.1]'
+    : 'text-lg sm:text-xl md:text-2xl lg:text-[1.75rem] leading-[1.12]';
+}
+
+function normalizeFontForLength(fontClass: string, title?: string): string {
+  const len = (title || '').trim().length;
+  if (len > 32 && /Panchang|Unbounded/i.test(fontClass)) {
+    return "font-['Clash_Grotesk','Plus_Jakarta_Sans',sans-serif] font-bold tracking-[-0.02em] uppercase";
+  }
+  return fontClass;
+}
+
+export function resolveShowcaseH1Theme(
+  href?: string,
+  title?: string,
+  fallbackIdx: number = 0,
+  context: 'triptico' | 'cinema' = 'triptico'
+): ShowcaseH1Theme {
+  const adaptiveSize = getAdaptiveShowcaseH1SizeClass(title, context);
+
   const exact = OOPART_ITEMS.find((o) => (href && (o.href === href || href.includes(o.slug))));
   if (exact) {
-    return { fontClass: exact.fontClass, h1Style: exact.h1Style, accentColor: exact.accentColor };
+    return {
+      fontClass: normalizeFontForLength(exact.fontClass, title),
+      h1Style: exact.h1Style,
+      accentColor: exact.accentColor,
+      sizeClass: adaptiveSize,
+    };
   }
+
   const probe = `${href || ''} ${title || ''}`;
   const legacy = LEGACY_POST_THEMES.find((item) => item.match.test(probe));
   if (legacy) {
-    return legacy.theme;
+    return {
+      ...legacy.theme,
+      fontClass: normalizeFontForLength(legacy.theme.fontClass, title),
+      sizeClass: adaptiveSize,
+    };
   }
-  let hash = fallbackIdx;
+
+  let hash = 0;
   if (title) {
     for (let i = 0; i < title.length; i++) {
       hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
     }
   }
-  const pool = [...OOPART_ITEMS, ...LEGACY_POST_THEMES.map((l) => l.theme)];
-  const picked = pool[hash % pool.length];
+  // Paso coprimo (3) sobre 10 paletas vibrantes: evita repetir colores en slides consecutivos
+  const paletteIdx = ((hash % VIBRANT_SHOWCASE_PALETTES.length) + fallbackIdx * 3) % VIBRANT_SHOWCASE_PALETTES.length;
+  const picked = VIBRANT_SHOWCASE_PALETTES[paletteIdx];
   return {
-    fontClass: picked.fontClass,
+    fontClass: normalizeFontForLength(picked.fontClass, title),
     h1Style: picked.h1Style,
     accentColor: picked.accentColor,
-    sizeClass: 'sizeClass' in picked ? picked.sizeClass : undefined,
+    sizeClass: adaptiveSize,
   };
 }

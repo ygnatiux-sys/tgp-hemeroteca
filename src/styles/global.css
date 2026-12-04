@@ -782,12 +782,7 @@ html[data-nav-state="2"] header:hover .brand-element {
 }
 
 /* ─── 3. TITULARES & ENCABEZADOS LIMPIDOS Y NATURALES EN MODO CLARO ───────── */
-[data-theme='light'] main h1,
-[data-theme='light'] main h2,
-[data-theme='light'] main h3,
-[data-theme='light'] main h4,
-[data-theme='light'] main h5,
-[data-theme='light'] main h6,
+[data-theme='light'] :where(main) :where(h1, h2, h3, h4, h5, h6):where(:not(.cinematic-island *, .hs-root *, .dark-hero *, [id^="triptico-stage-"] *, .triptico-layer-hero *, .triptico-layer-spotlight *, .triptico-layer-grid *, .four-push-stage *, .gallery-card *, .rest-tray-card *, .mubi-card *, .cinema-mayday-hero *, .bento-dark-card *, .bento-imax-card *, .wiki-gsap-container *, .visor-stage *, .tobogan-root *, .cinematic-bento-card *, .storybook-card *, .cinematic-archive-card *, #tgp-itinerary-hub *, #portal-netflix *, #hero-cinematic *, #boveda-reader-dialog *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)),
 [data-theme='light'] .prose h1,
 [data-theme='light'] .prose h2,
 [data-theme='light'] .prose h3,
@@ -881,14 +876,9 @@ html[data-nav-state="2"] header:hover .brand-element {
   .triptico-layer-spotlight,
   .triptico-layer-grid,
   .four-push-stage,
-  .a24-bento-stage,
   .gallery-card,
   .rest-tray-card,
   .mubi-card,
-  .imax-max-narrative-container,
-  .africa-series-container,
-  .asia-secrets-container,
-  .megalitismo-container,
   .cinema-mayday-hero,
   .bento-dark-card,
   .bento-imax-card,
@@ -898,6 +888,7 @@ html[data-nav-state="2"] header:hover .brand-element {
   .cinematic-bento-card,
   .storybook-card,
   .cinematic-archive-card,
+  #tgp-itinerary-hub,
   #portal-netflix,
   #hero-cinematic,
   #boveda-reader-dialog
@@ -914,14 +905,9 @@ html[data-nav-state="2"] header:hover .brand-element {
   .triptico-layer-spotlight,
   .triptico-layer-grid,
   .four-push-stage,
-  .a24-bento-stage,
   .gallery-card,
   .rest-tray-card,
   .mubi-card,
-  .imax-max-narrative-container,
-  .africa-series-container,
-  .asia-secrets-container,
-  .megalitismo-container,
   .cinema-mayday-hero,
   .bento-dark-card,
   .bento-imax-card,
@@ -931,10 +917,11 @@ html[data-nav-state="2"] header:hover .brand-element {
   .cinematic-bento-card,
   .storybook-card,
   .cinematic-archive-card,
+  #tgp-itinerary-hub,
   #portal-netflix,
   #hero-cinematic,
   #boveda-reader-dialog
-) :is(h1, h2, h3, h4, h5, h6, .text-white, .text-\[\#F5F5F7\], .text-\[\#F3EFE6\], .text-\[\#EFEBE3\], .gradient-general-h1, .gradient-general-h2, .gradient-steel-titanium, .gradient-metal-steel-card, .gradient-acero-ios) {
+) :is(h1:not([style*="gradient"]), h2:not([style*="gradient"]), h3, h4, h5, h6, .text-white, .text-\[\#F5F5F7\], .text-\[\#F3EFE6\], .text-\[\#EFEBE3\], .gradient-general-h1, .gradient-general-h2, .gradient-steel-titanium, .gradient-metal-steel-card, .gradient-acero-ios) {
   color: #FFFFFF !important;
   -webkit-text-fill-color: currentColor !important;
   background-image: none !important;
@@ -951,14 +938,9 @@ html[data-nav-state="2"] header:hover .brand-element {
   .triptico-layer-spotlight,
   .triptico-layer-grid,
   .four-push-stage,
-  .a24-bento-stage,
   .gallery-card,
   .rest-tray-card,
   .mubi-card,
-  .imax-max-narrative-container,
-  .africa-series-container,
-  .asia-secrets-container,
-  .megalitismo-container,
   .cinema-mayday-hero,
   .bento-dark-card,
   .bento-imax-card,
@@ -968,6 +950,7 @@ html[data-nav-state="2"] header:hover .brand-element {
   .cinematic-bento-card,
   .storybook-card,
   .cinematic-archive-card,
+  #tgp-itinerary-hub,
   #portal-netflix,
   #hero-cinematic,
   #boveda-reader-dialog
@@ -982,20 +965,16 @@ html[data-nav-state="2"] header:hover .brand-element {
   [id^="triptico-stage-"],
   .triptico-layer-grid,
   .four-push-stage,
-  .a24-bento-stage,
   .gallery-card,
   .rest-tray-card,
   .mubi-card,
-  .imax-max-narrative-container,
-  .africa-series-container,
-  .asia-secrets-container,
-  .megalitismo-container,
   .cinema-mayday-hero,
   .wiki-gsap-container,
   .visor-stage,
   .cinematic-bento-card,
   .storybook-card,
-  .cinematic-archive-card
+  .cinematic-archive-card,
+  #tgp-itinerary-hub
 ) [class*="text-rust-orange"] {
   color: #7DD3FC !important;
 }
@@ -2255,20 +2234,37 @@ html[data-theme='light'] header#site-header.is-scrolled {
   -webkit-backdrop-filter: saturate(180%) blur(12px);
 }
 
-html[data-theme='light'] header#site-header :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
-html[data-theme='light'] header#site-header .group\/brand:hover :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
-  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
-  font-weight: 700 !important;
+/* ── LOGO SVG INVERTIDO + BRAND PROPUESTA B (FRAUNCES BLACK CON BORLAS) ──── */
+html[data-theme='light'] .tgp-logo-dark {
+  display: none !important;
+}
+html[data-theme='light'] .tgp-logo-light {
+  display: block !important;
+}
+
+html[data-theme='light'] header#site-header :is(.brand-wordmark-line, .gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
+html[data-theme='light'] header#site-header .group\/brand:hover :is(.brand-wordmark-line, .gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
+  font-family: "Fraunces", Georgia, serif !important;
+  font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 1 !important;
+  font-weight: 900 !important;
+  font-size: clamp(14.5px, 1.3vw, 18.5px) !important;
+  letter-spacing: 0.015em !important;
+  line-height: 0.96 !important;
   background: none !important;
   -webkit-text-fill-color: currentColor !important;
   color: #181A1F !important;
   filter: none !important;
   opacity: 1 !important;
 }
+html[data-theme='light'] header#site-header .group\/brand:hover :is(.gradient-steel-line-2, .gradient-steel-line-3) {
+  color: #1A56DB !important;
+}
 html[data-theme='light'] header#site-header .brand-hemeroteca {
   font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
   font-weight: 600 !important;
-  color: #5F6368 !important;
+  font-size: clamp(12.5px, 1vw, 15px) !important;
+  letter-spacing: 0.16em !important;
+  color: #4B5563 !important;
   -webkit-text-fill-color: currentColor !important;
 }
 html[data-theme='light'] header#site-header .brand-hemeroteca:hover {
@@ -2278,7 +2274,8 @@ html[data-theme='light'] header#site-header .brand-hemeroteca:hover {
 }
 html[data-theme='light'] header#site-header .brand-element {
   box-shadow: none !important;
-  background-color: #F1F3F4 !important;
+  background-color: #FFFFFF !important;
+  border-radius: 7px !important;
 }
 html[data-theme='light'] header#site-header .w-px {
   background-color: #DADCE0 !important;
@@ -2352,14 +2349,20 @@ html[data-theme='light'] footer.site-footer {
   border-top: 1px solid #E2E8F0 !important;
   font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
 }
-html[data-theme='light'] footer.site-footer :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
-html[data-theme='light'] footer.site-footer .group:hover :is(.gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
-  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
-  font-weight: 700 !important;
+html[data-theme='light'] footer.site-footer :is(.brand-wordmark-line, .gradient-steel-brand, .gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3),
+html[data-theme='light'] footer.site-footer .group:hover :is(.brand-wordmark-line, .gradient-steel-brand, .gradient-steel-line-1, .gradient-steel-line-2, .gradient-steel-line-3) {
+  font-family: "Fraunces", Georgia, serif !important;
+  font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 1 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.015em !important;
   background: none !important;
   -webkit-text-fill-color: currentColor !important;
   color: #181A1F !important;
   filter: none !important;
+}
+html[data-theme='light'] footer.site-footer .brand-element {
+  background-color: #FFFFFF !important;
+  border-radius: 7px !important;
 }
 html[data-theme='light'] footer.site-footer .group:hover :is(.gradient-steel-line-2, .gradient-steel-line-3) {
   color: #1A56DB !important;
@@ -2469,8 +2472,8 @@ html[data-theme='light'] #home-canvas > div [class*="text-white/50"]:not(.cinema
   color: #5F6368 !important;
 }
 
-/* ── D. TIPOGRAFÍA UNIFICADA GOOGLE 2026 (SIN PARCHES AZUL/NEGRO NI SOMBRAS) ── */
-html[data-theme='light'] main :is(h1, h2, h3, h4):not(.cinematic-island *):not(.bento-dark-card *):not(.bento-imax-card *):not(.four-push-stage *):not(.dark-hero *):not(.hs-root *):not(.gallery-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not([id^="triptico-stage-"] *) {
+/* ── D. TIPOGRAFÍA UNIFICADA GOOGLE 2026 (ESPECIFICIDAD 0 CON :where PARA NO PISAR ISLAS OSCURAS NI H1 VIBRANTES) ── */
+html[data-theme='light'] :where(main) :where(h1, h2, h3, h4):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif !important;
   background-image: none !important;
   -webkit-background-clip: border-box !important;
@@ -2481,26 +2484,25 @@ html[data-theme='light'] main :is(h1, h2, h3, h4):not(.cinematic-island *):not(.
   text-wrap: balance;
 }
 
-html[data-theme='light'] main h1:not(.cinematic-island *):not(.bento-dark-card *):not(.bento-imax-card *):not(.four-push-stage *):not(.dark-hero *):not(.hs-root *):not(.gallery-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not([id^="triptico-stage-"] *) {
+html[data-theme='light'] :where(main) :where(h1):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   color: #181A1F !important;
   font-weight: 700 !important;
   letter-spacing: -0.025em;
 }
 
-html[data-theme='light'] main h2:not(.cinematic-island *):not(.bento-dark-card *):not(.bento-imax-card *):not(.four-push-stage *):not(.dark-hero *):not(.hs-root *):not(.gallery-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not([id^="triptico-stage-"] *) {
+html[data-theme='light'] :where(main) :where(h2):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   color: #181A1F !important;
   font-weight: 700 !important;
   letter-spacing: -0.022em;
 }
 
-html[data-theme='light'] main h3:not(.cinematic-island *):not(.bento-dark-card *):not(.bento-imax-card *):not(.four-push-stage *):not(.dark-hero *):not(.hs-root *):not(.gallery-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not([id^="triptico-stage-"] *),
-html[data-theme='light'] main h4:not(.cinematic-island *):not(.bento-dark-card *):not(.bento-imax-card *):not(.four-push-stage *):not(.dark-hero *):not(.hs-root *):not(.gallery-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not([id^="triptico-stage-"] *) {
+html[data-theme='light'] :where(main) :where(h3, h4):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   color: #1F2937 !important;
   font-weight: 600 !important;
   letter-spacing: -0.015em;
 }
 
-html[data-theme='light'] main p:not(.cinematic-island *):not(.bento-dark-card *):not(.bento-imax-card *):not(.four-push-stage *):not(.dark-hero *):not(.hs-root *):not(.gallery-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not([id^="triptico-stage-"] *) {
+html[data-theme='light'] :where(main) :where(p):where(:not(.cinematic-island *, .bento-dark-card *, .bento-imax-card *, .four-push-stage *, .dark-hero *, .hs-root *, .gallery-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, [id^="triptico-stage-"] *, #tgp-itinerary-hub *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   color: #3C4043 !important;
   font-weight: 400;
@@ -2550,8 +2552,8 @@ html[data-theme='light'] .four-push-stage .kw-purple-giant-sm {
   filter: none !important;
 }
 
-/* ── D2. METADATA ADAPTADA (CERO ÁMBAR SOBRE BLANCO, CHAMPÁN EN OSCURO) ──── */
-html[data-theme='light'] main :is([class*="text-rust-orange"], [class*="text-amber-"]):not(.cinematic-island *):not(.hs-root *):not(.dark-hero *):not([id^="triptico-stage-"] *):not(.triptico-layer-grid *):not(.four-push-stage *):not(.a24-bento-stage *):not(.bento-dark-card *):not(.bento-imax-card *):not(.cinema-mayday-hero *):not(.tgp-hero-triptych-container *):not(.gallery-card *):not(#portal-netflix *):not(#hero-cinematic *) {
+/* ── D2. METADATA ADAPTADA (CERO ÁMBAR SOBRE BLANCO, SKY PASTEL EN OSCURO) ── */
+html[data-theme='light'] :where(main) :where([class*="text-rust-orange"], [class*="text-amber-"]):where(:not(.cinematic-island *, .hs-root *, .dark-hero *, [id^="triptico-stage-"] *, .triptico-layer-grid *, .four-push-stage *, .bento-dark-card *, .bento-imax-card *, .cinema-mayday-hero *, .tgp-hero-triptych-container *, .gallery-card *, #tgp-itinerary-hub *, #portal-netflix *, #hero-cinematic *, #megalitismo-global-container *, #africa-series-container *, #asia-secrets *, .imax-max-narrative-container *)) {
   color: #1A56DB !important;
 }
 
@@ -2585,7 +2587,7 @@ html[data-theme='light'] .triptico-root > header {
 }
 
 /* Metadata dentro de islas fotográficas oscuras: Sky Pastel (#7DD3FC — Opción A) */
-html[data-theme='light'] :is([id^="triptico-stage-"], .triptico-layer-grid, .four-push-stage, .a24-bento-stage, .dark-hero, .gallery-card, .rest-tray-card, .mubi-card) :is([class*="text-amber-"], [class*="text-rust-orange"]) {
+html[data-theme='light'] :is([id^="triptico-stage-"], .triptico-layer-grid, .four-push-stage, .dark-hero, .gallery-card, .rest-tray-card, .mubi-card) :is([class*="text-amber-"], [class*="text-rust-orange"]) {
   color: #7DD3FC !important;
   font-family: "Plus Jakarta Sans", "Inter", sans-serif !important;
 }
@@ -2956,6 +2958,135 @@ html[data-theme='light'] :is(.bento-dark-card, .bento-imax-card, .four-push-stag
 }
 html[data-theme='light'] .bento-dark-card :is(.bento-kicker-text, .bento-era-text) {
   color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* ── F2. PANEL MITOLOGÍA / A24 BENTO EN PASTEL GOOGLE 2026 ────────────────── */
+html[data-theme='light'] .a24-bento-stage {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF3FC 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 4px 18px rgba(32, 33, 36, 0.06) !important;
+}
+html[data-theme='light'] .a24-bento-stage .a24-bento-slide > div.pointer-events-none:nth-of-type(2) {
+  background: linear-gradient(90deg, #F8FAFC 0%, #F4F7FC 34%, rgba(244, 247, 252, 0.86) 49%, rgba(244, 247, 252, 0) 74%) !important;
+}
+html[data-theme='light'] .a24-bento-stage .a24-bento-slide > div.pointer-events-none:nth-of-type(3) {
+  background: radial-gradient(circle at 0% 0%, rgba(26, 86, 219, 0.08) 0%, transparent 52%) !important;
+}
+html[data-theme='light'] .a24-bento-stage h3 {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  color: #181A1F !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+html[data-theme='light'] .a24-bento-stage p {
+  color: #3C4043 !important;
+  text-shadow: none !important;
+}
+html[data-theme='light'] .a24-bento-stage a:first-of-type {
+  background-color: #1A56DB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(26, 86, 219, 0.24) !important;
+}
+html[data-theme='light'] .a24-bento-stage a:first-of-type:hover {
+  background-color: #174EA6 !important;
+}
+html[data-theme='light'] .a24-bento-stage a:nth-of-type(2) {
+  background-color: #FFFFFF !important;
+  color: #181A1F !important;
+  border-color: #CBD5E1 !important;
+}
+html[data-theme='light'] .a24-bento-stage a:nth-of-type(2):hover {
+  background-color: #F1F5F9 !important;
+}
+html[data-theme='light'] .a24-bento-stage > div:last-child {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: #E2E8F0 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme='light'] .a24-bento-stage .a24-bento-dot {
+  background-color: #CBD5E1 !important;
+  box-shadow: none !important;
+}
+html[data-theme='light'] .a24-bento-stage .a24-bento-dot.bg-amber-400 {
+  background-color: #1A56DB !important;
+}
+html[data-theme='light'] .a24-bento-stage :is(.a24-bento-prev, .a24-bento-next) {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #181A1F !important;
+  border-color: #E2E8F0 !important;
+}
+
+/* ── F3. ITINERARIO DEL GRAN PUZZLE (BONAMPAK) PROTEGIDO ─────────────────── */
+html[data-theme='light'] #tgp-itinerary-hub {
+  border-radius: 28px;
+  overflow: hidden;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-meta {
+  color: #7DD3FC !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-editorial-block > div:first-child > span:first-child {
+  background-color: #7DD3FC !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-editorial-block > div:first-child > span:last-child {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-title {
+  color: #FFFFFF !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-abstract {
+  color: rgba(226, 232, 240, 0.92) !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub #itinerary-cta {
+  background-color: rgba(15, 23, 42, 0.65) !important;
+  border-color: rgba(125, 211, 252, 0.65) !important;
+  color: #FFFFFF !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub .itinerary-filter-btn {
+  color: rgba(255, 255, 255, 0.68) !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub .itinerary-filter-btn[aria-selected="true"] {
+  color: #FFFFFF !important;
+  border-bottom-color: #7DD3FC !important;
+}
+html[data-theme='light'] #tgp-itinerary-hub .itinerary-thumb.is-active {
+  border-color: #7DD3FC !important;
+  box-shadow: 0 0 22px rgba(125, 211, 252, 0.35) !important;
+}
+
+/* ── F4. DUDA. INVESTIGA. CONECTA. (HOME) — GOOGLE PASTEL EXTRABOLD + LÁSER ─ */
+html[data-theme='light'] [data-adn-excerpt-root] {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF3FC 100%) !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 28px !important;
+}
+html[data-theme='light'] [data-adn-excerpt-root] .adn-lead-purple,
+html[data-theme='light'] [data-adn-excerpt-root] .conecta-3d-text {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #1A56DB !important;
+  color: #1A56DB !important;
+  filter: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+}
+html[data-theme='light'] [data-adn-excerpt-root] .conecta-ghost {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+  color: rgba(26, 86, 219, 0.1) !important;
+}
+html[data-theme='light'] [data-adn-excerpt-root] .conecta-laser-beam {
+  background: linear-gradient(180deg, transparent 0%, #1A56DB 18%, #60A5FA 50%, #1A56DB 82%, transparent 100%) !important;
+  box-shadow: 0 0 12px 2px rgba(26, 86, 219, 0.65), 0 0 28px 8px rgba(96, 165, 250, 0.45) !important;
+}
+html[data-theme='light'] [data-adn-excerpt-root] .conecta-laser-spark {
+  background: radial-gradient(circle, #FFFFFF 0%, #60A5FA 45%, transparent 75%) !important;
+  box-shadow: 0 0 18px 6px rgba(26, 86, 219, 0.55) !important;
 }
 
 /* ── G. MÓVIL (≤767px): ritmo, cards limpias y áreas de toque 44px ─────────── */

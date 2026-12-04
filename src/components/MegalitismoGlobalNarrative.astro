@@ -29,10 +29,10 @@ const { className = "", autoplayDuration = 8000 } = Astro.props;
   aria-label="Colección: Megalitismo Global — Haʻamonga ʻa Maui"
 >
   <!-- ══════════════════════════════════════════════════════════════════════════
-       ESCENA 1: APERTURA DE LA COLECCIÓN — MEGALITISMO GLOBAL (FUCSIA TO BLACK)
+       INTERLUDIO DE COLECCIÓN — MEGALITISMO GLOBAL (FUCSIA MINERAL 2026)
   ══════════════════════════════════════════════════════════════════════════ -->
   <div
-    class="mega-layer-intro absolute inset-0 z-20 flex items-center justify-center overflow-hidden bg-[#050505] opacity-100 pointer-events-auto"
+    class="mega-layer-intro absolute inset-0 z-20 flex items-center justify-center overflow-hidden bg-[#0b070c] opacity-0 pointer-events-none"
     data-scene="intro"
   >
     <!-- Ambient Glow Fucsia / Magenta Profundo to Black -->
@@ -87,10 +87,10 @@ const { className = "", autoplayDuration = 8000 } = Astro.props;
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════════════════
-       ESCENA 2: ANOMALÍA Nº 10 — HAʻAMONGA ʻA MAUI (TONGA, POLINESIA)
+       POST PRINCIPAL INMEDIATO — HAʻAMONGA ʻA MAUI (TONGA, POLINESIA)
   ══════════════════════════════════════════════════════════════════════════ -->
   <div
-    class="mega-layer-post absolute inset-0 z-10 w-full h-full opacity-0 pointer-events-none bg-[#050505] overflow-hidden"
+    class="mega-layer-post absolute inset-0 z-10 w-full h-full opacity-100 pointer-events-auto bg-[#050505] overflow-hidden"
     data-scene="post"
   >
     <!-- Fondo Fotográfico con Ken Burns 22s -->
@@ -177,18 +177,41 @@ const { className = "", autoplayDuration = 8000 } = Astro.props;
         </p>
       </div>
     </div>
+
+    <!-- CAPA CIERRE: COVER DE COLECCIÓN SOBRE EL ÚLTIMO POST CON AMBIENT GLOW SOFT -->
+    <div
+      class="mega-layer-closing absolute inset-0 z-30 flex flex-col items-center justify-center text-center px-6 opacity-0 pointer-events-none"
+      style="background: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(255, 77, 141, 0.32) 0%, rgba(18, 8, 16, 0.72) 68%, rgba(8, 5, 10, 0.88) 100%); backdrop-filter: blur(4px);"
+    >
+      <span class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.38em] text-[#FF9EC2] font-bold mb-3">
+        Colección Destacada
+      </span>
+      <h2 class="mega-title-h1 font-['Bodoni_Moda',serif] font-black uppercase text-[clamp(2.6rem,8vw,7rem)] leading-[0.9] tracking-[-0.02em] m-0">
+        MEGALITISMO GLOBAL
+      </h2>
+      <p class="mt-4 max-w-xl font-['Lato',sans-serif] text-xs sm:text-sm tracking-[0.2em] uppercase text-white/85">
+        La arquitectura titánica que une a los océanos primordiales
+      </p>
+      <a
+        href="/colecciones/oceania-ancestral/"
+        class="mt-7 inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-[#FF4D8D] hover:bg-[#ff6aa0] text-white font-sans font-semibold text-xs sm:text-sm tracking-wide transition-all duration-300 no-underline pointer-events-auto"
+      >
+        <span>Explorar Megalitismo Global</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
   </div>
 </section>
 
 <style>
-  /* Gradiente Fucsia Profundo de Alta Costura para MEGALITISMO */
+  /* Gradiente Fucsia Mineral Vibrante 2026 para MEGALITISMO */
   .mega-title-h1 {
     font-family: 'Bodoni Moda', serif;
-    background: linear-gradient(180deg, #ffffff 0%, #ff66b2 26%, #ff007f 56%, #b00055 82%, #42001e 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #ff9ec2 32%, #ff4d8d 72%, #f43f5e 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 25px 60px rgba(0, 0, 0, 0.98)) drop-shadow(0 0 50px rgba(255, 0, 127, 0.5));
+    filter: drop-shadow(0 8px 28px rgba(255, 77, 141, 0.35));
   }
 
   .mega-grain {
@@ -290,151 +313,82 @@ const { className = "", autoplayDuration = 8000 } = Astro.props;
       });
     };
 
-    // Construcción del Master Timeline Autónomo en Loop
+    // Construcción del Master Timeline 2026 (Sin explosión: Post inmediato -> Colección -> Segundo foco -> Cover con ambient glow soft)
+    const layerClosing = container.querySelector<HTMLElement>(".mega-layer-closing");
     const buildMasterTimeline = () => {
       masterTl?.kill();
+      if (shockwave) gsap.set(shockwave, { display: "none" });
+      if (particlesBox) particlesBox.innerHTML = "";
 
       const tl = gsap.timeline({
         repeat: -1,
-        repeatDelay: 0.6,
+        repeatDelay: 0.4,
       });
       masterTl = tl;
 
-      // ─────────────────────────────────────────────────────────────
-      // FASE 1: APERTURA COLECCIÓN MEGALITISMO GLOBAL
-      // ─────────────────────────────────────────────────────────────
-      tl.addLabel("sceneIntro");
-
-      // Setup inicial de capas
-      tl.set(layerIntro, { opacity: 1, pointerEvents: "auto" });
-      tl.set(layerPost, { opacity: 0, pointerEvents: "none" });
-      tl.set([titleH1, titleH2, tagline], { opacity: 0 });
-      if (shockwave) tl.set(shockwave, { scale: 0.2, opacity: 0 });
-
-      // Respiración previa del resplandor
-      tl.fromTo(
-        [orb1, orb2],
-        { scale: 0.9, opacity: 0.6 },
-        { scale: 1.08, opacity: 1, duration: 0.9, ease: "power1.inOut" },
-        "sceneIntro"
-      );
-
-      // MOMENTO 1: Entrada monumental de MEGALITISMO (H1)
-      tl.addLabel("beat1", "sceneIntro+=0.2");
-      tl.add(() => spawnFuchsiaParticles(36), "beat1");
-
-      if (titleH1) {
-        tl.fromTo(
-          titleH1,
-          { opacity: 0, scale: 2.1, filter: "blur(22px)" },
-          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "power4.out" },
-          "beat1"
-        );
-      }
-
-      if (shockwave) {
-        tl.fromTo(
-          shockwave,
-          { scale: 0.2, opacity: 1 },
-          { scale: 8.5, opacity: 0, duration: 1.05, ease: "power2.out" },
-          "beat1"
-        );
-      }
-
-      // MOMENTO 2: Revelación prismática de GLOBAL (H2)
-      tl.addLabel("beat2", "beat1+=0.35");
-      tl.add(() => spawnFuchsiaParticles(18), "beat2");
-
-      if (titleH2) {
-        tl.fromTo(
-          titleH2,
-          { opacity: 0, scale: 1.35, y: 16, filter: "blur(8px)" },
-          { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.52, ease: "power3.out" },
-          "beat2"
-        );
-      }
-
-      // Tagline editorial
-      if (tagline) {
-        tl.to(tagline, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, "beat2+=0.25");
-      }
-
-      // Micro-reverberación
-      if (titleH1) {
-        tl.to(titleH1, { scale: 1.02, duration: 0.6, yoyo: true, repeat: 1, ease: "sine.inOut" }, "beat2+=0.5");
-      }
-
-      // Pausa de contemplación de la colección
-      tl.to({}, { duration: 2.4 });
-
-      // ─────────────────────────────────────────────────────────────
-      // FASE 2: TRANSICIÓN HACIA HAʻAMONGA ʻA MAUI (TONGA)
-      // ─────────────────────────────────────────────────────────────
-      tl.addLabel("transitionToPost");
-
-      tl.to(layerIntro, { opacity: 0, duration: 0.8, ease: "power2.inOut" }, "transitionToPost");
-      tl.to(layerPost, { opacity: 1, duration: 0.9, ease: "power2.out" }, "transitionToPost+=0.2");
-      tl.add(() => {
-        layerIntro.style.pointerEvents = "none";
-        layerPost.style.pointerEvents = "auto";
-        startKenBurns();
-      }, "transitionToPost+=0.3");
-
-      // ─────────────────────────────────────────────────────────────
-      // FASE 3: MONUMENTO Y SECUENCIA SOLAR (T1, T2, T3)
-      // ─────────────────────────────────────────────────────────────
-      tl.addLabel("postStart", "transitionToPost+=0.5");
-
-      // Entrada Stagger elegante de textos del monumento (y: 40, opacity: 0 -> 1)
       const monumentItems = [coordsBox, numBadge, monumentH1, monumentH2].filter(Boolean);
+
+      // Setup inicial: Post más impactante visible de inmediato (t = 0)
+      tl.set(layerPost, { opacity: 1, pointerEvents: "auto" });
+      tl.set(layerIntro, { opacity: 0, pointerEvents: "none" });
+      if (layerClosing) tl.set(layerClosing, { opacity: 0, pointerEvents: "none" });
+      tl.set([t1, t2, t3], { opacity: 0, y: 16 });
+      tl.add(() => startKenBurns(), 0);
+
+      // PASO 1: Post principal a plena vista de inmediato (Optical Cut rápido 0.55s)
       tl.fromTo(
         monumentItems,
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 1.0, stagger: 0.25, ease: "power3.out" },
-        "postStart"
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: "power3.out" },
+        0
       );
-
-      // T1 (Aparece a los 0.5s tras el inicio del post)
       if (t1) {
-        tl.fromTo(t1, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "postStart+=0.5");
-        tl.to(t1, { opacity: 0, y: -15, duration: 0.6, ease: "power2.in" }, "postStart+=3.8");
+        tl.fromTo(t1, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.3);
+        tl.to(t1, { opacity: 0, y: -10, duration: 0.4, ease: "power2.in" }, 3.2);
       }
 
-      // T2 (Aparece alrededor de los 4.0s - coincide con el destello de sol en el dintel)
-      tl.addLabel("timeT2", "postStart+=4.0");
+      // PASO 2: Interludio breve moderno con el nombre de la colección (Fucsia Mineral, sin explosión)
+      tl.addLabel("sceneCollection", 3.6);
+      tl.to(layerIntro, { opacity: 1, pointerEvents: "auto", duration: 0.5, ease: "power3.out" }, "sceneCollection");
+      if (titleH1) {
+        tl.fromTo(titleH1, { opacity: 0, y: 18, scale: 1.04 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, "sceneCollection+=0.05");
+      }
+      if (titleH2) {
+        tl.fromTo(titleH2, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, "sceneCollection+=0.18");
+      }
+      if (tagline) {
+        tl.fromTo(tagline, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, "sceneCollection+=0.28");
+      }
+      tl.to({}, { duration: 1.7 });
+      tl.to(layerIntro, { opacity: 0, pointerEvents: "none", duration: 0.5, ease: "power2.inOut" });
 
-      // FX Cinemático de Destello (Sun Flare): se intensifica e interactúa
+      // PASO 3: Regreso al post (segundo foco solar T2 -> T3)
+      tl.addLabel("secondFocus");
       if (sunFlare) {
-        tl.fromTo(
-          sunFlare,
-          { opacity: 0, scale: 0.85, x: -10 },
-          { opacity: 0.45, scale: 1.12, x: 12, duration: 1.4, ease: "power2.out" },
-          "timeT2"
-        );
+        tl.fromTo(sunFlare, { opacity: 0, scale: 0.92 }, { opacity: 0.35, scale: 1.06, duration: 0.8, ease: "power2.out" }, "secondFocus");
       }
-
       if (t2) {
-        tl.fromTo(t2, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "timeT2");
-        tl.to(t2, { opacity: 0, y: -15, duration: 0.6, ease: "power2.in" }, "timeT2+=3.5");
+        tl.fromTo(t2, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "secondFocus");
+        tl.to(t2, { opacity: 0, y: -10, duration: 0.4, ease: "power2.in" }, "secondFocus+=2.8");
       }
-
-      // T3 (Aparece a los 7.5s - reemplaza a T2, el sun-flare se atenúa sutilmente)
-      tl.addLabel("timeT3", "postStart+=7.5");
-
-      if (sunFlare) {
-        tl.to(sunFlare, { opacity: 0.15, scale: 1.02, duration: 1.6, ease: "power2.inOut" }, "timeT3");
-      }
-
       if (t3) {
-        tl.fromTo(t3, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "timeT3");
-        tl.to(t3, { opacity: 0, y: -15, duration: 0.6, ease: "power2.in" }, "timeT3+=3.5");
+        tl.fromTo(t3, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, "secondFocus+=3.1");
+        tl.to(t3, { opacity: 0, duration: 0.4, ease: "power2.in" }, "secondFocus+=5.8");
       }
 
-      // Pausa final de contemplación antes de retornar al inicio de la colección
-      tl.to({}, { duration: 1.5 });
-
-      // Salida hacia la repetición
-      tl.to([monumentItems, sunFlare], { opacity: 0, duration: 0.8, ease: "power2.in" });
+      // PASO 4: Cierre con Cover de Colección superpuesto sobre el último post + ambient glow soft
+      if (layerClosing) {
+        tl.addLabel("closingCover", "secondFocus+=5.9");
+        tl.to([monumentItems, sunFlare], { opacity: 0.15, duration: 0.5, ease: "power2.out" }, "closingCover");
+        tl.fromTo(
+          layerClosing,
+          { opacity: 0, scale: 1.02 },
+          { opacity: 1, scale: 1, pointerEvents: "auto", duration: 0.65, ease: "power3.out" },
+          "closingCover"
+        );
+        tl.to({}, { duration: 3.2 });
+        tl.to(layerClosing, { opacity: 0, pointerEvents: "none", duration: 0.55, ease: "power2.inOut" });
+      }
     };
 
     // ─────────────────────────────────────────────────────────────

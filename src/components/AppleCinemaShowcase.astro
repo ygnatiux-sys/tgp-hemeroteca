@@ -187,12 +187,18 @@ const DEFAULT_HERO_ITEMS: CinemaShowcaseItem[] = [
 
 const rawHeroItems = items && items.length > 0 ? items : DEFAULT_HERO_ITEMS;
 const finalHeroItems = rawHeroItems.map((item, idx) => {
-  if (item.h1Style) return item;
-  const resolved = resolveShowcaseH1Theme(item.href, item.title, idx);
+  const resolved = resolveShowcaseH1Theme(item.href, item.title, idx, 'cinema');
+  if (item.h1Style) {
+    return {
+      ...item,
+      sizeClass: resolved.sizeClass,
+    };
+  }
   return {
     ...item,
     fontH1: resolved.fontClass || item.fontH1,
     h1Style: resolved.h1Style,
+    sizeClass: resolved.sizeClass,
   };
 });
 
@@ -286,9 +292,9 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
           data-mayday-content={sIdx}
           style={sIdx === 0 ? 'display: flex;' : 'display: none;'}
         >
-          <!-- TÍTULO MONUMENTAL H1 FILOSO (SHARP) Y PURO ESTILO APPLE TV (SIN CAJA NI FONDO ARTIFICIAL) -->
+          <!-- TÍTULO MONUMENTAL H1 FILOSO (SHARP) Y CONTEXTUALIZADO EN ENCUADRE -->
           <h1
-            class={`mayday-title text-4xl sm:text-5xl md:text-6xl lg:text-[70px] leading-[0.94] max-w-2xl select-none ${item.h1Style ? '' : 'text-white'} ${item.fontH1}`}
+            class={`mayday-title ${(item as any).sizeClass || 'text-2xl sm:text-4xl md:text-5xl lg:text-[3.2rem] leading-[1.02]'} max-w-2xl select-none text-balance line-clamp-3 ${item.h1Style ? '' : 'text-white'} ${item.fontH1}`}
             style={item.h1Style}
           >
             {item.title}
@@ -303,7 +309,7 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
               {item.serviceIcon || ''}
             </span>
             <span class="font-medium text-white/95 tracking-wide drop-shadow-sm">
-              {item.categoryLabel || item.accentBadge}
+              {(item.categoryLabel || item.accentBadge || '').replace(/^\s*Expediente\s*\d+\s*[·•-]\s*/i, '')}
             </span>
             <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-white/20 text-white/90 border border-white/25">
               {item.samRating || 'SAM 13'}

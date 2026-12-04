@@ -52,7 +52,7 @@ const {
 const isArchive = variant === 'archive';
 const stageId   = `triptico-stage-${instanceId}`;
 const hero = heroPost ?? posts[0] ?? null;
-const heroTheme = hero ? resolveShowcaseH1Theme(hero.href, hero.title, 0) : null;
+const heroTheme = hero ? resolveShowcaseH1Theme(hero.href, hero.title, 0, 'triptico') : null;
 const slicedPosts = posts.slice(0, 3);
 
 // Helper para formateo editorial heredado de frases (CinematicArchiveCard)
@@ -207,7 +207,7 @@ if (headline.includes('.')) {
                 </div>
 
                 <h1
-                  class={`${heroTheme?.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[4.2rem]'} leading-[0.98] tracking-tight drop-shadow-[0_6px_35px_rgba(0,0,0,0.95)] text-balance ${heroTheme ? heroTheme.fontClass : 'font-gloock font-extrabold gradient-steel-titanium'}`}
+                  class={`${heroTheme?.sizeClass || 'text-2xl sm:text-3xl md:text-4xl lg:text-[2.7rem] leading-[1.04]'} tracking-tight drop-shadow-[0_6px_35px_rgba(0,0,0,0.95)] text-balance line-clamp-4 ${heroTheme ? heroTheme.fontClass : 'font-gloock font-extrabold gradient-steel-titanium'}`}
                   style={heroTheme ? heroTheme.h1Style : undefined}
                 >
                   {cleanedHeroTitle}
@@ -321,16 +321,16 @@ if (headline.includes('.')) {
                   <div class="flex items-center gap-3">
                     <div class="w-8 h-px bg-rust-orange/50"></div>
                     <span class="font-mono text-[9px] uppercase tracking-[0.55em] text-rust-orange font-bold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-                      {post.badge || `Dossier ${idx + 1} de ${slicedPosts.length}`}
+                      {(post.badge || 'INVESTIGACIÓN EDITORIAL').replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
                     </span>
                     <div class="w-8 h-px bg-rust-orange/50"></div>
                   </div>
 
                   {(() => {
-                    const spotTheme = resolveShowcaseH1Theme(post.href, post.title, idx + 1);
+                    const spotTheme = resolveShowcaseH1Theme(post.href, post.title, idx + 1, 'triptico');
                     return (
                       <h1
-                        class={`${spotTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[4.2rem]'} leading-[0.98] tracking-tight drop-shadow-[0_6px_35px_rgba(0,0,0,0.95)] text-balance ${spotTheme.fontClass}`}
+                        class={`${spotTheme.sizeClass || 'text-2xl sm:text-3xl md:text-4xl lg:text-[2.7rem] leading-[1.04]'} tracking-tight drop-shadow-[0_6px_35px_rgba(0,0,0,0.95)] text-balance line-clamp-4 ${spotTheme.fontClass}`}
                         style={spotTheme.h1Style}
                       >
                         {cleanedTitle}
