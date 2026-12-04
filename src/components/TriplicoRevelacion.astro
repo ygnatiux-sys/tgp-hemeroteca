@@ -659,15 +659,30 @@ if (headline.includes('.')) {
           }
         });
 
-        // ── PASO 0: DESPLIEGUE DIRECTO DE LA PORTADA HERO SIN MURO NEGRO ──
+        // ── PASO 0: DESPLIEGUE LIMPIO SIN CAPAS FANTASMA DEBAJO ──
         if (titleInterludeLayer) {
           gsap.set(titleInterludeLayer, { autoAlpha: 0, zIndex: 0, pointerEvents: 'none', display: 'none' });
         }
-        gsap.set(heroLayer, { autoAlpha: 1, zIndex: 30, pointerEvents: 'auto' });
+        if (isArchiveVariant) {
+          // En modo archivo la portada hero no se muestra: mantenerla 100% oculta para evitar que se cuele detrás
+          gsap.set(heroLayer, { autoAlpha: 0, zIndex: 0, pointerEvents: 'none', display: 'none' });
+        } else {
+          gsap.set(heroLayer, { autoAlpha: 1, zIndex: 30, pointerEvents: 'auto', display: '' });
+        }
         gsap.set(spotlightLayer, { autoAlpha: 0, zIndex: 0, pointerEvents: 'none' });
         gsap.set(gridLayer, { autoAlpha: 0, zIndex: 0, pointerEvents: 'none' });
 
-        spotlightCards.forEach(card => gsap.set(card, { autoAlpha: 0, zIndex: 10, pointerEvents: 'none' }));
+        spotlightCards.forEach(card => {
+          gsap.set(card, { autoAlpha: 0, zIndex: 10, pointerEvents: 'none', backgroundColor: '#0a0b0b' });
+          const ts = card.querySelector<HTMLElement>('.spotlight-title-stage');
+          const tb = card.querySelector<HTMLElement>('.spotlight-title-box');
+          const cl = card.querySelector<HTMLElement>('.spotlight-cinematic-layer');
+          const tc = card.querySelector<HTMLElement>('.spotlight-text-content');
+          if (ts) gsap.set(ts, { autoAlpha: 0, zIndex: 0 });
+          if (tb) gsap.set(tb, { autoAlpha: 0 });
+          if (cl) gsap.set(cl, { autoAlpha: 0 });
+          if (tc) gsap.set(tc, { autoAlpha: 0 });
+        });
 
         // ── PASO A: PORTADA HERO (IDÉNTICO A CARDS INTERIORES) ──
         const heroImg = heroLayer.querySelector<HTMLElement>('.hero-bg-img');
@@ -740,6 +755,7 @@ if (headline.includes('.')) {
           mainTl.to(spotlightLayer, { autoAlpha: 1, pointerEvents: 'auto', duration: (isArchiveVariant ? 0.3 : 0.4) });
 
           spotlightCards.forEach((card, idx) => {
+            const prevCard = idx > 0 ? spotlightCards[idx - 1] : null;
             const titleStage = card.querySelector<HTMLElement>('.spotlight-title-stage');
             const titleBox = card.querySelector<HTMLElement>('.spotlight-title-box');
             const cinematicLayer = card.querySelector<HTMLElement>('.spotlight-cinematic-layer');
@@ -750,10 +766,14 @@ if (headline.includes('.')) {
             const cardStartTime = mainTl.duration();
             const panDuration = isArchiveVariant ? 4.8 : 5.6;
             const cardHold = isArchiveVariant ? 4.8 : 5.5;
+            const enterDuration = 0.45;
 
-            // Activar tarjeta con z-index superior
-            mainTl.set(card, { zIndex: 25 }, cardStartTime);
-            mainTl.to(card, { autoAlpha: 1, pointerEvents: 'auto', duration: 0.45 }, cardStartTime);
+            // Apilado atómico: la nueva card entra 100% opaca ENCIMA de la anterior (cero huecos ni fantasmas)
+            mainTl.set(card, { zIndex: 25 + idx }, cardStartTime);
+            mainTl.to(card, { autoAlpha: 1, pointerEvents: 'auto', duration: enterDuration, ease: 'power2.out' }, cardStartTime);
+            if (prevCard) {
+              mainTl.set(prevCard, { autoAlpha: 0, pointerEvents: 'none', zIndex: 0 }, cardStartTime + enterDuration + 0.02);
+            }
 
             // PANEO CINEMÁTICO DE CÁMARA (20% 50% + Zoom 1.08 estilo Vertical Stack)
             if (spotlightImg) {
@@ -808,16 +828,20 @@ if (headline.includes('.')) {
               );
             }
 
-            // Lectura contemplativa de la frase + salida suave y reducción de z-index
-            mainTl.to(card, { autoAlpha: 0, pointerEvents: 'none', zIndex: 20, duration: (isArchiveVariant ? 0.3 : 0.6), ease: 'power2.in' }, cardStartTime + cardHold);
+            // Mantener la tarjeta firme hasta el final de su tiempo de lectura antes de que entre la siguiente encima
+            mainTl.to({}, { duration: 0.05 }, cardStartTime + cardHold);
           });
-
-          mainTl.to(spotlightLayer, { autoAlpha: 0, zIndex: 0, pointerEvents: 'none', duration: 0.3 });
         }
 
-        // ── FINAL DE LA SECUENCIA: PANTALLA FINAL CON LAS 3 CARDS JUNTAS (ANCLAJE BENTO) ──
-        mainTl.set(gridLayer, { zIndex: 35 });
-        mainTl.to(gridLayer, { autoAlpha: 1, pointerEvents: 'auto', duration: (isArchiveVariant ? 0.5 : 0.8), ease: 'power2.out' });
+        // ── FINAL DE LA SECUENCIA: PANTALLA FINAL CON LAS 3 CARDS JUNTAS (ENTRA ENCIMA Y LUEGO APAGA SPOTLIGHT) ──
+        const gridStartTime = mainTl.duration();
+        const gridEnterDuration = isArchiveVariant ? 0.5 : 0.75;
+        mainTl.set(gridLayer, { zIndex: 40 }, gridStartTime);
+        mainTl.to(gridLayer, { autoAlpha: 1, pointerEvents: 'auto', duration: gridEnterDuration, ease: 'power2.out' }, gridStartTime);
+        mainTl.set(spotlightLayer, { autoAlpha: 0, zIndex: 0, pointerEvents: 'none' }, gridStartTime + gridEnterDuration + 0.02);
+        spotlightCards.forEach(c => {
+          mainTl.set(c, { autoAlpha: 0, zIndex: 0, pointerEvents: 'none' }, gridStartTime + gridEnterDuration + 0.02);
+        });
         const gridCards = gridLayer.querySelectorAll('a');
         mainTl.fromTo(gridCards,
           { autoAlpha: 0, y: (isArchiveVariant ? 14 : 18), scale: 0.98 },

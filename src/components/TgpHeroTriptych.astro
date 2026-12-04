@@ -504,9 +504,35 @@ const allSlides: SlideItem[] = computedSlides.length > 0
       if (nextIndex === currentIndex) return;
       if (activeTl) {
         activeTl.kill();
+        activeTl = null;
       }
 
       const prevIndex = currentIndex;
+      // Limpieza atómica de cualquier slide huérfano antes de iniciar el nuevo cruce
+      gsap.killTweensOf([...bgSlides, ...cardsSlides, ...contents]);
+      bgSlides.forEach((el, i) => {
+        if (i !== prevIndex && i !== nextIndex) {
+          el.style.display = 'none';
+          el.style.opacity = '0';
+          el.style.zIndex = '0';
+        }
+      });
+      cardsSlides.forEach((el, i) => {
+        if (i !== prevIndex && i !== nextIndex) {
+          el.style.display = 'none';
+          el.style.opacity = '0';
+          el.style.zIndex = '0';
+          el.style.pointerEvents = 'none';
+        }
+      });
+      contents.forEach((el, i) => {
+        if (i !== prevIndex && i !== nextIndex) {
+          el.style.display = 'none';
+          el.style.opacity = '0';
+          el.style.zIndex = '0';
+          el.style.pointerEvents = 'none';
+        }
+      });
       const currentBg = bgSlides[prevIndex];
       const nextBg = bgSlides[nextIndex];
       const currentCards = cardsSlides[prevIndex];

@@ -277,7 +277,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
 
           return (
             <article
-              class="four-giant-card absolute inset-0 w-full h-full overflow-hidden opacity-0 pointer-events-none flex flex-col justify-end"
+              class="four-giant-card absolute inset-0 w-full h-full overflow-hidden bg-[#0b0c0d] opacity-0 pointer-events-none flex flex-col justify-end"
               data-giant-index={idx}
             >
               {/* Imagen de fondo con ligero paneo */}
@@ -633,6 +633,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
           const img = card.querySelector<HTMLElement>(".four-giant-img");
           const prevCard = idx > 0 ? giantCards[idx - 1] : null;
 
+          tl.addLabel(`card-${idx}`);
           tl.add(() => setActiveDot(idx));
 
           if (idx === 0) {
@@ -656,17 +657,14 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
             }
             tl.to({}, { duration: holdDuration });
           } else {
-            // Transición PUSH HACIA LA IZQUIERDA CON FADE:
-            // La card anterior sale empujada hacia la izquierda (-18%) con fade out
-            // mientras la nueva card entra desde la derecha (+18% -> 0%) con fade in
+            // Transición OPACA ATÓMICA: la nueva card cubre limpia por encima (cero doble exposición fantasma)
+            // y recién al completarse se apaga prevCard debajo.
             if (prevCard) {
               tl.to(
                 prevCard,
                 {
-                  xPercent: -18,
-                  autoAlpha: 0,
-                  scale: 0.96,
-                  filter: "blur(6px)",
+                  xPercent: -6,
+                  scale: 0.98,
                   duration: pushDuration,
                   ease: "power3.inOut",
                 }
@@ -675,24 +673,28 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
 
             tl.fromTo(
               card,
-              { xPercent: 18, autoAlpha: 0, scale: 0.98, filter: "blur(6px)" },
+              { xPercent: 12, autoAlpha: 0, scale: 1, filter: "blur(0px)", zIndex: 20 + idx },
               {
                 xPercent: 0,
                 autoAlpha: 1,
                 scale: 1,
                 filter: "blur(0px)",
                 duration: pushDuration,
-                ease: "power3.inOut",
+                ease: "power3.out",
               },
               "<"
             );
+
+            if (prevCard) {
+              tl.set(prevCard, { autoAlpha: 0, zIndex: 10 });
+            }
 
             if (img) {
               tl.fromTo(
                 img,
                 { scale: 1.01 },
                 { scale: 1.07, duration: holdDuration + pushDuration, ease: "sine.out" },
-                "<"
+                `<`
               );
             }
 
@@ -715,30 +717,21 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
           }
         });
 
-        // PASO FINAL: La 4ta card hace push hacia la izquierda con fade y FRENA en la Pantalla Final con los 4 dossieres interactivos
+        // PASO FINAL: La Pantalla Final con los dossieres cubre limpiamente por encima y luego apaga lastGiant
         const lastGiant = giantCards[giantCards.length - 1];
-        if (lastGiant) {
-          tl.to(lastGiant, {
-            xPercent: -18,
-            autoAlpha: 0,
-            scale: 0.96,
-            filter: "blur(8px)",
-            duration: 0.55,
-            ease: "power3.inOut",
-          });
-        }
-
         tl.to(
           finalGridLayer,
           {
             autoAlpha: 1,
             xPercent: 0,
             pointerEvents: "auto",
-            duration: 0.55,
+            duration: 0.5,
             ease: "power3.out",
-          },
-          "<+=0.08"
+          }
         );
+        if (lastGiant) {
+          tl.set(lastGiant, { autoAlpha: 0, zIndex: 10 });
+        }
 
         tl.to(
           finalCards,
@@ -746,11 +739,11 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
             autoAlpha: 1,
             x: 0,
             scale: 1,
-            duration: 0.48,
+            duration: 0.45,
             stagger: 0.06,
             ease: "power3.out",
           },
-          "-=0.32"
+          "-=0.28"
         );
 
         return tl;
@@ -772,6 +765,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
               }
             } else {
               dust?.stop();
+              tl.pause();
             }
           });
         },
@@ -780,7 +774,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
 
       observer.observe(root);
 
-      // Permitir repetir la secuencia o ir a una carta específica desde los dots
+      // Permitir repetir la secuencia o ir exactamente a una carta sin flashear la Card 0
       replayBtn?.addEventListener("click", () => {
         tl.kill();
         tl = buildTimeline();
@@ -789,12 +783,9 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
 
       stepDots.forEach((dot, idx) => {
         dot.addEventListener("click", () => {
-          tl.kill();
-          tl = buildTimeline();
-          tl. restart();
-          // Saltar al inicio de la card seleccionada
-          const approxTime = idx * 1.72;
-          tl.seek(approxTime);
+          tl.pause();
+          tl.seek(`card-${idx}`, false);
+          tl.play();
         });
       });
 
