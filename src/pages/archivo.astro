@@ -20,6 +20,12 @@ import ScrollNarrative from '../components/ScrollNarrative.astro';
 import { customCollections } from '../lib/custom-collections';
 import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
 import { isFaunaSlug } from '../lib/fauna-collection';
+import ImaxMax from '../components/ImaxMax.astro';
+import AfricaSeriesNarrative from '../components/AfricaSeriesNarrative.astro';
+import AsiaSecretsNarrative from '../components/AsiaSecretsNarrative.astro';
+import MegalitismoGlobalNarrative from '../components/MegalitismoGlobalNarrative.astro';
+import AppleCinemaShowcase, { type CinemaShowcaseItem } from '../components/AppleCinemaShowcase.astro';
+import { OOPART_ITEMS } from '../lib/ooparts-catalog';
 import {
   getPublishableEssays,
   formatCategory,
@@ -245,6 +251,29 @@ const coverflowPosts: CoverflowPost[] = allDisplayGroups
     };
   });
 
+// ─── VISORES WOW ORIGINALES POR COLECCIÓN ESPECIAL ───────────────────────────
+// Cada colección icónica conserva su presentación cinematográfica propia en Archivo.
+const WOW_VISOR_KEYS = new Set(['enigmas-subterraneos', 'america-secrets', 'misterios-del-africa', 'asia-secrets', 'oceania-ancestral', 'ooparts']);
+
+const ooPartShowcaseItems: CinemaShowcaseItem[] = OOPART_ITEMS.map((item, idx) => ({
+  title: item.title.toUpperCase(),
+  subtitle: item.excerpt,
+  category: 'OOPARTs & Anomalías',
+  image: item.image.src,
+  href: item.href,
+  fontH1: item.fontClass,
+  h1Style: item.h1Style,
+  fontH2: "font-['Space_Mono',monospace]",
+  accentBadge: `Expediente ${String(idx + 1).padStart(2, '0')} · ${item.location}`,
+  serviceColor: item.accentColor,
+  categoryLabel: `Expediente ${String(idx + 1).padStart(2, '0')} · OOPARTs`,
+  techSpecs: ['4K', 'IMAX 70MM', 'ARCHIVO TGP'],
+  duration: '12 min lectura',
+  author: 'Xavier Benítez',
+  director: 'The Great Puzzle Project',
+  actionLabel: 'Abrir Dossier',
+}));
+
 // Helper para mapear essays a SlideData de CinematicPostEngine
 function mapToSlideData(essays: typeof resolvedEssays) {
   return essays.map(e => ({
@@ -438,14 +467,48 @@ function createPremierSequences(essays: typeof resolvedEssays) {
 
             return (
               <div id={`coleccion-${group.catKey}`} class="category-block flex flex-col gap-5" data-category-group={group.catKey}>
-                {/* 1. VISOR GRANDE ÚNICO: Recorre TODOS los posteos de la colección */}
-                <ArchivoCollectionCrownGsap
-                  catKey={group.catKey}
-                  catLabel={group.catLabel}
-                  groupHref={groupHref}
-                  count={group.essays.length}
-                  cards={crownCards}
-                />
+                {/* 1. VISOR GRANDE ÚNICO: motor WOW original de la colección, o visor Apple TV genérico */}
+                {WOW_VISOR_KEYS.has(group.catKey) ? (
+                  <div class="flex flex-col gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+                      <div class="flex flex-col gap-1">
+                        <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.35em] text-rust-orange font-bold">
+                          Colección Especializada · {group.essays.length} {group.essays.length === 1 ? 'Dossier' : 'Dossieres'}
+                        </span>
+                        <a href={groupHref} class="no-underline">
+                          <h2 class="font-fraunces font-black text-2xl sm:text-3xl md:text-4xl text-[#F3EFE6] tracking-tight">{group.catLabel}</h2>
+                        </a>
+                      </div>
+                      <a href={groupHref} class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-white/65 hover:text-rust-orange transition-colors no-underline">
+                        Explorar Colección Completa →
+                      </a>
+                    </div>
+
+                    {group.catKey === 'enigmas-subterraneos' && <ImaxMax collection="alternative" />}
+                    {group.catKey === 'america-secrets' && <ImaxMax collection="america" />}
+                    {group.catKey === 'misterios-del-africa' && <AfricaSeriesNarrative />}
+                    {group.catKey === 'asia-secrets' && <AsiaSecretsNarrative />}
+                    {group.catKey === 'oceania-ancestral' && <MegalitismoGlobalNarrative />}
+                    {group.catKey === 'ooparts' && (
+                      <AppleCinemaShowcase
+                        items={ooPartShowcaseItems}
+                        isImax={true}
+                        showBottomSection={false}
+                        minimalist={true}
+                        actionLabel="Abrir Dossier"
+                        collectionTitle="OOPARTs & Anomalías"
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <ArchivoCollectionCrownGsap
+                    catKey={group.catKey}
+                    catLabel={group.catLabel}
+                    groupHref={groupHref}
+                    count={group.essays.length}
+                    cards={crownCards}
+                  />
+                )}
 
                 {/* 2. VISOR CHICO COMPACTO: Solo el Post Destacado de la colección + Botón Ver Post */}
                 {featuredCard && group.essays.length > 1 && (

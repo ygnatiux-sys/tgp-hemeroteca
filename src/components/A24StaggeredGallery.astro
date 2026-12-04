@@ -95,7 +95,7 @@ const normalizePost = (item: any, fallbackBadge: string = "ENSAYO") => {
   const rawExcerpt = item.excerpt || item.entry?.excerpt || item.entry?.dek || item.subtitle || "";
   const cleanedExcerpt = cleanMarkdown(rawExcerpt);
 
-  const href = item.link || item.href || (item.slug ? ((item as any).isCinematicGSAP ? `/ensayos-cinematicos/${item.slug}/` : `/hemeroteca/${item.slug}/`) : '#');
+  const href = item.link || item.href || (item.slug ? `/hemeroteca/${item.slug}/` : '/archivo/');
   const badge = item.collectionLabel || formatCategory(item.category || item.entry?.category || fallbackBadge);
 
   return {

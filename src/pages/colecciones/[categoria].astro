@@ -104,6 +104,21 @@ export async function getStaticPaths() {
     });
   }
 
+  // Ruta dedicada para /colecciones/mitologia/ (enlazada desde Home A24StaggeredGallery)
+  if (!groups.has('mitologia')) {
+    const mitologiaEssays = publishable.filter(e =>
+      /mito|mitolog|hesiodo|argonauta|ulyses|sisifo|isis|osiris|amaterasu|demeter|kheper|urano|venus|pazuzu|orixas/i.test(
+        `${e.slug} ${e.entry.title || ''} ${e.entry.category || ''}`
+      )
+    );
+    if (mitologiaEssays.length > 0) {
+      paths.push({
+        params: { categoria: 'mitologia' },
+        props: { essays: mitologiaEssays, key: 'mitologia' },
+      });
+    }
+  }
+
   return paths;
 }
 

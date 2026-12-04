@@ -14,6 +14,8 @@
  */
 
 import { sanitizeImageUrl } from "../../lib/content-filter";
+import { splitSeoEntityTitle } from "../../lib/seo-entity-titles";
+import { resolveShowcaseH1Theme } from "../../lib/ooparts-catalog";
 
 export interface CrownCardItem {
   slug: string;
@@ -181,6 +183,8 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
     const single = sequenceCards[0];
     const safeImg = sanitizeImageUrl(single.img);
     const titlePieces = tokenizeWithPurpleKeywords(single.title);
+    const singleSeo = splitSeoEntityTitle(single.title, single.slug, single.excerpt);
+    const singleTheme = resolveShowcaseH1Theme(single.href, singleSeo.entity, 0, 'triptico');
     const cleanSub = (single.excerpt || "")
       .replace(/\*\*/g, "")
       .replace(/\[\[|\]\]/g, "")
@@ -214,22 +218,28 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
             class="absolute inset-0 pointer-events-none"
             style="background: linear-gradient(to top, rgba(8,9,10,0.94) 0%, rgba(8,9,10,0.58) 42%, rgba(8,9,10,0.18) 75%, transparent 100%);"
           />
-          <div class="relative z-20 w-full max-w-5xl mx-auto px-6 sm:px-10 md:px-14 pb-8 sm:pb-12 md:pb-14 flex flex-col items-center text-center gap-3">
+          <div class="relative z-20 w-full max-w-3xl px-6 sm:px-10 md:px-14 pb-8 sm:pb-12 md:pb-14 flex flex-col items-start text-left gap-3">
             <span class="font-mono text-[10px] uppercase tracking-[0.45em] text-rust-orange font-bold drop-shadow-md">
               {single.badge || `${catLabel} · Expediente Único`}
             </span>
-            <h3 class="four-giant-h1 font-gloock font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.95)] text-balance max-w-4xl">
-              {titlePieces.map((piece, pIdx) => (
-                <>
-                  <span class={piece.isPurple ? "kw-purple-giant" : "gradient-steel-titanium"}>
-                    {piece.text}
-                  </span>
-                  {pIdx < titlePieces.length - 1 ? " " : ""}
-                </>
-              ))}
+            <h3 class="four-giant-h1 flex flex-col items-start gap-1.5 m-0">
+              <span
+                class={`${singleTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]'} tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.92)] text-balance ${singleTheme.fontClass}`}
+                style={singleTheme.h1Style}
+              >
+                {singleSeo.entity}
+              </span>
+              {singleSeo.hook && (
+                <span
+                  class="font-sans font-semibold text-sm sm:text-base md:text-lg leading-snug normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                  style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                >
+                  {singleSeo.hook}
+                </span>
+              )}
             </h3>
-            {cleanSub && (
-              <p class="four-giant-sub font-['Proza_Libre'] text-sm sm:text-base md:text-lg text-[#EFEBE3]/90 leading-relaxed max-w-3xl line-clamp-2 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
+            {cleanSub && !singleSeo.hook && (
+              <p class="four-giant-sub font-['Proza_Libre'] text-sm sm:text-base md:text-lg text-[#EFEBE3]/90 leading-relaxed max-w-2xl line-clamp-2 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
                 {cleanSub}
               </p>
             )}
@@ -270,6 +280,8 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
         {sequenceCards.map((card, idx) => {
           const safeImg = sanitizeImageUrl(card.img);
           const titlePieces = tokenizeWithPurpleKeywords(card.title);
+          const seoParts = splitSeoEntityTitle(card.title, card.slug, card.excerpt);
+          const cardTheme = resolveShowcaseH1Theme(card.href, seoParts.entity, idx + 1, 'triptico');
           const cleanSub = (card.excerpt || "")
             .replace(/\*\*/g, "")
             .replace(/\[\[|\]\]/g, "")
@@ -307,28 +319,34 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
                 />
                 <div
                   class="absolute inset-0 pointer-events-none"
-                  style="background: linear-gradient(to top, rgba(8,9,10,0.92) 0%, rgba(8,9,10,0.50) 40%, rgba(8,9,10,0.12) 72%, transparent 100%);"
+                  style="background: radial-gradient(ellipse 85% 75% at 10% 100%, rgba(6,8,10,0.74) 0%, rgba(6,8,10,0.30) 45%, transparent 72%);"
                 />
 
                 {/* Contenido + CTA activo directo al post */}
-                <div class="four-giant-caption relative z-20 w-full max-w-5xl mx-auto px-6 sm:px-10 md:px-14 pb-8 sm:pb-12 md:pb-14 flex flex-col items-center text-center gap-3">
+                <div class="four-giant-caption relative z-20 w-full max-w-3xl px-6 sm:px-10 md:px-14 pb-8 sm:pb-12 md:pb-14 flex flex-col items-start text-left gap-3">
                   <span class="font-mono text-[10px] uppercase tracking-[0.45em] text-rust-orange font-bold drop-shadow-md">
                     {card.badge || `${catLabel} · Expediente ${String(idx + 1).padStart(2, "0")}/${String(sequenceCards.length).padStart(2, "0")}`}
                   </span>
 
-                  <h3 class="four-giant-h1 font-gloock font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.95)] text-balance max-w-4xl">
-                    {titlePieces.map((piece, pIdx) => (
-                      <>
-                        <span class={piece.isPurple ? "kw-purple-giant" : "gradient-steel-titanium"}>
-                          {piece.text}
-                        </span>
-                        {pIdx < titlePieces.length - 1 ? " " : ""}
-                      </>
-                    ))}
+                  <h3 class="four-giant-h1 flex flex-col items-start gap-1.5 m-0">
+                    <span
+                      class={`${cardTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]'} tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.92)] text-balance ${cardTheme.fontClass}`}
+                      style={cardTheme.h1Style}
+                    >
+                      {seoParts.entity}
+                    </span>
+                    {seoParts.hook && (
+                      <span
+                        class="font-sans font-semibold text-sm sm:text-base md:text-lg leading-snug normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                        style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                      >
+                        {seoParts.hook}
+                      </span>
+                    )}
                   </h3>
 
-                  {cleanSub && (
-                    <p class="four-giant-sub font-['Proza_Libre'] text-sm sm:text-base md:text-lg lg:text-xl text-[#EFEBE3]/90 leading-relaxed max-w-3xl line-clamp-2 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
+                  {cleanSub && !seoParts.hook && (
+                    <p class="four-giant-sub font-['Proza_Libre'] text-sm sm:text-base md:text-lg text-[#EFEBE3]/90 leading-relaxed max-w-2xl line-clamp-2 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
                       {cleanSub}
                     </p>
                   )}
