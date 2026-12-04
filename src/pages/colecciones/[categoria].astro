@@ -48,7 +48,7 @@ export async function getStaticPaths() {
         title: data.title || 'Dossier Cinemático',
         category: data.category || (isFaunaSlug(slug) ? 'Historia Natural' : 'Ensayos Cinemáticos'),
         coverImage: data.coverImage || (Array.isArray(data.gallery) && data.gallery.length > 0 ? data.gallery[0] : null),
-        excerpt: data.excerpt || data.dek || 'Experiencia inmersiva GSAP a pantalla completa con diseño atmosférico.',
+        excerpt: data.excerpt || data.dek || 'Investigación documental · The Great Puzzle Project.',
         date: postDate,
         themeColor: (typeof data.atmosfera === 'object' ? data.atmosfera?.discriminant : data.atmosfera) || 'obsidiana',
         isCinematicGSAP: true,
@@ -137,7 +137,7 @@ const heroGallerySlides = resolvedEssays
       subtitle:      e.entry.volanta || e.entry.dek || e.entry.excerpt || undefined,
       category:      formatCategory(e.entry.category || label),
       year:          formatYear(e.entry.date),
-      link:          isNota ? `/notas/${e.slug}/` : isCine ? `/ensayos-cinematicos/${e.slug}/` : `/hemeroteca/${e.slug}/`,
+      link:          isNota ? `/notas/${e.slug}/` : `/hemeroteca/${e.slug}/`,
       image:         sanitizeImageUrl((e.img as any)?.src ?? e.img),
       imagePosition: (e.entry as any)?.coverImagePosition ||
                      (e.entry as any)?.imagePosition ||
@@ -198,7 +198,7 @@ const imaxShowcaseItems: CinemaShowcaseItem[] = isImaxShowcaseCollection
       const preset = IMPACT_FONT_PRESETS[idx % IMPACT_FONT_PRESETS.length];
       const isCine = (e as any).isCinematicGSAP || e.entry?.category === 'Ensayos Cinemáticos';
       const isNota = (e as any).isNota || (e.entry as any)?.isNota || e.entry?.category === 'Notas de Cuaderno';
-      const link = isNota ? `/notas/${e.slug}/` : isCine ? `/ensayos-cinematicos/${e.slug}/` : `/hemeroteca/${e.slug}/`;
+      const link = isNota ? `/notas/${e.slug}/` : `/hemeroteca/${e.slug}/`;
       const imgUrl = sanitizeImageUrl((e.img as any)?.src ?? e.img);
       const subtitleText = e.entry.volanta || e.entry.dek || e.entry.excerpt || `Investigación monográfica del acervo de ${label}.`;
       
@@ -286,7 +286,7 @@ const dustText = categoryDustTexts[key] ?? defaultDustText;
         imageUrl={coverImageUrl}
         vibeClass="vibe-travel-senses"
         isH1={true}
-        fontClass="font-gloock font-black gradient-general-h1 glow-metallic-gloock"
+        fontClass="font-fraunces font-black text-[#F3EFE6]"
       />
     )}
 
@@ -298,7 +298,7 @@ const dustText = categoryDustTexts[key] ?? defaultDustText;
             <span class="font-mono text-xs uppercase tracking-[0.4em] text-rust-orange font-bold block mb-1">
               Colección Especializada · Cartografía Epistémica
             </span>
-            <h2 class="text-3xl md:text-4xl lg:text-5xl font-gloock font-black gradient-general-h1 glow-metallic-gloock">
+            <h2 class="text-3xl md:text-4xl lg:text-5xl font-fraunces font-black text-[#F3EFE6]">
               {label}
             </h2>
           </div>
@@ -313,7 +313,7 @@ const dustText = categoryDustTexts[key] ?? defaultDustText;
             const itemImg = item.img ? sanitizeImageUrl((item.img as any)?.src ?? item.img) : null;
             const isCine = (item as any).isCinematicGSAP || item.entry?.category === 'Ensayos Cinemáticos';
             const isNota = (item as any).isNota || (item.entry as any)?.isNota || item.entry?.category === 'Notas de Cuaderno';
-            const linkUrl = isNota ? `/notas/${item.slug}/` : isCine ? `/ensayos-cinematicos/${item.slug}/` : `/hemeroteca/${item.slug}/`;
+            const linkUrl = isNota ? `/notas/${item.slug}/` : `/hemeroteca/${item.slug}/`;
 
             const parts = splitSeoEntityTitle(item.entry.title, item.slug, item.entry.excerpt);
             const finalHref = parts.hrefOverride || linkUrl;

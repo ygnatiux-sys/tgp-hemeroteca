@@ -202,7 +202,7 @@ const cinemaShowcasePosts = publishable
         imageUrl={aboutCoverUrl}
         vibeClass="vibe-travel-senses"
         isH1={true}
-        fontClass="font-gloock font-black gradient-general-h1 glow-metallic-gloock"
+        fontClass="font-fraunces font-black text-[#F3EFE6]"
         heightClass="h-[100vh]"
         marginClass="mt-0 mb-0"
         roundedClass="rounded-none"
@@ -534,48 +534,10 @@ const cinemaShowcasePosts = publishable
     </div>
   </div>
 
-  {/* ══════════════════════════════════════════════════════════════════
-      MAZO DE CARTAS: 3 posts del archivo con efecto GSAP abanico
-  ══════════════════════════════════════════════════════════════════ */}
-  {mazoCartas.length > 0 && (
-    <MazoCartasGSAP
-      cartas={mazoCartas}
-      titulo="Del Archivo"
-      subtitulo="Explorar la Hemeroteca"
-      cta={{ label: "Ver archivo completo", href: "/archivo/" }}
-    />
-  )}
-
-  {/* ══════════════════════════════════════════════════════════════════
-      TRÍPTICO DE REVELACIÓN — Cinematic Reveal Loop (MODO SEQUENCE)
-  ══════════════════════════════════════════════════════════════════ */}
-  {triplicoPosts.length > 0 && (
-    <TriplicoRevelacion
-      instanceId="about-sequence"
-      posts={triplicoPosts}
-      heroPost={triplicoHero}
-      label="Ensayos de Largo Aliento"
-      headline="Lecturas de Profundidad."
-      ctaHref="/ensayos-cinematicos/"
-      ctaLabel="Ir a la colección"
-    />
-  )}
-
-  {/* ══════════════════════════════════════════════════════════════════
-      TOBOGÁN DE POSTS: Cascada Diagonal Scroll-Driven al pie de About
-  ══════════════════════════════════════════════════════════════════ */}
-  {toboganPosts.length > 0 && (
-    <ToboganPosts
-      posts={toboganPosts}
-      titulo="Hemeroteca en Movimiento"
-      subtitulo="Más de 50 ensayos cartografiados"
-      descripcion="Cada investigación publicada es una pieza de un rompecabezas mayor. Un archivo vivo donde el conocimiento se recuerda y se experimenta en una caída continua."
-      cta={{ label: "Explorar Hemeroteca", href: "/archivo/" }}
-      badge="Acervo Visual"
-    />
-  )}
-
-  {/* ── BENTO ULTRA-WIDE ESTILO APPLE TV: COLECCIÓN HISTORIA ── */}
+  {/* ── CIERRE CURADO ÚNICO: BENTO ULTRA-WIDE COLECCIÓN HISTORIA ──
+      Los demás escaparates experimentales (MazoCartasGSAP, ToboganPosts, WikiGsapTimeline,
+      ShowcaseBatch, TgpHeroTriptych, AppleBentoArchetypes, AppleDualBentoDark) permanecen
+      100 % preservados y numerados en src/components/vault-reusable/ (0 KB aquí). */}
   {historiaPosts.length > 0 && (
     <AppleShowcaseBento
       posts={historiaPosts}
@@ -585,41 +547,6 @@ const cinemaShowcasePosts = publishable
       collectionDesc="Estrategas del mundo antiguo, mitos fundacionales, arqueología y memoria cultural en un tapiz panorámico suspendido."
     />
   )}
-
-  {/* ── BENTO ULTRA-WIDE TORNASOL HISTÓRICO: ARQUETIPOS GLOBALES ── */}
-  <AppleBentoArchetypes
-    badgeLabel="Archivo Vivo"
-    tagline="Cada época. Sin fragmentos perdidos. Ahora en el mapa."
-    subtext="Acceso libre y sin registro. Más de 50 investigaciones resguardadas."
-    ctaHref="/colecciones/"
-    ctaLabel="Explorar las 14 colecciones"
-  />
-
-  {/* ── CINEMA MAX SHOWCASE + 4 BENTO CARDS ESTILO APPLE TV+ (MATERIA OSCURA) ── */}
-  <section class="w-full max-w-360 mx-auto px-4 md:px-8 my-16">
-    <TgpHeroTriptych posts={cinemaShowcasePosts} />
-  </section>
-
-  {/* ── TIMELINE CINEMÁTICO GSAP: INVESTIGACIÓN ARQUEOLÓGICA WIKIMEDIA ── */}
-  <section class="w-full max-w-360 mx-auto px-4 md:px-8 my-16">
-    <WikiGsapTimeline 
-      title="La Pirámide de Tikal" 
-      subtitle="Mesoamérica • Patrimonio de la Humanidad"
-      images={tikalWikiImages}
-    />
-  </section>
-
-  {/* ═══════════════════════════════════════════════════════
-      SHOWCASE DUAL BENTO DARK: FORMATO APPLE TV 4K (MUSEO & ARQUEOLOGÍA)
-      ═══════════════════════════════════════════════════════ */}
-  <section class="w-full max-w-7xl mx-auto px-4 md:px-8 my-20">
-    <AppleDualBentoDark />
-  </section>
-
-  {/* ═══════════════════════════════════════════════════════
-      SHOWCASE BATCH ESTILO HBO MAX (FASE 1: LAYOUT & ESTRUCTURA ESTÁTICA)
-      ═══════════════════════════════════════════════════════ */}
-  <ShowcaseBatch />
 
   <style>
     :global([data-theme='light']) #panel-autor p,

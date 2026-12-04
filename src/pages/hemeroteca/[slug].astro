@@ -172,7 +172,7 @@ if (rawSourceText.startsWith("{")) {
 // 4. Procesar HTML y vincular imágenes relativas a R2
 let renderedHtml = "";
 let cinematicHtml = "";
-const isAdamBridge = slug === "adam-s-bridge";
+const isAdamBridge = false;
 if (finalMarkdownText) {
   const normalizedMarkdown = finalMarkdownText.replace(/(?:src\/assets|\/src\/assets)\/([^\s"')]+)/g, `${R2_STORAGE_BASE_URL}/$1`);
   renderedHtml = marked.parse(normalizedMarkdown) as string;
@@ -186,8 +186,8 @@ const optimizedImage = resolveEssayImage(doc, slug);
 const allGalleryImages = resolveAllPostGalleryImages(doc, slug);
 let wikimediaImages: any[] = allGalleryImages;
 
-// 9. ADAPTADOR CINEMÁTICO (Extracción y emparejamiento)
-let isCinematicView = doc.isCinematic === true;
+// 9. UNIFICACIÓN EDITORIAL: Todos los posteos usan la Plantilla Maestra (InteriorHero + Grid 80/20)
+let isCinematicView = false;
 let cinematicFragments: any[] = [];
 const globalGalleryFragments = allGalleryImages.map((img: any, index: number) => ({
   image: img.url || img.thumbUrl || img.src || img,
@@ -329,8 +329,8 @@ const activeAccent = doc.themeColor
 const imagePosition =
   doc.coverImagePosition || doc.imagePosition || "center center";
 
-// ── DETECCIÓN DE ARQUETIPOS GLOBALES ──
-const isArquetipo = (doc.category || data.category || "").toLowerCase().includes("arquetipo");
+// ── UNIFICACIÓN DE LECTURA: Fondo editorial limpio (Dark + Light) también en Arquetipos ──
+const isArquetipo = false;
 // URL de imagen de portada para fondo (puede ser string base64, URL remota o rutas procesadas)
 const heroBgUrl: string = (typeof optimizedImage === 'string' ? optimizedImage : (optimizedImage as any)?.src || "");
 

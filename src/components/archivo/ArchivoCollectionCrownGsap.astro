@@ -41,13 +41,15 @@ const {
   cards = [],
 } = Astro.props;
 
-// Mostrar únicamente los artículos reales de la colección (hasta 4, nunca duplicados)
-const displayCards: CrownCardItem[] = cards.slice(0, 4);
-const isSingleCard = displayCards.length === 1;
+// Recorrer TODOS los artículos reales de la colección en la secuencia principal;
+// en la pantalla final de reposo mostrar hasta 4 tarjetas limpias + acceso al resto.
+const sequenceCards: CrownCardItem[] = cards;
+const finalDisplayCards: CrownCardItem[] = cards.slice(0, 4);
+const isSingleCard = sequenceCards.length === 1;
 const gridColsClass =
-  displayCards.length === 2
+  finalDisplayCards.length === 2
     ? "grid-cols-1 sm:grid-cols-2"
-    : displayCards.length === 3
+    : finalDisplayCards.length === 3
       ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
       : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
 
@@ -176,7 +178,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
        - Si tiene 2..4 posts: secuencia push + grilla final sin repeticiones
   ═══════════════════════════════════════════════════════════════════ -->
   {isSingleCard && (() => {
-    const single = displayCards[0];
+    const single = sequenceCards[0];
     const safeImg = sanitizeImageUrl(single.img);
     const titlePieces = tokenizeWithPurpleKeywords(single.title);
     const cleanSub = (single.excerpt || "")
@@ -241,15 +243,15 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
     );
   })()}
 
-  {displayCards.length > 1 && (
+  {sequenceCards.length > 1 && (
     <div class="four-push-stage relative z-10 w-full aspect-4/3 sm:aspect-19/10 min-h-[54vh] md:min-h-135 max-h-175 rounded-2xl md:rounded-3xl overflow-hidden bg-[#0b0c0d] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.85)] isolate">
 
       {/* Indicadores superiores de paso (1..N -> Vista final) */}
-      <div class="four-push-pills absolute top-4 right-5 z-40 flex items-center gap-2 pointer-events-auto">
-        {displayCards.map((_, idx) => (
+      <div class="four-push-pills absolute top-4 right-5 z-40 flex items-center gap-1.5 flex-wrap justify-end max-w-[75%] pointer-events-auto">
+        {sequenceCards.map((_, idx) => (
           <button
             type="button"
-            class="four-step-dot w-6 h-1 rounded-full bg-white/25 transition-all duration-300 cursor-pointer"
+            class="four-step-dot w-5 h-1 rounded-full bg-white/25 transition-all duration-300 cursor-pointer"
             data-step-dot={idx}
             aria-label={`Ver carta ${idx + 1}`}
           />
@@ -263,9 +265,9 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
         </button>
       </div>
 
-      {/* CAPA A: LAS CARDS QUE PASAN CON PUSH HACIA LA IZQUIERDA */}
-      <div class="four-cards-track absolute inset-0 w-full h-full z-20 pointer-events-none">
-        {displayCards.map((card, idx) => {
+      {/* CAPA A: TODAS LAS CARDS DE LA COLECCIÓN CON ENLACE ACTIVO EN VIVO */}
+      <div class="four-cards-track absolute inset-0 w-full h-full z-20">
+        {sequenceCards.map((card, idx) => {
           const safeImg = sanitizeImageUrl(card.img);
           const titlePieces = tokenizeWithPurpleKeywords(card.title);
           const cleanSub = (card.excerpt || "")
@@ -280,64 +282,74 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
               class="four-giant-card absolute inset-0 w-full h-full overflow-hidden bg-[#0b0c0d] opacity-0 pointer-events-none flex flex-col justify-end"
               data-giant-index={idx}
             >
-              {/* Imagen de fondo con ligero paneo */}
-              {safeImg ? (
-                <img
-                  src={safeImg}
-                  alt={card.title}
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  class="four-giant-img absolute inset-0 w-full h-full object-cover brightness-95 contrast-[1.03] pointer-events-none"
-                  style={`object-position: ${isPortraitOrBust ? "50% 20%" : "50% 38%"};`}
-                />
-              ) : (
-                <div class="absolute inset-0 bg-stone-900" />
-              )}
-
-              {/* Viñeta y scrim cinematográfico para máxima legibilidad del H1 y subs */}
-              <div
-                class="absolute inset-0 pointer-events-none"
-                style="background: radial-gradient(ellipse at center, transparent 45%, rgba(8,9,10,0.45) 85%, rgba(8,9,10,0.88) 100%);"
-              />
-              <div
-                class="absolute inset-0 pointer-events-none"
-                style="background: linear-gradient(to top, rgba(8,9,10,0.94) 0%, rgba(8,9,10,0.58) 42%, rgba(8,9,10,0.18) 75%, transparent 100%);"
-              />
-
-              {/* Contenido rápido: H1 (con solo 1-2 palabras en Purple y grandes) + Subs */}
-              <div class="four-giant-caption relative z-20 w-full max-w-5xl mx-auto px-6 sm:px-10 md:px-14 pb-8 sm:pb-12 md:pb-14 flex flex-col items-center text-center gap-3">
-                <span class="font-mono text-[10px] uppercase tracking-[0.45em] text-rust-orange font-bold drop-shadow-md">
-                  {card.badge || `${catLabel} · Expediente 0${idx + 1}`}
-                </span>
-
-                <h3 class="four-giant-h1 font-gloock font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.95)] text-balance max-w-4xl">
-                  {titlePieces.map((piece, pIdx) => (
-                    <>
-                      <span class={piece.isPurple ? "kw-purple-giant" : "gradient-steel-titanium"}>
-                        {piece.text}
-                      </span>
-                      {pIdx < titlePieces.length - 1 ? " " : ""}
-                    </>
-                  ))}
-                </h3>
-
-                {cleanSub && (
-                  <p class="four-giant-sub font-['Proza_Libre'] text-sm sm:text-base md:text-lg lg:text-xl text-[#EFEBE3]/90 leading-relaxed max-w-3xl line-clamp-2 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
-                    {cleanSub}
-                  </p>
+              <a
+                href={card.href}
+                class="group/giant relative w-full h-full flex flex-col justify-end no-underline cursor-pointer"
+              >
+                {/* Imagen de fondo con ligero paneo */}
+                {safeImg ? (
+                  <img
+                    src={safeImg}
+                    alt={card.title}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    class="four-giant-img absolute inset-0 w-full h-full object-cover brightness-95 contrast-[1.03] pointer-events-none"
+                    style={`object-position: ${isPortraitOrBust ? "50% 20%" : "50% 38%"};`}
+                  />
+                ) : (
+                  <div class="absolute inset-0 bg-stone-900" />
                 )}
-              </div>
+
+                {/* Viñeta y scrim cinematográfico ceñido para máxima legibilidad */}
+                <div
+                  class="absolute inset-0 pointer-events-none"
+                  style="background: radial-gradient(ellipse at center, transparent 48%, rgba(8,9,10,0.40) 85%, rgba(8,9,10,0.82) 100%);"
+                />
+                <div
+                  class="absolute inset-0 pointer-events-none"
+                  style="background: linear-gradient(to top, rgba(8,9,10,0.92) 0%, rgba(8,9,10,0.50) 40%, rgba(8,9,10,0.12) 72%, transparent 100%);"
+                />
+
+                {/* Contenido + CTA activo directo al post */}
+                <div class="four-giant-caption relative z-20 w-full max-w-5xl mx-auto px-6 sm:px-10 md:px-14 pb-8 sm:pb-12 md:pb-14 flex flex-col items-center text-center gap-3">
+                  <span class="font-mono text-[10px] uppercase tracking-[0.45em] text-rust-orange font-bold drop-shadow-md">
+                    {card.badge || `${catLabel} · Expediente ${String(idx + 1).padStart(2, "0")}/${String(sequenceCards.length).padStart(2, "0")}`}
+                  </span>
+
+                  <h3 class="four-giant-h1 font-gloock font-extrabold text-2xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[1.06] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.95)] text-balance max-w-4xl">
+                    {titlePieces.map((piece, pIdx) => (
+                      <>
+                        <span class={piece.isPurple ? "kw-purple-giant" : "gradient-steel-titanium"}>
+                          {piece.text}
+                        </span>
+                        {pIdx < titlePieces.length - 1 ? " " : ""}
+                      </>
+                    ))}
+                  </h3>
+
+                  {cleanSub && (
+                    <p class="four-giant-sub font-['Proza_Libre'] text-sm sm:text-base md:text-lg lg:text-xl text-[#EFEBE3]/90 leading-relaxed max-w-3xl line-clamp-2 drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
+                      {cleanSub}
+                    </p>
+                  )}
+
+                  <span class="mt-1 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/14 group-hover/giant:bg-white/25 border border-white/25 font-mono text-[10px] uppercase tracking-[0.28em] text-white transition-all backdrop-blur-sm">
+                    <span>Ver Dossier</span>
+                    <span class="group-hover/giant:translate-x-1 transition-transform">→</span>
+                  </span>
+                </div>
+              </a>
             </article>
           );
         })}
       </div>
 
-      {/* CAPA B: PANTALLA FINAL CON LOS DOSSIERES REALES Y LINK INTERACTIVO */}
+      {/* CAPA B: PANTALLA FINAL CON GRILLA LIMPIA + ACCESO COMPLETO A LA COLECCIÓN */}
       <div
-        class="four-final-grid-layer absolute inset-0 z-30 p-3 sm:p-5 md:p-6 bg-[#0b0c0d]/95 backdrop-blur-md opacity-0 pointer-events-none flex flex-col justify-between gap-4"
+        class="four-final-grid-layer absolute inset-0 z-30 p-3 sm:p-5 md:p-6 bg-[#0b0c0d]/95 backdrop-blur-md opacity-0 pointer-events-none flex flex-col justify-between gap-3"
       >
-        <div class={`grid ${gridColsClass} gap-3 sm:gap-4 md:gap-5 w-full h-full`}>
-          {displayCards.map((card, idx) => {
+        <div class={`grid ${gridColsClass} gap-3 sm:gap-4 md:gap-5 w-full flex-1 min-h-0`}>
+          {finalDisplayCards.map((card, idx) => {
             const safeImg = sanitizeImageUrl(card.img);
             const titlePieces = tokenizeWithPurpleKeywords(card.title);
             const cleanSub = (card.excerpt || "")
@@ -403,6 +415,17 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
             );
           })}
         </div>
+        {count > finalDisplayCards.length && (
+          <div class="flex items-center justify-center pt-1">
+            <a
+              href={groupHref}
+              class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono text-[10px] uppercase tracking-[0.26em] text-white/90 hover:text-white transition-all no-underline"
+            >
+              <span>Ver los {count} dossieres de {catLabel}</span>
+              <span>→</span>
+            </a>
+          </div>
+        )}
       </div>
 
     </div>
@@ -612,6 +635,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
 
           gsap.set(card, {
             autoAlpha: i === 0 ? 1 : 0,
+            pointerEvents: i === 0 ? "auto" : "none",
             xPercent: i === 0 ? 0 : 18,
             scale: i === 0 ? 1 : 0.98,
             zIndex: 20 + i,
@@ -673,10 +697,11 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
 
             tl.fromTo(
               card,
-              { xPercent: 12, autoAlpha: 0, scale: 1, filter: "blur(0px)", zIndex: 20 + idx },
+              { xPercent: 12, autoAlpha: 0, pointerEvents: "auto", scale: 1, filter: "blur(0px)", zIndex: 20 + idx },
               {
                 xPercent: 0,
                 autoAlpha: 1,
+                pointerEvents: "auto",
                 scale: 1,
                 filter: "blur(0px)",
                 duration: pushDuration,
@@ -686,7 +711,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
             );
 
             if (prevCard) {
-              tl.set(prevCard, { autoAlpha: 0, zIndex: 10 });
+              tl.set(prevCard, { autoAlpha: 0, zIndex: 10, pointerEvents: "none" });
             }
 
             if (img) {
@@ -730,7 +755,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
           }
         );
         if (lastGiant) {
-          tl.set(lastGiant, { autoAlpha: 0, zIndex: 10 });
+          tl.set(lastGiant, { autoAlpha: 0, zIndex: 10, pointerEvents: "none" });
         }
 
         tl.to(
@@ -808,6 +833,7 @@ const headerTokens = tokenizeWithPurpleKeywords(catLabel);
           window.removeEventListener("tgp:archive-category-selected", handleCategoryFiltered);
           dust?.destroy();
           tl.kill();
+          delete root.dataset.fourPushInit;
         },
         { once: true }
       );

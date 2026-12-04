@@ -18,6 +18,8 @@ import ArchivoManifestoGsap from '../components/archivo/ArchivoManifestoGsap.ast
 import ArchivoCollectionCrownGsap from '../components/archivo/ArchivoCollectionCrownGsap.astro';
 import ScrollNarrative from '../components/ScrollNarrative.astro';
 import { customCollections } from '../lib/custom-collections';
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
+import { isFaunaSlug } from '../lib/fauna-collection';
 import {
   getPublishableEssays,
   formatCategory,
@@ -44,14 +46,15 @@ const publishableEssays = getPublishableEssays(allEssaysRaw, isProd);
 const publishableCinematicos = allCinematicosRaw.map(item => {
   const data = item.data as any;
   const postDate = data.date ? new Date(data.date).toISOString() : new Date().toISOString();
+  const slug = item.id.replace(/\/index$/, '');
   return {
-    slug: item.id.replace(/\/index$/, ''),
+    slug,
     isCinematicGSAP: true,
     entry: {
-      title: data.title || 'Dossier Cinemático',
-      category: data.category || 'Ensayos Cinemáticos',
+      title: data.title || 'Dossier Documental',
+      category: data.category || (isFaunaSlug(slug) ? 'Historia Natural' : 'Ensayos Cinemáticos'),
       coverImage: data.coverImage || (Array.isArray(data.gallery) && data.gallery.length > 0 ? data.gallery[0] : null),
-      excerpt: data.excerpt || data.dek || 'Investigación documental del archivo TGP.',
+      excerpt: data.excerpt || data.dek || 'Investigación documental · The Great Puzzle Project.',
       date: postDate,
       themeColor: (typeof data.atmosfera === 'object' ? data.atmosfera?.discriminant : data.atmosfera) || 'obsidiana',
       isCinematicGSAP: true,
@@ -116,7 +119,7 @@ const archiveHeroTiles = [
     .map(e => ({
       src: sanitizeImageUrl(typeof e.img === 'object' && (e.img as any)?.src ? (e.img as any).src : (typeof e.img === 'string' ? e.img : '')),
       alt: e.entry.title || e.slug,
-      href: (e as any).href || ((e as any).isNota ? `/notas/${e.slug}/` : (e as any).isCinematicGSAP ? `/ensayos-cinematicos/${e.slug}/` : `/hemeroteca/${e.slug}/`),
+      href: (e as any).href || ((e as any).isNota ? `/notas/${e.slug}/` : `/hemeroteca/${e.slug}/`),
     }))
 ].slice(0, 12);
 
@@ -408,30 +411,34 @@ function createPremierSequences(essays: typeof resolvedEssays) {
           </div>
         </div>
 
-        {/* Lista de Categorías con estructura cinemática: Post #1 Motor Cinemático Auto + 2 Amplias + Individuales 80/20 */}
-        {/* Lista de Categorías con estructura cinemática Premier Unificada */}
+        {/* Lista de Categorías: 1 Visor Grande con TODOS los posts + 1 Visor Chico de Post Destacado (Cero Repetición) */}
         <section class="flex flex-col gap-16 md:gap-24" id="archive-list">
           {allDisplayGroups.map(group => {
             const coverEssay = group.essays[0];
-            const restEssays = group.essays.slice(1);
             const groupHref = group.href || `/colecciones/${group.catKey}/`;
 
-            const crownCards = group.essays.slice(0, 4).map((essay, idx) => {
+            const crownCards = group.essays.map((essay, idx) => {
               const rawImg = essay.img || resolveEssayImage(essay.entry, essay.slug);
               const cleanImg = sanitizeImageUrl(typeof rawImg === 'object' && (rawImg as any)?.src ? (rawImg as any).src : (typeof rawImg === 'string' ? rawImg : ''));
+              const itemHref = (essay as any).href || ((essay as any).isNota ? `/notas/${essay.slug}/` : `/hemeroteca/${essay.slug}/`);
               return {
                 slug: essay.slug,
                 title: essay.entry.title || 'Dossier del Archivo',
                 excerpt: (essay.entry as any).dek || essay.entry.excerpt || '',
                 img: cleanImg,
-                href: (essay as any).href || ((essay as any).isNota ? `/notas/${essay.slug}/` : (essay as any).isCinematicGSAP ? `/ensayos-cinematicos/${essay.slug}/` : `/hemeroteca/${essay.slug}/`),
-                badge: `${group.catLabel} · Expediente 0${idx + 1}`,
+                href: itemHref,
+                badge: `${group.catLabel} · Expediente ${String(idx + 1).padStart(2, '0')}`,
               };
             });
 
+            const featuredCard = crownCards[0];
+            const featuredSeo = featuredCard
+              ? splitSeoEntityTitle(featuredCard.title, featuredCard.slug, featuredCard.excerpt)
+              : null;
+
             return (
-              <div id={`coleccion-${group.catKey}`} class="category-block flex flex-col gap-6" data-category-group={group.catKey}>
-                {/* Showcase de 4 Cards Enormes con Push a la Izquierda + Keywords en Purple + Pantalla Final de 4 Dossieres */}
+              <div id={`coleccion-${group.catKey}`} class="category-block flex flex-col gap-5" data-category-group={group.catKey}>
+                {/* 1. VISOR GRANDE ÚNICO: Recorre TODOS los posteos de la colección */}
                 <ArchivoCollectionCrownGsap
                   catKey={group.catKey}
                   catLabel={group.catLabel}
@@ -440,55 +447,56 @@ function createPremierSequences(essays: typeof resolvedEssays) {
                   cards={crownCards}
                 />
 
-                {/* 2. Resto de la Colección: Tríptico de Revelación en Modo Archivo (Gloock + Ancho Panorámico) */}
-                {restEssays.length > 0 && (() => {
-                  const pool = restEssays.length >= 3 
-                    ? restEssays 
-                    : [...restEssays, coverEssay, ...restEssays].slice(0, 3);
-                  
-                  const triplicoCategoryPosts: TriplicoPost[] = pool.slice(0, 3).map((essay, idx) => ({
-                    title: essay.entry.title || 'Dossier del Archivo',
-                    excerpt: (essay.entry as any).dek || essay.entry.excerpt || '',
-                    img: essay.img || resolveEssayImage(essay.entry, essay.slug),
-                    href: (essay as any).href || ((essay as any).isNota ? `/notas/${essay.slug}/` : (essay as any).isCinematicGSAP ? `/ensayos-cinematicos/${essay.slug}/` : `/hemeroteca/${essay.slug}/`),
-                    badge: `${group.catLabel} · Expediente ${idx + 1}`,
-                  }));
-
-                  const heroEssayCandidate = restEssays.length > 3 ? restEssays[3] : (restEssays[0] || coverEssay);
-                  const triplicoCategoryHero: TriplicoPost = {
-                    title: heroEssayCandidate.entry.title || group.catLabel,
-                    excerpt: (heroEssayCandidate.entry as any).dek || heroEssayCandidate.entry.excerpt || '',
-                    img: heroEssayCandidate.img || resolveEssayImage(heroEssayCandidate.entry, heroEssayCandidate.slug),
-                    href: (heroEssayCandidate as any).href || ((heroEssayCandidate as any).isNota ? `/notas/${heroEssayCandidate.slug}/` : (heroEssayCandidate as any).isCinematicGSAP ? `/ensayos-cinematicos/${heroEssayCandidate.slug}/` : `/hemeroteca/${heroEssayCandidate.slug}/`),
-                    badge: `${group.catLabel} · Registro Principal`,
-                  };
-
-                  return (
-                    <div class="w-full pt-6 sm:pt-8 md:pt-10 pb-6 sm:pb-10 flex flex-col items-center">
-                      {/* CollectionRestTray preservado en codebase y deshabilitado temporalmente en Archivo */}
-                      {/*
-                      <CollectionRestTray
-                        essays={restEssays}
-                        categoryKey={group.catKey}
-                        categoryLabel={group.catLabel}
-                      />
-                      */}
-                      <div class="w-full">
-                        <TriplicoRevelacion
-                          posts={triplicoCategoryPosts}
-                          heroPost={triplicoCategoryHero}
-                          instanceId={`archivo-${group.catKey}`}
-                          variant="archive"
-                          hideHeader={true}
-                          label={`COLECCIÓN ${group.catLabel.toUpperCase()}`}
-                          headline={group.catLabel}
-                          ctaHref={groupHref}
-                          ctaLabel={`Explorar Colección Completa (${group.essays.length})`}
+                {/* 2. VISOR CHICO COMPACTO: Solo el Post Destacado de la colección + Botón Ver Post */}
+                {featuredCard && group.essays.length > 1 && (
+                  <div class="archive-featured-mini-card w-full rounded-2xl border border-white/10 bg-[#111315]/90 p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 shadow-lg transition-all duration-300 hover:border-white/20">
+                    {featuredCard.img && (
+                      <a
+                        href={featuredCard.href}
+                        class="relative w-full sm:w-52 md:w-64 aspect-16/10 rounded-xl overflow-hidden shrink-0 bg-stone-900 block group/feat"
+                      >
+                        <img
+                          src={featuredCard.img}
+                          alt={featuredSeo?.cleanFullTitle || featuredCard.title}
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-full object-cover transition-transform duration-500 group-hover/feat:scale-105"
                         />
-                      </div>
+                      </a>
+                    )}
+
+                    <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                      <span class="archive-featured-kicker font-mono text-[10px] uppercase tracking-[0.32em] text-rust-orange font-bold">
+                        Post Destacado · {group.catLabel}
+                      </span>
+                      <a href={featuredCard.href} class="no-underline group/title">
+                        <h3 class="archive-featured-title font-fraunces font-black text-lg sm:text-xl md:text-2xl text-[#F3EFE6] leading-snug tracking-tight group-hover/title:text-white transition-colors">
+                          {featuredSeo?.entity || featuredCard.title}
+                          {featuredSeo?.hook && (
+                            <span class="archive-featured-hook font-sans font-medium text-sm sm:text-base text-white/75 block mt-0.5">
+                              {featuredSeo.hook}
+                            </span>
+                          )}
+                        </h3>
+                      </a>
+                      {featuredCard.excerpt && (
+                        <p class="archive-featured-desc font-sans text-xs sm:text-sm text-white/65 line-clamp-2 leading-relaxed mt-0.5">
+                          {featuredCard.excerpt}
+                        </p>
+                      )}
                     </div>
-                  );
-                })()}
+
+                    <div class="flex items-center gap-3 shrink-0 w-full sm:w-auto pt-1 sm:pt-0">
+                      <a
+                        href={featuredCard.href}
+                        class="archive-featured-cta inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#F3EFE6] hover:bg-white text-[#0b0c0d] font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] transition-all duration-300 hover:scale-[1.03] active:scale-95 no-underline w-full sm:w-auto"
+                      >
+                        <span>Ver Post</span>
+                        <span>→</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -590,31 +598,11 @@ function createPremierSequences(essays: typeof resolvedEssays) {
       )}
     </div>
 
-    {/* ── INTERLUDIO HERO MONUMENTAL: MARQUEE CLÁSICO (TORRE DE BABEL) & RESPIRO EDITORIAL ── */}
-    <div class="relative w-full mt-24 mb-12">
-      <Marquee
-        title="ARCHIVO GENERAL"
-        subtitle="Registros documentales e investigaciones cartografiadas"
-        imageUrl={archiveCoverUrl}
-        vibeClass="vibe-travel-senses"
-        isH1={false}
-        fontClass="font-gloock font-black gradient-general-h1 glow-metallic-gloock"
-        heightClass="h-[58vh] min-h-120 max-h-145"
-        marginClass="mt-0 mb-0"
-        roundedClass="rounded-none"
-        showSocialInTitle={true}
-        maskBottom={true}
-        fullWidth={true}
-        disableParallax={true}
-      />
-      <CinematicExcerptRest 
-        text="El repositorio del [[tiempo transcurrido]]. **Huellas epistémicas** clasificadas y resguardadas, listas para el escrutinio del alma humana."
-      />
-    </div>
-
-    {/* ── SECCIÓN FINAL: MODE TRAY / COVERFLOW CAROUSEL 3D DE COLECCIONES (FULL WIDTH / EDGE-TO-EDGE) ── */}
+    {/* ── SECCIÓN FINAL: EXPLORADOR 3D DE COLECCIONES (COVERFLOW EDGE-TO-EDGE) ──
+        Los componentes adicionales (TgpHeroTriptych, AppleBentoArchetypes, ScrollNarrative)
+        permanecen preservados y catalogados en src/components/vault-reusable/ */}
     {coverflowPosts.length > 0 && (
-      <section class="mt-20 md:mt-32 w-full bg-transparent relative overflow-hidden">
+      <section class="mt-16 md:mt-24 w-full bg-transparent relative overflow-hidden">
         <CoverflowCarousel 
           client:load 
           posts={coverflowPosts}
@@ -623,44 +611,7 @@ function createPremierSequences(essays: typeof resolvedEssays) {
         />
       </section>
     )}
-
-    {/* ── SHOWCASE CINEMÁTICO: DIAPOSITIVAS DE 3 EN 3 CON POSTS REALES ── */}
-    {triptychRealPosts.length >= 3 && (
-      <div class="w-full mt-20 md:mt-28">
-        <div class="flex flex-col items-center justify-center text-center pb-6 gap-2 w-full max-w-4xl mx-auto">
-          <span class="font-metadata text-[12px] sm:text-xs uppercase tracking-[0.35em] text-rust-orange font-bold">
-            Selección del Archivo
-          </span>
-          <h2 class="text-2xl sm:text-3xl md:text-4xl font-gloock font-black tracking-tight leading-[1.05] gradient-general-h1 uppercase">
-            Hemeroteca Destacada
-          </h2>
-        </div>
-        <TgpHeroTriptych posts={triptychRealPosts} />
-      </div>
-    )}
-
-    {/* ── BENTO ULTRA CINEMÁTICO: EJEMPLAR FINAL ANTES DEL FOOTER ── */}
-    <div class="w-full mt-20 md:mt-28">
-      <div class="flex flex-col items-center justify-center text-center pb-6 gap-2 w-full max-w-4xl mx-auto">
-        <span class="font-metadata text-[12px] sm:text-xs uppercase tracking-[0.35em] text-rust-orange font-bold">
-          Archivo de Arquetipos
-        </span>
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-gloock font-black tracking-tight leading-[1.05] gradient-general-h1 uppercase">
-          Archivo Vivo
-        </h2>
-      </div>
-      <AppleBentoArchetypes
-        badgeLabel="ARCHIVO HISTÓRICO · TGP"
-        tagline="Cada época. Sin fragmentos perdidos. Ahora en el mapa."
-        subtext="Acceso libre y sin registro. Catálogo completo de arqueosemiótica e investigaciones profundas."
-        ctaHref="/colecciones/"
-        ctaLabel="Explorar las Colecciones"
-      />
-    </div>
   </div>
-
-  {/* ─── SECUENCIA NARRATIVA STICKY 300VH (OLMECAS → MOÁI → GÖBEKLI TEPE) ─── */}
-  <ScrollNarrative />
 
   {/* ─── PRE-FOOTER CTA (BOTTOM HERO EDITORIAL) ───────────────────────────── */}
   <section
@@ -727,6 +678,25 @@ function createPremierSequences(essays: typeof resolvedEssays) {
     :global([data-theme='light']) #year-linter-select option {
       background-color: #FFFFFF !important;
       color: #202124 !important;
+    }
+    :global([data-theme='light']) .archive-featured-mini-card {
+      background-color: #F4F6FA !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 2px 10px rgba(32, 33, 36, 0.06) !important;
+    }
+    :global([data-theme='light']) .archive-featured-kicker {
+      color: #1A56DB !important;
+    }
+    :global([data-theme='light']) .archive-featured-title {
+      color: #181A1F !important;
+    }
+    :global([data-theme='light']) .archive-featured-hook,
+    :global([data-theme='light']) .archive-featured-desc {
+      color: #3C4043 !important;
+    }
+    :global([data-theme='light']) .archive-featured-cta {
+      background-color: #1A56DB !important;
+      color: #FFFFFF !important;
     }
   </style>
 

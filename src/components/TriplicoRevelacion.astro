@@ -210,22 +210,28 @@ if (headline.includes('.')) {
                   </span>
                 </div>
 
-                <h1 class="flex flex-col items-start gap-1.5 m-0">
-                  <span
-                    class={`${heroTheme?.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]'} tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.92)] text-balance ${heroTheme ? heroTheme.fontClass : 'font-gloock font-extrabold gradient-steel-titanium'}`}
-                    style={heroTheme ? heroTheme.h1Style : undefined}
-                  >
-                    {heroParts?.entity || cleanedHeroTitle}
-                  </span>
-                  {heroParts?.hook && (
+                <a href={hero.href} class="pointer-events-auto group/herolink flex flex-col items-start gap-1.5 no-underline cursor-pointer">
+                  <h1 class="flex flex-col items-start gap-1.5 m-0">
                     <span
-                      class="font-sans font-semibold text-sm sm:text-base md:text-lg lg:text-[1.18rem] leading-snug tracking-normal normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
-                      style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                      class={`${heroTheme?.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]'} tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.92)] text-balance ${heroTheme ? heroTheme.fontClass : 'font-gloock font-extrabold gradient-steel-titanium'}`}
+                      style={heroTheme ? heroTheme.h1Style : undefined}
                     >
-                      {heroParts.hook}
+                      {heroParts?.entity || cleanedHeroTitle}
                     </span>
-                  )}
-                </h1>
+                    {heroParts?.hook && (
+                      <span
+                        class="font-sans font-semibold text-sm sm:text-base md:text-lg lg:text-[1.18rem] leading-snug tracking-normal normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                        style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                      >
+                        {heroParts.hook}
+                      </span>
+                    )}
+                  </h1>
+                  <span class="mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 group-hover/herolink:bg-white/25 border border-white/25 font-mono text-[9.5px] uppercase tracking-[0.28em] text-white font-bold backdrop-blur-sm transition-all">
+                    <span>Leer Dossier</span>
+                    <span class="group-hover/herolink:translate-x-1 transition-transform">→</span>
+                  </span>
+                </a>
               </div>
             </div>
           </div>
@@ -263,9 +269,9 @@ if (headline.includes('.')) {
                 {/* CTA */}
                 <a
                   href={hero.href}
-                  class="inline-flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.4em] text-rust-orange hover:text-white transition-colors mt-3 font-bold"
+                  class="pointer-events-auto inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/14 hover:bg-white/25 border border-white/25 font-mono text-[9.5px] uppercase tracking-[0.3em] text-white transition-all mt-3 font-bold no-underline backdrop-blur-sm cursor-pointer"
                 >
-                  <span>{isArchive ? 'Acceder al Registro Completo →' : 'Ver Investigación →'}</span>
+                  <span>{isArchive ? 'Acceder al Registro →' : 'Ver Investigación →'}</span>
                 </a>
               </div>
             </div>
@@ -345,22 +351,28 @@ if (headline.includes('.')) {
                     const spotParts = splitSeoEntityTitle(cleanedTitle, post.href, cleanedExcerpt);
                     const spotTheme = resolveShowcaseH1Theme(post.href, spotParts.entity, idx + 1, 'triptico');
                     return (
-                      <h1 class="flex flex-col items-start gap-1.5 m-0">
-                        <span
-                          class={`${spotTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]'} tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.92)] text-balance ${spotTheme.fontClass}`}
-                          style={spotTheme.h1Style}
-                        >
-                          {spotParts.entity}
-                        </span>
-                        {spotParts.hook && (
+                      <a href={post.href} class="pointer-events-auto group/spotlink flex flex-col items-start gap-1.5 no-underline cursor-pointer">
+                        <h1 class="flex flex-col items-start gap-1.5 m-0">
                           <span
-                            class="font-sans font-semibold text-sm sm:text-base md:text-lg lg:text-[1.18rem] leading-snug tracking-normal normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
-                            style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                            class={`${spotTheme.sizeClass || 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] leading-[0.98]'} tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.92)] text-balance ${spotTheme.fontClass}`}
+                            style={spotTheme.h1Style}
                           >
-                            {spotParts.hook}
+                            {spotParts.entity}
                           </span>
-                        )}
-                      </h1>
+                          {spotParts.hook && (
+                            <span
+                              class="font-sans font-semibold text-sm sm:text-base md:text-lg lg:text-[1.18rem] leading-snug tracking-normal normal-case text-balance line-clamp-2 drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                              style="color: #F8FAFC !important; -webkit-text-fill-color: #F8FAFC !important; background-image: none !important;"
+                            >
+                              {spotParts.hook}
+                            </span>
+                          )}
+                        </h1>
+                        <span class="mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 group-hover/spotlink:bg-white/25 border border-white/25 font-mono text-[9.5px] uppercase tracking-[0.28em] text-white font-bold backdrop-blur-sm transition-all">
+                          <span>Leer Dossier</span>
+                          <span class="group-hover/spotlink:translate-x-1 transition-transform">→</span>
+                        </span>
+                      </a>
                     );
                   })()}
                 </div>
@@ -404,10 +416,10 @@ if (headline.includes('.')) {
                     </p>
                   )}
 
-                  {/* CTA en mono rust */}
+                  {/* CTA activo directo */}
                   <a
                     href={post.href}
-                    class="inline-flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.4em] text-rust-orange hover:text-white transition-colors mt-3 font-bold"
+                    class="pointer-events-auto inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/14 hover:bg-white/25 border border-white/25 font-mono text-[9.5px] uppercase tracking-[0.3em] text-white transition-all mt-3 font-bold no-underline backdrop-blur-sm cursor-pointer"
                   >
                     <span>Ver Investigación →</span>
                   </a>

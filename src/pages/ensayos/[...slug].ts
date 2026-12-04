@@ -19,7 +19,7 @@ export const ALL: APIRoute = async ({ params, redirect }) => {
   });
   if (foundCinematic) {
     const target = foundCinematic.id.replace(/\/index$/, '');
-    return redirect(`/ensayos-cinematicos/${target}/`, 302);
+    return redirect(`/hemeroteca/${target}/`, 302);
   }
 
   // 2. ¿Existe en ensayos convencionales de tgp-hemeroteca?
@@ -50,15 +50,18 @@ export const ALL: APIRoute = async ({ params, redirect }) => {
     return s === cleanSlug || cleanSlug.includes(s);
   });
   if (foundGeoref) {
-    return redirect(`/colecciones/arqueosemiotica/${foundGeoref.id.replace(/\/index$/, '')}/`, 302);
+    return redirect(`/hemeroteca/${foundGeoref.id.replace(/\/index$/, '')}/`, 302);
   }
 
-  // 5. Si NO existe en tgp-hemeroteca: REDIRIGIR A LA WEB HERMANA (Alternative)
-  // En dev corre en el puerto 4325; en producción en el host configurado
-  const isDev = import.meta.env.DEV;
-  const sisterBaseUrl = isDev
-    ? 'http://localhost:4325'
-    : (import.meta.env.PUBLIC_TGP_APP_URL || 'https://thegreatpuzzleproject.com').replace(/\/$/, '');
+  const arquetipos = await getCollection('arquetiposGlobales').catch(() => []);
+  const foundArquetipo = arquetipos.find(a => {
+    const s = a.id.replace(/\/index$/, '').toLowerCase();
+    return s === cleanSlug || cleanSlug.includes(s);
+  });
+  if (foundArquetipo) {
+    return redirect(`/hemeroteca/${foundArquetipo.id.replace(/\/index$/, '')}/`, 302);
+  }
 
-  return redirect(`${sisterBaseUrl}/ensayos/${cleanSlug}/`, 302);
+  // 5. Fallback seguro sin bucle infinito de redirección sobre el mismo dominio
+  return redirect('/archivo/', 302);
 };

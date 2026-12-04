@@ -144,7 +144,7 @@ const heroExcerpt = latestCinematicPost?.entry.excerpt || latestCinematicPost?.e
 const rawHeroCover = resolveEssayImage(latestCinematicPost?.entry, latestCinematicPost?.slug);
 const heroCoverImage = isValidImageSrc(rawHeroCover) ? rawHeroCover : '';
 const heroSlug = latestCinematicPost?.slug || '';
-const heroHref = `/ensayos-cinematicos/${heroSlug}`;
+const heroHref = `/hemeroteca/${heroSlug}/`;
 
 const publishableGeorefs = getPublishableEssays(allGeorefsRaw, isProd);
 const publishableArquetipos = getPublishableEssays(allArquetiposRaw, isProd);
@@ -196,7 +196,7 @@ const heroSlides   = publishable.slice(0, HERO_COUNT).map((e, index) => {
     readTime: undefined as string | undefined,
     image: slideImage,
     imagePosition: (e.entry as any).coverImagePosition || (e.entry as any).imagePosition || 'center center',
-    link: (e as any).isCinematicGSAP ? `/ensayos-cinematicos/${e.slug}` : `/hemeroteca/${e.slug}`,
+    link: `/hemeroteca/${e.slug}/`,
     papersLink: undefined, // Deshabilitado globalmente: (e.entry as any).papersSlug ? `/papers/${(e.entry as any).papersSlug}` : undefined,
   };
 });
@@ -212,7 +212,7 @@ const umbralHeroPost: TriplicoPost | undefined = umbralPostEntry ? {
   title: umbralPostEntry.entry.title || 'El umbral de lo irrevocable: Fenomenología del confirmar y publicar',
   excerpt: umbralPostEntry.entry.dek || umbralPostEntry.entry.excerpt || '',
   img: resolveEssayImage(umbralPostEntry.entry, umbralPostEntry.slug),
-  href: `/ensayos-cinematicos/${umbralPostEntry.slug}`,
+  href: `/hemeroteca/${umbralPostEntry.slug}/`,
   badge: 'Ensayos Cinemáticos · Edición Principal',
 } : undefined;
 
@@ -244,7 +244,7 @@ const dossierTriplicoPosts: TriplicoPost[] = dossierInnerCinematics.map((c, idx)
   title: c.entry.title || 'Dossier Cinemático',
   excerpt: c.entry.dek || c.entry.excerpt || '',
   img: resolveEssayImage(c.entry, c.slug),
-  href: `/ensayos-cinematicos/${c.slug}`,
+  href: `/hemeroteca/${c.slug}/`,
   badge: formatCategory(c.entry.category) || `Dossier ${idx + 1}`,
 }));
 
@@ -319,7 +319,7 @@ const archiveTriplicoPosts: TriplicoPost[] = resolvedArchiveRows.map((e, idx) =>
   title: e.entry.title || 'Investigación del Archivo',
   excerpt: e.entry.dek || e.entry.excerpt || '',
   img: e.img || '',
-  href: (e as any).isCinematicGSAP ? `/ensayos-cinematicos/${e.slug}` : `/hemeroteca/${e.slug}`,
+  href: `/hemeroteca/${e.slug}/`,
   badge: formatCategory(e.entry.category) || `Registro ${idx + 1}`,
 }));
 
@@ -348,7 +348,7 @@ const gridItems = publishableCinematicos.map(item => {
     title: item.entry.title || 'Ensayo Cinemático',
     excerpt: cleanExcerpt,
     img: resolveEssayImage(item.entry, item.slug) as string,
-    link: `/ensayos-cinematicos/${item.slug}`,
+    link: `/hemeroteca/${item.slug}/`,
   };
 });
 
@@ -361,7 +361,7 @@ const mubiHomeCinematicItems: MubiCinematicItem[] = publishableCinematicos
       title: item.entry.title || 'Dossier Cinemático',
       excerpt: cleanExcerpt,
       img: resolveEssayImage(item.entry, item.slug) as string,
-      href: `/ensayos-cinematicos/${item.slug}/`,
+      href: `/hemeroteca/${item.slug}/`,
       badge: "DOSSIER CINEMÁTICO",
       category: "Ensayos Cinemáticos",
     };
@@ -447,42 +447,6 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
             ctaLabel="Acceder al Registro Completo"
             variant="archive"
           />
-
-          {/* Pie de Dossier Editorial — Idéntico a modelo Archivo General (§5.4) */}
-          <div class="flex flex-col w-full items-center text-center pt-8 sm:pt-12 md:pt-16">
-            {/* Excerpt con estilo Cartelera de Cine */}
-            {umbralHeroPost.excerpt && (
-              <p class="font-['Proza_Libre'] text-lg sm:text-xl md:text-2xl text-[#EFEBE3]/95 leading-relaxed tracking-[0.01em] max-w-4xl text-center mb-8 sm:mb-12 mx-auto drop-shadow-lg px-4">
-                {umbralHeroPost.excerpt}
-              </p>
-            )}
-
-            {/* Tags de Categorías y Metadatos en color default — separación limpia */}
-            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-['Proza_Libre'] text-xs sm:text-sm uppercase tracking-[0.25em] text-white/50 w-full pt-6 sm:pt-8 border-t border-white/10 mx-auto max-w-xl px-4">
-              <span class="ch-tag">ENSAYOS CINEMÁTICOS</span>
-              <span class="font-bold opacity-40 ch-tag">•</span>
-              <span class="ch-tag">HISTORIA DEL LIBRO</span>
-              <span class="font-bold opacity-40 ch-tag">•</span>
-              <span class="ch-tag">FILOSOFÍA DE LA TÉCNICA</span>
-              <span class="font-bold opacity-40 ch-tag">•</span>
-              <span class="ch-tag text-white/40">2026</span>
-            </div>
-
-            {/* Botón CTA Grande Centrado "VER REGISTRO" con amplio aire y shimmer */}
-            <div class="flex justify-center mt-12 sm:mt-16 md:mt-20 mb-6 sm:mb-10">
-              <a
-                href={umbralHeroPost.href}
-                class="group relative inline-flex items-center justify-center gap-6 px-18 sm:px-26 py-7 sm:py-9 rounded-full bg-transparent border border-[#E3DDD3]/25 text-[#EFEBE3] font-metadata font-bold text-base sm:text-lg md:text-xl uppercase tracking-[0.35em] backdrop-blur-md shadow-[0_0_30px_-5px_rgba(255,255,255,0.05)] hover:bg-[#EFEBE3]/10 hover:border-[#EFEBE3]/50 hover:shadow-[0_0_40px_-5px_rgba(227,221,211,0.2)] hover:scale-[1.02] active:scale-95 transition-all duration-500 overflow-hidden no-underline"
-              >
-                {/* Brillo interno cinemático */}
-                <div class="absolute inset-0 bg-linear-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] pointer-events-none" />
-                <span class="relative z-10">VER REGISTRO</span>
-                <span class="relative z-10 text-base sm:text-lg transition-transform duration-500 group-hover:translate-x-2">
-                  &#9656;
-                </span>
-              </a>
-            </div>
-          </div>
         </section>
       )}
 
@@ -512,18 +476,11 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          RESPIRO EDITORIAL ADN ZENITAL (FULL BLEED ENTRE DUAL BENTO DIURNO Y NOCTURNO)
+          RESPIRO EDITORIAL ADN ZENITAL
       ═══════════════════════════════════════════════════════════════════ */}
       <div id="adn-stream" class="w-screen relative left-1/2 -translate-x-1/2 z-30">
         <AdnBentoGsap instanceId="adn-portal" />
       </div>
-
-      {/* ═══════════════════════════════════════════════════════════════════
-          BLOQUE 3.6: DUAL BENTO DARK EDITION — GALERÍA OBSIDIANA
-      ═══════════════════════════════════════════════════════════════════ */}
-      <section class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col reveal-item">
-        <AppleDualBentoDark />
-      </section>
 
       {/* ═══════════════════════════════════════════════════════════════════
           SECUENCIA DE COLECCIONES DESTACADAS (CADENCIA REGULAR: 1.5 SCROLLS)
@@ -610,87 +567,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       </div>{/* /container-editorial */}
 
       {/* ═══════════════════════════════════════════════════════════════════
-          TRANSICIÓN EDITORIAL: LÍNEA TIPO ARCADA SUTIL + BOTÓN VER MÁS
-      ═══════════════════════════════════════════════════════════════════ */}
-      {gridItems.length > 0 && (
-        <section class="relative z-30 w-full overflow-hidden pt-20 md:pt-28 pb-0 flex flex-col items-center justify-center select-none">
-          
-          {/* Eyebrow & Botón "Ver más" con chevron apuntando hacia abajo */}
-          <div class="relative z-20 flex flex-col items-center gap-3.5 mb-10 md:mb-14 px-4 text-center">
-            <span class="font-metadata text-[10px] sm:text-[11px] uppercase tracking-[0.4em] text-white/50">
-              Selección Especial
-            </span>
-
-            <a
-              id="btn-ver-mas-cinematicos"
-              href="#seccion-ensayos-cinematicos"
-              class="group relative inline-flex items-center gap-3.5 px-8 py-3.5 sm:px-10 sm:py-4 rounded-xl bg-[#E50914] hover:bg-[#b80710] text-white font-cinzel font-bold text-sm sm:text-base tracking-[0.16em] uppercase shadow-[0_0_35px_rgba(229,9,20,0.5)] hover:shadow-[0_0_55px_rgba(229,9,20,0.85)] transition-all duration-300 hover:scale-[1.03] active:scale-95 cursor-pointer no-underline"
-              aria-label="Ver más ensayos cinemáticos"
-            >
-              <span>Ver más</span>
-              {/* Señal hacia abajo: Chevron animado apuntando hacia abajo */}
-              <svg 
-                class="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 group-hover:translate-y-1.5 animate-bounce text-white" 
-                fill="none" 
-                viewBox="0 0 24 24" 
-                stroke="currentColor" 
-                stroke-width="2.5"
-                aria-hidden="true"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </a>
-          </div>
-
-          {/* Línea tipo arcada sutil estilo Netflix con resplandor carmesí */}
-          <div class="relative w-full overflow-hidden leading-none pointer-events-none -mb-px">
-            <svg 
-              viewBox="0 0 1440 90" 
-              fill="none" 
-              preserveAspectRatio="none" 
-              class="w-full h-14 sm:h-20 md:h-28 block drop-shadow-[0_-6px_25px_rgba(229,9,20,0.35)]"
-            >
-              <defs>
-                {/* Gradiente lineal horizontal para el trazo de la arcada */}
-                <linearGradient id="netflix-arc-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#E50914" stop-opacity="0" />
-                  <stop offset="18%" stop-color="#E50914" stop-opacity="0.25" />
-                  <stop offset="40%" stop-color="#FF2A38" stop-opacity="0.9" />
-                  <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.95" />
-                  <stop offset="60%" stop-color="#FF2A38" stop-opacity="0.9" />
-                  <stop offset="82%" stop-color="#E50914" stop-opacity="0.25" />
-                  <stop offset="100%" stop-color="#E50914" stop-opacity="0" />
-                </linearGradient>
-
-                {/* Resplandor ambiental bajo el arco hacia el fondo negro */}
-                <radialGradient id="netflix-arc-glow" cx="50%" cy="0%" r="65%">
-                  <stop offset="0%" stop-color="#E50914" stop-opacity="0.28" />
-                  <stop offset="45%" stop-color="#E50914" stop-opacity="0.08" />
-                  <stop offset="100%" stop-color="#080808" stop-opacity="0" />
-                </radialGradient>
-              </defs>
-
-              {/* Área de resplandor ambiental bajo la curva */}
-              <path 
-                d="M 0,90 Q 720,12 1440,90 L 1440,90 L 0,90 Z" 
-                fill="url(#netflix-arc-glow)" 
-              />
-
-              {/* Trazo sutil de la arcada */}
-              <path 
-                d="M 0,90 Q 720,12 1440,90" 
-                stroke="url(#netflix-arc-stroke)" 
-                stroke-width="3" 
-                stroke-linecap="round"
-              />
-            </svg>
-          </div>
-
-        </section>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════════════
-          BLOQUE FINAL: SHOWCASE CINEMÁTICO MUBI (DEBAJO DE TODO)
+          BLOQUE FINAL: SHOWCASE CINEMÁTICO MUBI
           Bloques rígidos de 3 tarjetas de tamaño amplio con loop infinito GSAP
       ═══════════════════════════════════════════════════════════════════ */}
       {mubiHomeCinematicItems.length > 0 && (

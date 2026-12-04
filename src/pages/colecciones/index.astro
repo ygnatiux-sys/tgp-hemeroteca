@@ -54,7 +54,7 @@ const publishableCinematicos = allCinematicosRaw.map(item => {
       title: data.title || 'Dossier Cinemático',
       category: data.category || (isFaunaSlug(slug) ? 'Historia Natural' : 'Ensayos Cinemáticos'),
       coverImage: data.coverImage || (Array.isArray(data.gallery) && data.gallery.length > 0 ? data.gallery[0] : null),
-      excerpt: data.excerpt || data.dek || 'Experiencia inmersiva GSAP a pantalla completa.',
+      excerpt: data.excerpt || data.dek || 'Investigación documental · The Great Puzzle Project.',
       date: postDate,
       themeColor: (typeof data.atmosfera === 'object' ? data.atmosfera?.discriminant : data.atmosfera) || 'obsidiana',
     }
@@ -156,13 +156,10 @@ const toTriplicoPosts = (col: typeof collections[number] | undefined): TriplicoP
           ? (rawImg as any).src
           : typeof rawImg === 'string' ? rawImg : ''
       );
-      const isCine = Boolean((e as any).isCinematicGSAP || e.entry?.category === 'Ensayos Cinemáticos');
       const isNota = Boolean((e as any).isNota || (e.entry as any)?.isNota || e.entry?.category === 'Notas de Cuaderno');
       const postHref = isNota
         ? `/notas/${e.slug}/`
-        : isCine
-          ? `/ensayos-cinematicos/${e.slug}/`
-          : `/hemeroteca/${e.slug}/`;
+        : `/hemeroteca/${e.slug}/`;
       const parts = splitSeoEntityTitle(e.entry.title, e.slug, (e.entry as any).excerpt);
       return {
         title:   parts.cleanFullTitle,
@@ -229,8 +226,7 @@ const faunaPosts: TriplicoPost[] = publishable
         ? (rawImg as any).src
         : typeof rawImg === 'string' ? rawImg : ''
     );
-    const isCine = Boolean((e as any).isCinematicGSAP);
-    const postHref = isCine ? `/ensayos-cinematicos/${e.slug}/` : `/hemeroteca/${e.slug}/`;
+    const postHref = `/hemeroteca/${e.slug}/`;
     const parts = splitSeoEntityTitle(e.entry.title, e.slug, (e.entry as any).excerpt);
     return {
       title: parts.cleanFullTitle,
@@ -390,7 +386,7 @@ const epigraphMap: Record<string, string> = {
         imageUrl={indexCoverUrl}
         vibeClass="vibe-travel-senses"
         isH1={true}
-        fontClass="font-gloock font-black gradient-general-h1 glow-metallic-gloock"
+        fontClass="font-fraunces font-black text-[#F3EFE6]"
         heightClass="h-[75vh] min-h-140 max-h-190"
         marginClass="mt-0 mb-0"
         roundedClass="rounded-none"
