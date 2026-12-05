@@ -44,7 +44,9 @@ const officialSocialLinks = [
   "https://linkedin.com/in/xavierbenitez",
   "https://www.pinterest.com/thegreatpuzzleproject",
   "https://ygnatiux.tumblr.com",
-  "https://gravatar.com/xavierbeniteztgp"
+  "https://gravatar.com/xavierbeniteztgp",
+  "https://orcid.org/0009-0003-9368-1772",
+  "https://cafecito.app/greatpuzzleproject"
 ];
 
 const globalSchema = {
@@ -95,7 +97,68 @@ const globalSchema = {
         "@id": "https://thegreatpuzzleproject.com/#organization"
       },
       "url": "https://orcid.org/0009-0003-9368-1772",
-      "sameAs": officialSocialLinks
+      "sameAs": officialSocialLinks,
+      "knowsAbout": [
+        "Historia de la Producción Humana de Sentido",
+        "Arqueosemiótica de Soportes Materiales y Simbólicos",
+        "Neurognosis y Cognición Corporizada",
+        "Neurosemiopoiesis",
+        "Neuropoiesis",
+        "Síntesis Evolutiva Extendida (Extended Evolutionary Synthesis)",
+        "Palimpsesto Cultural y Políticas de Archivo",
+        "Historiografía Crítica e Historia de las Ideas"
+      ]
+    },
+    {
+      "@type": "DefinedTerm",
+      "@id": "https://thegreatpuzzleproject.com/#neurosemiopoiesis",
+      "name": "Neurosemiopoiesis",
+      "alternateName": [
+        "Neurosemiopoiesis (TGP)",
+        "Neuropoiesis",
+        "Neurosemiótica Evolutiva"
+      ],
+      "url": "https://thegreatpuzzleproject.com/neurosemiopoiesis/",
+      "description": "Concepto teórico desarrollado por Xavier Benítez en The Great Puzzle Project que define al Homo sapiens como un organismo neurocognitivo estructuralmente semiótico y creador activo de sentido propio, fundamentado en la Síntesis Evolutiva Extendida (EES), la construcción de nicho y la herencia simbólica.",
+      "inDefinedTermSet": {
+        "@type": "DefinedTermSet",
+        "@id": "https://thegreatpuzzleproject.com/#terminologia-tgp",
+        "name": "Marco Teórico y Glosario Epistémico de The Great Puzzle Project",
+        "url": "https://thegreatpuzzleproject.com/neurosemiopoiesis/"
+      },
+      "author": {
+        "@id": "https://thegreatpuzzleproject.com/#xavier-benitez"
+      },
+      "publisher": {
+        "@id": "https://thegreatpuzzleproject.com/#organization"
+      },
+      "isPartOf": {
+        "@type": "CreativeWorkSeries",
+        "name": "Epistemic Archive & Arqueosemiótica (The Great Puzzle Project)",
+        "url": "https://thegreatpuzzleproject.com/archivo/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Extended Evolutionary Synthesis",
+          "sameAs": "https://www.wikidata.org/wiki/Q5421882"
+        },
+        {
+          "@type": "Thing",
+          "name": "Semiotics",
+          "sameAs": "https://www.wikidata.org/wiki/Q8347"
+        },
+        {
+          "@type": "Thing",
+          "name": "Cognitive neuroscience",
+          "sameAs": "https://www.wikidata.org/wiki/Q1138951"
+        },
+        {
+          "@type": "Thing",
+          "name": "Niche construction",
+          "sameAs": "https://www.wikidata.org/wiki/Q1062535"
+        }
+      ]
     },
     {
       "@type": "BreadcrumbList",
@@ -519,6 +582,23 @@ const globalSchema = {
       };
       document.addEventListener('DOMContentLoaded', setupShareBtn);
       document.addEventListener('astro:page-load', setupShareBtn);
+
+      if (!(window as any).__tgpCopyAttributionBound) {
+        (window as any).__tgpCopyAttributionBound = true;
+        document.addEventListener('copy', (event: ClipboardEvent) => {
+          const selection = window.getSelection();
+          if (!selection) return;
+          const text = selection.toString().trim();
+          if (text.length < 120) return;
+          const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+          const sourceUrl = canonicalEl?.href || window.location.href;
+          const attribution = `\n\n— Fuente: Xavier Benítez · The Great Puzzle Project (${sourceUrl})`;
+          if (event.clipboardData) {
+            event.preventDefault();
+            event.clipboardData.setData('text/plain', text + attribution);
+          }
+        });
+      }
     </script>
 
     <!-- Google Translate Widget -->
