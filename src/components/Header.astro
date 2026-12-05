@@ -18,18 +18,18 @@ const { transparentUntilScroll = false } = Astro.props;
   data-transparent-until-scroll={transparentUntilScroll ? "true" : "false"}
 >
   {/* Barra principal comercial (estilo Netflix/HBO): 64px mobile, 76px desktop → WCV */}
-  <div class="w-full h-16 lg:h-19 px-4 md:px-6 lg:px-8 xl:px-12 flex items-center justify-between relative">
+  <div class="w-full h-16 lg:h-19 px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 flex items-center justify-between gap-2 relative">
 
     {/* ── IZQUIERDA: Marca ── */}
-    <div class="flex items-center shrink-0 z-10">
-      <div class="flex items-center gap-2 md:gap-2.5">
+    <div class="flex items-center min-w-0 shrink z-10">
+      <div class="flex items-center gap-1.5 sm:gap-2 md:gap-2.5">
         {/* Logo marca 3 líneas */}
         <a href="/" class="group/brand flex flex-col text-left justify-center select-none" title="Volver al Inicio — The Great Puzzle Project">
-          <span class="brand-wordmark-line font-['Gloock'] font-black text-[13px] md:text-[15px] lg:text-[17px] tracking-wide uppercase leading-none transition-colors gradient-steel-line-1">
+          <span class="brand-wordmark-line font-['Gloock'] font-black text-[11px] sm:text-[13px] md:text-[15px] lg:text-[17px] tracking-wide uppercase leading-none transition-colors gradient-steel-line-1">
             THE GREAT
           </span>
-          <div class="flex items-center gap-1.5 my-0.5">
-            <div class="brand-element w-5 h-5 md:w-6 md:h-6 lg:w-7 lg:h-7 rounded-full border-0 bg-current/5 flex items-center justify-center transition-all duration-300 shrink-0 relative overflow-hidden shadow-md">
+          <div class="flex items-center gap-1 sm:gap-1.5 my-0.5">
+            <div class="brand-element w-4.5 h-4.5 sm:w-5 sm:h-5 md:w-6 md:h-6 lg:w-7 lg:h-7 rounded-full border-0 bg-current/5 flex items-center justify-center transition-all duration-300 shrink-0 relative overflow-hidden shadow-md">
               <img 
                 src="/images/favicon.TGP-64.webp" 
                 alt="The Great Puzzle Project Logo" 
@@ -45,20 +45,20 @@ const { transparentUntilScroll = false } = Astro.props;
                 class="tgp-logo-light hidden w-full h-full object-contain group-hover/brand:scale-[1.06] transition-transform duration-500 img-nativa"
               />
             </div>
-            <span class="brand-wordmark-line font-['Gloock'] font-black text-[13px] md:text-[15px] lg:text-[17px] tracking-wide uppercase leading-none transition-colors gradient-steel-line-2">
+            <span class="brand-wordmark-line font-['Gloock'] font-black text-[11px] sm:text-[13px] md:text-[15px] lg:text-[17px] tracking-wide uppercase leading-none transition-colors gradient-steel-line-2">
               PUZZLE
             </span>
           </div>
-          <span class="brand-wordmark-line font-['Gloock'] font-black text-[13px] md:text-[15px] lg:text-[17px] tracking-wide uppercase leading-none transition-colors gradient-steel-line-3">
+          <span class="brand-wordmark-line font-['Gloock'] font-black text-[11px] sm:text-[13px] md:text-[15px] lg:text-[17px] tracking-wide uppercase leading-none transition-colors gradient-steel-line-3">
             PROJECT
           </span>
         </a>
         
         {/* Separador vertical */}
-        <div class="w-px h-9 md:h-11 bg-white/15 mx-0.5 rounded-full"></div>
+        <div class="hidden min-[390px]:block w-px h-8 sm:h-9 md:h-11 bg-white/15 mx-0.5 rounded-full"></div>
 
         {/* HEMEROTECA — badge */}
-        <a href="/" class="brand-hemeroteca header-subtitle-hemeroteca font-['Gloock'] font-black text-[14px] md:text-[16px] lg:text-[18px] tracking-widest uppercase px-1.5 py-0.5 rounded-md transition-all duration-500 border border-transparent leading-none gradient-steel-line-3" title="Volver al Inicio de la Hemeroteca">
+        <a href="/" class="hidden min-[390px]:inline-block brand-hemeroteca header-subtitle-hemeroteca font-['Gloock'] font-black text-[10px] sm:text-[14px] md:text-[16px] lg:text-[18px] tracking-wider sm:tracking-widest uppercase px-1 sm:px-1.5 py-0.5 rounded-md transition-all duration-500 border border-transparent leading-none gradient-steel-line-3" title="Volver al Inicio de la Hemeroteca">
           HEMEROTECA
         </a>
       </div>
@@ -74,18 +74,17 @@ const { transparentUntilScroll = false } = Astro.props;
       <a href="/about/" class="header-nav-link transition-colors px-2 py-1.5">About</a>
     </nav>
 
-    {/* ── DERECHA: Acciones ── */}
-    {/* Touch targets mínimo 44×44px (WCV) */}
-    <div class="flex items-center gap-1 md:gap-1.5 ml-auto z-10">
+    {/* ── DERECHA: Acciones (Sol/Luna visible siempre en móvil + Buscador + Hamburguesa) ── */}
+    <div class="flex items-center gap-1.5 shrink-0 ml-auto z-10">
       {/* Tema día/noche: visible siempre en móvil y desktop */}
-      <div class="shrink-0"><ThemeToggle /></div>
+      <div class="shrink-0 flex items-center"><ThemeToggle /></div>
       <BuscadorModal client:load />
 
       {/* Botón Hamburguesa — visible solo en móviles y tablets (< lg) */}
       <button
         id="nav-mobile-btn"
         type="button"
-        class="lg:hidden w-11 h-11 md:w-12 md:h-12 min-w-11 min-h-11 rounded-xl border border-white/12 bg-white/4 hover:bg-white/10 active:scale-95 text-[#EFEBE3] flex flex-col items-center justify-center gap-1.25 transition-all duration-300 cursor-pointer"
+        class="lg:hidden w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 min-w-10 min-h-10 rounded-xl border border-white/12 bg-white/4 hover:bg-white/10 active:scale-95 text-[#EFEBE3] flex flex-col items-center justify-center gap-1.25 transition-all duration-300 cursor-pointer"
         aria-label="Alternar menú de navegación"
         aria-expanded="false"
         aria-controls="nav-drawer"

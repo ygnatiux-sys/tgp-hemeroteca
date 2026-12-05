@@ -430,13 +430,13 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
 
     {/* Lienzo / grilla: se desliza sobre el Hero con fondo sólido (--bg-main) */}
     <div id="home-canvas" class="relative z-20 bg-(--bg-main) shadow-[0_-24px_60px_rgba(0,0,0,0.85)]" style="background-color: var(--bg-main, #121413);">
-    <div class="container-editorial max-w-360 mx-auto px-4 md:px-8 lg:px-12 flex flex-col gap-32 md:gap-48 lg:gap-60 pt-20 md:pt-32 pb-28 md:pb-44">
+    <div class="container-editorial max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 flex flex-col gap-12 sm:gap-16 md:gap-20 pt-10 sm:pt-14 md:pt-18 pb-16 sm:pb-24">
 
       {/* ═══════════════════════════════════════════════════════════════════
           BLOQUE 2: DOSSIERES DESTACADOS — TRÍPTICO PANORÁMICO DE REVELACIÓN
       ═══════════════════════════════════════════════════════════════════ */}
       {umbralHeroPost && dossierTriplicoPosts.length > 0 && (
-        <section class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col gap-6 reveal-item">
+        <section class="w-full flex flex-col gap-5 reveal-item">
           <TriplicoRevelacion
             instanceId="dossieres-destacados-home"
             posts={dossierTriplicoPosts}
@@ -455,7 +455,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
           BLOQUE 3: ENSAYOS RECIENTES — GRILLA ESCALONADA A24 / APPLE EDITORIAL
       ═══════════════════════════════════════════════════════════════════ */}
       {resolvedRecent.length > 0 && (
-        <section class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col reveal-item">
+        <section class="w-full flex flex-col reveal-item">
           <A24StaggeredGallery 
             title="Ensayos Recientes"
             eyebrow="Archivo de Ensayos"
@@ -471,7 +471,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       {/* ═══════════════════════════════════════════════════════════════════
           BLOQUE 3.5 (TERCERA POSICIÓN): DUAL BENTO SHOWCASE — APPLE TV 4K STYLE
       ═══════════════════════════════════════════════════════════════════ */}
-      <section class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col reveal-item">
+      <section class="w-full flex flex-col reveal-item">
         <AppleDualBentoMuseum />
       </section>
 
@@ -485,29 +485,29 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       {/* ═══════════════════════════════════════════════════════════════════
           SECUENCIA DE COLECCIONES DESTACADAS (CADENCIA REGULAR: 1.5 SCROLLS)
       ═══════════════════════════════════════════════════════════════════ */}
-      <div class="flex flex-col gap-12 sm:gap-16 md:gap-20 w-full">
+      <div class="flex flex-col gap-10 sm:gap-14 md:gap-16 w-full">
         {/* COLECCIÓN: 'ALTERNATIVE' (HISTORIA PROFUNDA / ARCHIVO NO OFICIAL) */}
-        <div class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col">
+        <div class="w-full flex flex-col">
           <ImaxMax collection="alternative" />
         </div>
 
         {/* SERIE DESTACADA: 'MISTERIOS DEL ÁFRICA' */}
-        <div class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col">
+        <div class="w-full flex flex-col">
           <AfricaSeriesNarrative />
         </div>
 
         {/* COLECCIÓN DESTACADA: 'MEGALITISMO GLOBAL' (HAʻAMONGA ʻA MAUI) */}
-        <div class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col">
+        <div class="w-full flex flex-col">
           <MegalitismoGlobalNarrative />
         </div>
 
         {/* COLECCIÓN DESTACADA: 'AMÉRICA SECRETS' (PUMAPUNKU / OLMECAS / DIQUÍS / MOAIS) */}
-        <div class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col">
+        <div class="w-full flex flex-col">
           <ImaxMax collection="america" />
         </div>
 
         {/* COLECCIÓN DESTACADA: 'ASIA SECRETS' (GUNUNG PADANG) */}
-        <div class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col">
+        <div class="w-full flex flex-col">
           <AsiaSecretsNarrative />
         </div>
       </div>
@@ -516,7 +516,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
           BLOQUE 4: COLECCIONES — BlockCarousel por bloques de 3 (MUBI style)
       ═══════════════════════════════════════════════════════════════════ */}
       {resolvedCollections.length > 0 && (
-        <section class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col">
+        <section class="w-full flex flex-col">
           <BlockCarousel
             eyebrow="Organización Temática"
             heading="Colecciones"
@@ -540,7 +540,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
           BLOQUE 5: ZONA ARCHIVOS (TRÍPTICO DE REVELACIÓN DEL ARCHIVO GENERAL)
       ═══════════════════════════════════════════════════════════════════ */}
       {archiveTriplicoPosts.length > 0 && (
-        <section id="sec-del-archivo" class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col gap-6">
+        <section id="sec-del-archivo" class="w-full flex flex-col gap-5">
           <TriplicoRevelacion
             instanceId="del-archivo-home"
             posts={archiveInnerPosts}
@@ -571,7 +571,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
           Bloques rígidos de 3 tarjetas de tamaño amplio con loop infinito GSAP
       ═══════════════════════════════════════════════════════════════════ */}
       {mubiHomeCinematicItems.length > 0 && (
-        <div id="seccion-ensayos-cinematicos" class="w-screen relative left-1/2 -translate-x-1/2 max-w-430 2xl:max-w-460 px-3 sm:px-6 md:px-8 lg:px-10 flex flex-col z-30">
+        <div id="seccion-ensayos-cinematicos" class="max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 flex flex-col z-30">
           <MubiBlockCinematic
             items={mubiHomeCinematicItems}
             titulo="Colección Cinemática"
@@ -583,7 +583,9 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       {/* ═══════════════════════════════════════════════════════════════════
           SHOWCASE EDITORIAL IMAX: MÁSCARA DE AGAMENÓN & MORFOLOGÍA MONUMENTAL
       ═══════════════════════════════════════════════════════════════════ */}
-      <AppleBentoDueImax />
+      <div class="max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 pt-10 sm:pt-14 md:pt-16">
+        <AppleBentoDueImax />
+      </div>
 
     </div>{/* /#home-canvas */}
   </div>

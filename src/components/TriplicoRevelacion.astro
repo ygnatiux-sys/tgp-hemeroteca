@@ -132,8 +132,8 @@ if (headline.includes('.')) {
   id={`triptico-revelacion-${instanceId}`}
   class:list={[
     "triptico-root w-full select-none",
-    isArchive ? "max-w-none px-0" : "max-w-430 2xl:max-w-460 mx-auto px-2 sm:px-4 md:px-6",
-    hideHeader ? "py-2 sm:py-4 md:py-6" : "py-10 md:py-16"
+    isArchive ? "max-w-none px-0" : "w-full px-0",
+    hideHeader ? "py-1 sm:py-2" : "py-0"
   ]}
   aria-label="Tríptico de Revelación — Colecciones en Rotación"
   data-next-target={nextTargetId}
@@ -435,7 +435,7 @@ if (headline.includes('.')) {
     <!-- ETAPA 3: PANTALLA FINAL CON LAS 3 CARDS JUNTAS (HEREDADO)            -->
     <!-- ═══════════════════════════════════════════════════════════════════ -->
     <div
-      class="triptico-layer-grid absolute inset-0 p-3 sm:p-4 md:p-5 lg:p-6 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 md:gap-5 bg-black opacity-0 pointer-events-none z-30 isolate"
+      class="triptico-layer-grid absolute inset-0 p-3 sm:p-4 md:p-5 lg:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 md:gap-6 bg-black opacity-0 pointer-events-none z-30 isolate"
       style="visibility: hidden; backface-visibility: hidden;"
     >
       {slicedPosts.map((post, i) => {
