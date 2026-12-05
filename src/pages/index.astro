@@ -22,7 +22,7 @@ import ImaxMax from '../components/ImaxMax.astro';
 import AfricaSeriesNarrative from '../components/AfricaSeriesNarrative.astro';
 import MegalitismoGlobalNarrative from '../components/MegalitismoGlobalNarrative.astro';
 import AsiaSecretsNarrative from '../components/AsiaSecretsNarrative.astro';
-import HeroNetflixTgp from '../components/HeroNetflixTgp.astro';
+import HeroSpotifyColecciones from '../components/HeroSpotifyColecciones.astro';
 import AppleDualBentoMuseum from '../components/AppleDualBentoMuseum.astro';
 import AppleDualBentoDark from '../components/AppleDualBentoDark.astro';
 import AppleBentoDueImax from '../components/AppleBentoDueImax.astro';
@@ -369,22 +369,76 @@ const mubiHomeCinematicItems: MubiCinematicItem[] = publishableCinematicos
   })
   .filter(item => typeof item.img === 'string' && item.img.length > 4);
 
-const resolvedCollections = collections.map(c => ({
-  ...c,
-  img: resolveEssayImage(c.coverEssay.entry, c.coverEssay.slug),
+const isWikiOrGeneric = (url: string) =>
+  !url || /wikimedia\.org|wikipedia\.org|upload\.wikimedia/i.test(url);
+
+const getHdImgUrl = (img: any): string => {
+  const raw = typeof img === 'object' && img?.src ? img.src : (typeof img === 'string' ? img : '');
+  return sanitizeImageUrl(raw);
+};
+
+const resolvedCollections = collections.map(c => {
+  const hdEssay =
+    c.essays.find(e => {
+      const u = getHdImgUrl(e.img);
+      return u.length > 4 && !isWikiOrGeneric(u) && /storage\.thegreatpuzzleproject\.com|^\/(assets|_astro|images)\//i.test(u);
+    }) ||
+    c.essays.find(e => {
+      const u = getHdImgUrl(e.img);
+      return u.length > 4 && !isWikiOrGeneric(u);
+    });
+
+  const bestEssay = hdEssay || c.coverEssay;
+  const bestImg = getHdImgUrl(hdEssay ? hdEssay.img : resolveEssayImage(c.coverEssay.entry, c.coverEssay.slug));
+
+  return {
+    ...c,
+    coverEssay: bestEssay,
+    img: bestImg,
+    isHdCover: bestImg.length > 4 && !isWikiOrGeneric(bestImg),
+  };
+});
+
+const hdCollections = resolvedCollections.filter(c => c.isHdCover);
+
+const collectionVisorItems: ItineraryItem[] = hdCollections.map(c => ({
+  id: c.key,
+  title: c.label,
+  category: 'COLECCIÓN',
+  readingTime: `${c.count} ARTÍCULOS`,
+  abstract: c.coverEssay?.entry?.dek || c.coverEssay?.entry?.excerpt || `Archivo temático de ${c.label} con ${c.count} investigaciones documentadas.`,
+  url: `/colecciones/${encodeURIComponent(c.key)}/`,
+  imageUrl: c.img as string,
 }));
 
-const collectionVisorItems: ItineraryItem[] = resolvedCollections
-  .filter(c => c.img && typeof c.img === 'string' && c.img.length > 4)
-  .map(c => ({
-    id: c.key,
-    title: c.label,
-    category: 'COLECCIÓN',
-    readingTime: `${c.count} ARTÍCULOS`,
-    abstract: c.coverEssay?.entry?.dek || c.coverEssay?.entry?.excerpt || `Archivo temático de ${c.label} con ${c.count} investigaciones documentadas.`,
-    url: `/colecciones/${encodeURIComponent(c.key)}/`,
-    imageUrl: c.img as string,
-  }));
+// 12 tarjetas HD seleccionables para el Hero (cada una enlaza directo a su colección)
+const usedHeroImgs = new Set<string>();
+const homeHeroCollectionTiles = hdCollections.map(c => {
+  usedHeroImgs.add(c.img);
+  return {
+    src: c.img,
+    alt: c.label,
+    href: `/colecciones/${encodeURIComponent(c.key)}/`,
+  };
+});
+
+if (homeHeroCollectionTiles.length < 12) {
+  for (const c of hdCollections) {
+    for (const e of c.essays) {
+      if (homeHeroCollectionTiles.length >= 12) break;
+      const u = getHdImgUrl(e.img);
+      if (u.length > 4 && !isWikiOrGeneric(u) && !usedHeroImgs.has(u)) {
+        usedHeroImgs.add(u);
+        homeHeroCollectionTiles.push({
+          src: u,
+          alt: `${c.label} — ${e.entry.title || e.slug}`,
+          href: `/colecciones/${encodeURIComponent(c.key)}/`,
+        });
+      }
+    }
+    if (homeHeroCollectionTiles.length >= 12) break;
+  }
+}
 
 // ─── SECUENCIAS CINE PREMIER PARA ZONA ARCHIVOS (1 HERO FULL + DÚO 60/40) ────
 function createPremierSequences(essays: typeof resolvedArchiveRows) {
@@ -411,19 +465,22 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
   <div class="w-full pb-20">
 
     {/* ═══════════════════════════════════════════════════════════════════════
-        BLOQUE 0: PORTADA DE BIENVENIDA ESTILO NETFLIX LANDING (ADN TGP)
-        CON PRESENTACIÓN CINEMASCOPE INAUGURAL + POLVO ESTELAR PLATINADO
+        BLOQUE 0: PORTADA PRINCIPAL SÍMIL ARCHIVO — CARDS HD SELECCIONABLES POR COLECCIÓN
     ═══════════════════════════════════════════════════════════════════════ */}
-    <div id="portal-netflix" class="w-full relative z-30 bg-[#070709] shadow-[0_25px_60px_rgba(0,0,0,0.9)]">
-      <HeroNetflixTgp
-        align="left"
+    <div id="portal-netflix" class="w-full relative z-30 bg-[#101211]">
+      <HeroSpotifyColecciones
+        isH1={true}
+        titleFont="gloock"
+        tiles={homeHeroCollectionTiles}
+        kicker="HEMEROTECA DIGITAL · ARQUEOSEMIÓTICA Y ENSAYOS"
         titulo="Solo en The Great Puzzle Project"
-        highlightWords="The Great Puzzle Project"
         bajada="La historia no es solo lo que nos pasó. Es lo que hicimos para entender lo que nos pasaba. Conectamos fragmentos de memoria, piedras, relatos y símbolos para comprender cómo la humanidad transforma el caos en significado."
-        ctaText="Comenzar exploración"
-        ctaHref="#tgp-itinerary-hub"
-        secondaryCtaText="Explorar catálogo"
-        secondaryCtaHref="/archivo/"
+        ctaPrimary={{ label: "Comenzar exploración", href: "#tgp-itinerary-hub" }}
+        ctaSecondary={{ label: "Explorar catálogo", href: "/archivo/" }}
+        letraChica={[
+          "Acceso libre al archivo completo de investigaciones.",
+          "Ensayos profundos, dossiers cinemáticos y colecciones temáticas.",
+        ]}
       />
     </div>
 
