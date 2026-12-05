@@ -248,9 +248,9 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
     filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 22px rgba(227, 221, 211, 0.2));
   }
 
-  /* ── Contenedor de Altura Bloqueada: Escala Cinemascope Sin Layout Shift ── */
+  /* ── Contenedor de Altura Bloqueada: Escala Cinemascope Sin Recortes ── */
   .adn-stage-container {
-    height: 220px;
+    height: 190px;
     position: relative;
     width: 100%;
     contain: layout size;
@@ -262,18 +262,18 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
 
   @media (min-width: 640px) {
     .adn-stage-container {
-      height: 260px;
+      height: 240px;
     }
   }
 
   @media (min-width: 1024px) {
     .adn-stage-container {
-      height: 310px;
+      height: 290px;
     }
   }
 
   :global([data-theme='light']) .cinematic-excerpt-rest {
-    background-color: #F4F6FA;
+    background: linear-gradient(180deg, #F4F6FA 0%, #FFFFFF 100%);
     border-color: #E2E8F0;
     box-shadow: 0 12px 32px rgba(24, 26, 31, 0.06);
   }
@@ -294,7 +294,7 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
 
 <section
   id={instanceId}
-  class={`cinematic-excerpt-rest relative w-full min-h-[260px] sm:aspect-21/9 max-h-[400px] rounded-2xl md:rounded-3xl border border-white/10 bg-[#0d0f11] shadow-xl overflow-hidden select-none py-8 sm:py-10 flex flex-col justify-center items-center ${className}`}
+  class={`cinematic-excerpt-rest relative w-full min-h-[230px] sm:aspect-21/9 sm:min-h-[260px] max-h-[380px] rounded-2xl md:rounded-3xl border border-white/10 bg-[#0d0f11] shadow-[0_18px_50px_rgba(0,0,0,0.65)] overflow-hidden select-none py-6 sm:py-8 flex flex-col justify-center items-center ${className}`}
   data-adn-excerpt-root
 >
   <!-- Lienzo de partículas de polvo dorado en suspensión -->
@@ -312,11 +312,11 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
           {idx === 2 ? (
             <div class="conecta-fx-group absolute inset-0 flex items-center justify-center select-none pointer-events-auto">
               <div class="conecta-cnc-wrap relative inline-block">
-                <span class="conecta-ghost block text-[clamp(4.5rem,16.5vw,15rem)] leading-[0.92] tracking-[-0.03em] font-['Gloock',serif] font-black text-white/5 select-none" aria-hidden="true">
+                <span class="conecta-ghost block text-[clamp(3.2rem,9.5vw,7.8rem)] leading-[1.04] py-2 tracking-[-0.03em] font-['Gloock',serif] font-black text-white/5 select-none" aria-hidden="true">
                   {batch.leadWord}
                 </span>
                 <div
-                  class="conecta-revealed conecta-3d-text absolute inset-0 flex items-center justify-center text-center text-[clamp(4.5rem,16.5vw,15rem)] leading-[0.92] tracking-[-0.03em]"
+                  class="conecta-revealed conecta-3d-text absolute inset-0 flex items-center justify-center text-center text-[clamp(3.2rem,9.5vw,7.8rem)] leading-[1.04] py-2 tracking-[-0.03em]"
                   style="clip-path: polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%);"
                 >
                   {batch.leadWord}
@@ -328,7 +328,7 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
             </div>
           ) : (
             <div class="relative w-full h-full flex items-center justify-center select-none pointer-events-auto">
-              <div class="adn-lead-purple absolute inset-0 flex items-center justify-center text-center text-[clamp(4.5rem,16.5vw,15rem)]">
+              <div class="adn-lead-purple absolute inset-0 flex items-center justify-center text-center text-[clamp(3.2rem,9.5vw,7.8rem)] leading-[1.04] py-2">
                 {batch.leadWord}
               </div>
             </div>

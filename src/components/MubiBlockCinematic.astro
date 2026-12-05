@@ -266,7 +266,7 @@ for (let i = 0; i < list.length; i += 3) {
     grid-row: 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
+    gap: 1.25rem;
     width: 100%;
     padding: 0;
     box-sizing: border-box;
@@ -467,7 +467,7 @@ for (let i = 0; i < list.length; i += 3) {
   @media (max-width: 960px) {
     .mubi-block {
       grid-template-columns: repeat(2, 1fr);
-      gap: 1.25rem;
+      gap: 1.5rem;
     }
   }
 
@@ -589,27 +589,57 @@ for (let i = 0; i < list.length; i += 3) {
       viewport.addEventListener("mouseleave", () => autoplayCall?.resume());
     }
 
-    // CONTROLES MANUALES (Next / Prev / Dots)
+    // CONTROLES MANUALES (Next / Prev / Dots + Swipe Táctil con pausa real)
+    let manualResumeCall: gsap.core.DelayedCall | null = null;
+    function pauseForManualReading() {
+      if (autoplayCall) autoplayCall.kill();
+      if (manualResumeCall) manualResumeCall.kill();
+      manualResumeCall = gsap.delayedCall(12, () => runAutoplay());
+    }
+
     nextBtn?.addEventListener("click", () => {
       let next = currentIndex + 1;
       if (next >= blockEls.length) next = 0;
       transitionToBlock(next);
-      runAutoplay();
+      pauseForManualReading();
     });
 
     prevBtn?.addEventListener("click", () => {
       let prev = currentIndex - 1;
       if (prev < 0) prev = blockEls.length - 1;
       transitionToBlock(prev);
-      runAutoplay();
+      pauseForManualReading();
     });
 
     dotEls.forEach((dot, dIdx) => {
       dot.addEventListener("click", () => {
         transitionToBlock(dIdx);
-        runAutoplay();
+        pauseForManualReading();
       });
     });
+
+    if (viewport) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      viewport.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      viewport.addEventListener("touchend", (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          const target = dx < 0
+            ? (currentIndex + 1) % blockEls.length
+            : (currentIndex - 1 + blockEls.length) % blockEls.length;
+          transitionToBlock(target);
+          pauseForManualReading();
+        }
+      }, { passive: true });
+    }
   });
 }
 

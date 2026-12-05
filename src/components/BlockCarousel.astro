@@ -312,9 +312,34 @@ function initBlockCarousel() {
       if (!busy) timer?.resume();
     });
 
-    /* ── Botones manuales ── */
-    btnPrev?.addEventListener("click", () => go(-1));
-    btnNext?.addEventListener("click", () => go( 1));
+    /* ── Botones manuales + Swipe táctil con pausa cómoda de lectura ── */
+    let manualIdle: gsap.core.DelayedCall | null = null;
+    function manualStep(delta: number) {
+      timer?.kill();
+      manualIdle?.kill();
+      go(delta);
+      manualIdle = gsap.delayedCall(12, () => schedule());
+    }
+
+    btnPrev?.addEventListener("click", () => manualStep(-1));
+    btnNext?.addEventListener("click", () => manualStep( 1));
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    root.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    root.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        manualStep(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
 
     /* Arrancar autoplay */
     schedule();

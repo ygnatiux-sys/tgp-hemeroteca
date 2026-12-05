@@ -118,7 +118,7 @@ const part2Words = parseFormattedWords(part2);
 
 <section
   id={id}
-  class="col-epigraph relative w-full min-h-[240px] sm:aspect-21/9 sm:min-h-[260px] max-h-[360px] rounded-2xl md:rounded-3xl border border-white/10 bg-[#0d0f11] shadow-xl overflow-hidden select-none flex flex-col justify-center items-center my-2 sm:my-4"
+  class="col-epigraph relative w-full min-h-[210px] sm:aspect-21/9 sm:min-h-[240px] max-h-[340px] rounded-2xl md:rounded-3xl border border-white/10 bg-[#0d0f11] shadow-[0_18px_50px_rgba(0,0,0,0.65)] overflow-hidden select-none flex flex-col justify-center items-center"
   data-next-target={nextTargetId}
 >
   {/* Sutil viñeta radial interior */}
@@ -174,7 +174,7 @@ const part2Words = parseFormattedWords(part2);
       <span class="font-mono text-xs sm:text-sm uppercase tracking-[0.5em] text-rust-orange font-bold mb-4 opacity-90 drop-shadow-md">
         TAMBIÉN PUEDES EXPLORAR MÁS EN
       </span>
-      <h2 class="ep-collection-title font-serif font-black text-3xl sm:text-5xl md:text-6xl tracking-tight text-center gradient-general-h1 glow-metallic-gloock max-w-[20ch] leading-none">
+      <h2 class="ep-collection-title font-serif font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-center gradient-general-h1 glow-metallic-gloock max-w-[20ch] leading-none">
         {collectionLabel}
       </h2>
     </div>
@@ -187,19 +187,19 @@ const part2Words = parseFormattedWords(part2);
   }
 
   :global([data-theme='light']) .col-epigraph {
-    background-color: #F4F6FA;
+    background: linear-gradient(180deg, #F4F6FA 0%, #FFFFFF 100%);
     border-color: #E2E8F0;
     box-shadow: 0 12px 32px rgba(24, 26, 31, 0.06);
   }
 
   :global([data-theme='light']) .col-epigraph-vignette {
-    background: radial-gradient(ellipse at center, transparent 58%, rgba(226, 232, 240, 0.55) 100%);
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(226, 232, 240, 0.5) 100%);
   }
 
   /* ── Tipografía Gloock BOLD / BLACK ── */
   .epigraph-headline {
     font-family: 'Gloock', serif;
-    font-size: clamp(1.25rem, 2.4vw, 2.15rem);
+    font-size: clamp(1.2rem, 2.35vw, 2.1rem);
     font-weight: 800;
     line-height: 1.25;
     letter-spacing: -0.02em;
@@ -310,60 +310,20 @@ const part2Words = parseFormattedWords(part2);
             { opacity: 0, y: 22, filter: 'blur(12px)', scale: 1.15 },
             { opacity: 1, y: 0, filter: 'blur(0px)', scale: 1, duration: 0.9, stagger: 0.08, ease: 'power2.out' }
           );
-          tl.to({}, { duration: 2.4 }); // Pausa de lectura
-          tl.to(wordsRight, { opacity: 0, y: -16, filter: 'blur(8px)', duration: 0.6, ease: 'power2.in' });
-          tl.to(partRight, { opacity: 0, duration: 0.1 });
+          if (partFull) {
+            tl.to({}, { duration: 2.2 });
+            tl.to(wordsRight, { opacity: 0, y: -16, filter: 'blur(8px)', duration: 0.6, ease: 'power2.in' });
+            tl.to(partRight, { opacity: 0, duration: 0.1 });
+          }
         }
 
-        // ── FASE 3: Transición 'TAMBIÉN PUEDES EXPLORAR MÁS EN' + Nombre ──
+        // ── FASE 3: Cierre Permanente en Reposo (la card NUNCA queda negra vacía, sin auto-scroll invasivo) ──
         if (partFull) {
-          tl.add(() => {
-            // Escuchar si el usuario scrollea manualmente SOLO durante la invitación
-            window.addEventListener('wheel', onInvitationScroll, { passive: true });
-            window.addEventListener('touchmove', onInvitationScroll, { passive: true });
-          });
-
           tl.to(partFull, { opacity: 1, duration: 0.3 });
           tl.fromTo(partFull.children, 
-            { opacity: 0, scale: 0.9, filter: 'blur(16px)' },
-            { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.0, stagger: 0.15, ease: 'power3.out' }
+            { opacity: 0, scale: 0.94, filter: 'blur(12px)' },
+            { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.95, stagger: 0.14, ease: 'power3.out' }
           );
-          tl.to({}, { duration: 2.4 }); // Pausa para contemplar la invitación
-          tl.to(partFull, { opacity: 0, scale: 1.05, filter: 'blur(10px)', duration: 0.8, ease: 'power2.inOut' });
-        }
-
-        // ── FASE 4: Impulso (Push GSAP) Activo hacia la Siguiente Colección ──
-        if (nextTargetId) {
-          tl.to({}, { duration: 0.1 });
-          tl.add(() => {
-            window.removeEventListener('wheel', onInvitationScroll);
-            window.removeEventListener('touchmove', onInvitationScroll);
-
-            // 1. Abortar si la pestaña no está activa
-            if (document.hidden) return;
-
-            // 2. Abortar si el usuario scrolleó manualmente durante la invitación
-            if (userScrolledDuringInvitation) return;
-
-            // 3. Validar si la sección del epígrafe sigue en el campo visual del usuario
-            const rect = section.getBoundingClientRect();
-            const isStillVisible = rect.bottom > 100 && rect.top < window.innerHeight - 50;
-            if (!isStillVisible) return;
-
-            // 4. Debounce de seguridad (evita bucles si el usuario reingresa rápidamente)
-            const lastPushTime = Number(section.dataset.lastPush || 0);
-            const now = Date.now();
-            if (now - lastPushTime < 12000) return;
-            section.dataset.lastPush = String(now);
-
-            // 5. Ejecución garantizada y fluida del Push hacia el target
-            const targetEl = document.getElementById(nextTargetId);
-            if (targetEl) {
-              const yOffset = -32;
-              const yTarget = targetEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
-              window.scrollTo({ top: yTarget, behavior: 'smooth' });
-            }
-          });
         }
       };
 

@@ -312,18 +312,7 @@ function createPremierSequences(essays: typeof resolvedEssays) {
   description="Archivo general y catálogo cronológico de investigaciones, dossiers y ensayos de The Great Puzzle Project."
   image={archiveCoverUrl}
 >
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&family=Fraunces:ital,opsz,wght@0,9..144,900;1,9..144,900&family=Syne:wght@800&family=Unbounded:wght@900&display=swap"
-    media="print"
-    onload="this.media='all'"
-  />
-  <link
-    rel="stylesheet"
-    href="https://api.fontshare.com/v2/css?f[]=clash-display@700&f[]=clash-grotesk@700&display=swap"
-    media="print"
-    onload="this.media='all'"
-  />
+  {/* Fuentes display servidas desde Cloudflare R2 vía fonts.css (sin <link> externos bloqueantes) */}
   {/* ── HERO PRINCIPAL ESTILO SPOTIFY (H1) A FULL BLEED ── */}
   <HeroSpotifyColecciones
     isH1={true}
@@ -460,7 +449,7 @@ function createPremierSequences(essays: typeof resolvedEssays) {
               };
             });
 
-            const featuredCard = crownCards[0];
+            const featuredCard = crownCards.length > 1 ? crownCards[1] : crownCards[0];
             const featuredSeo = featuredCard
               ? splitSeoEntityTitle(featuredCard.title, featuredCard.slug, featuredCard.excerpt)
               : null;

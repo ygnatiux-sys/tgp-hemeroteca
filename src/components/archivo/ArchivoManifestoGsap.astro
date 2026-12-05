@@ -122,11 +122,11 @@ const parsedManifesto = rawManifesto.map((group, gIdx) => {
   /* ── Tipografía Gloock de las frases en escala Cine Premier ── */
   .manifesto-phrase-text {
     font-family: 'Gloock', serif;
-    font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+    font-size: clamp(1.2rem, 2.25vw, 1.95rem);
     font-weight: 800;
-    line-height: 1.32;
+    line-height: 1.3;
     letter-spacing: -0.015em;
-    max-width: 44ch;
+    max-width: 42ch;
     margin-left: auto;
     margin-right: auto;
     text-wrap: balance;
@@ -173,9 +173,9 @@ const parsedManifesto = rawManifesto.map((group, gIdx) => {
     filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 22px rgba(227, 221, 211, 0.2));
   }
 
-  /* ── Contenedores de Altura Bloqueada (Zero Layout Shift) ── */
+  /* ── Contenedores de Altura Bloqueada Cinemascope (Zero Layout Shift) ── */
   .manifesto-stage-container {
-    height: 320px;
+    height: 190px;
     position: relative;
     width: 100%;
     contain: layout size;
@@ -187,14 +187,20 @@ const parsedManifesto = rawManifesto.map((group, gIdx) => {
 
   @media (min-width: 640px) {
     .manifesto-stage-container {
-      height: 350px;
+      height: 235px;
     }
   }
 
   @media (min-width: 1024px) {
     .manifesto-stage-container {
-      height: 380px;
+      height: 280px;
     }
+  }
+
+  :global([data-theme='light']) .cinematic-manifesto-stream {
+    background: linear-gradient(180deg, #F4F6FA 0%, #FFFFFF 100%);
+    border-color: #E2E8F0;
+    box-shadow: 0 12px 32px rgba(24, 26, 31, 0.06);
   }
 
   .manifesto-group-item {
@@ -238,27 +244,27 @@ const parsedManifesto = rawManifesto.map((group, gIdx) => {
   }
 </style>
 
-<section
-  id={instanceId}
-  class={`cinematic-manifesto-stream relative w-full bg-(--bg-main) overflow-hidden select-none py-16 sm:py-24 md:py-28 flex flex-col justify-center items-center ${className}`}
-  style="background-color: var(--bg-main, #121413);"
-  data-manifesto-root
->
-  <!-- Lienzo de partículas de polvo dorado en suspensión -->
-  <canvas class="manifesto-dust-canvas absolute inset-0 z-0 pointer-events-none" id={`${instanceId}-canvas`}></canvas>
+<div class="w-full max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 pt-8 sm:pt-10 pb-2">
+  <section
+    id={instanceId}
+    class={`cinematic-manifesto-stream relative w-full min-h-[225px] sm:aspect-21/9 sm:min-h-[255px] max-h-[360px] rounded-2xl md:rounded-3xl border border-white/10 bg-[#0d0f11] shadow-[0_18px_50px_rgba(0,0,0,0.65)] overflow-hidden select-none py-6 sm:py-8 flex flex-col justify-center items-center ${className}`}
+    data-manifesto-root
+  >
+    <!-- Lienzo de partículas de polvo dorado en suspensión -->
+    <canvas class="manifesto-dust-canvas absolute inset-0 z-0 pointer-events-none" id={`${instanceId}-canvas`}></canvas>
 
-  <!-- Contenedor central con altura bloqueada (Zero Layout Shift) -->
-  <div class="manifesto-content relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 text-center">
-    <div class="manifesto-stage-container">
-      {parsedManifesto.map((group, gIdx) => (
-        <div
-          class="manifesto-group-item"
-          data-group-index={gIdx}
-        >
-          <!-- 1. Palabra capital rectora destacada en púrpura monumental Cinemax H1 (centrada absoluta) -->
-          <div class="manifesto-lead-purple absolute inset-0 flex items-center justify-center text-center text-6xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] select-none">
-            {group.leadWord}
-          </div>
+    <!-- Contenedor central con altura bloqueada (Zero Layout Shift) -->
+    <div class="manifesto-content relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 text-center">
+      <div class="manifesto-stage-container">
+        {parsedManifesto.map((group, gIdx) => (
+          <div
+            class="manifesto-group-item"
+            data-group-index={gIdx}
+          >
+            <!-- 1. Palabra capital rectora destacada en escala Cinemascope sin recortes -->
+            <div class="manifesto-lead-purple absolute inset-0 flex items-center justify-center text-center text-4xl sm:text-6xl md:text-7xl lg:text-[5.8rem] leading-[1.05] py-2 select-none">
+              {group.leadWord}
+            </div>
 
           <!-- 2. Viewport de frases centradas absolutas -->
           <div class="manifesto-phrase-viewport">
@@ -290,7 +296,8 @@ const parsedManifesto = rawManifesto.map((group, gIdx) => {
       ))}
     </div>
   </div>
-</section>
+  </section>
+</div>
 
 <!-- Script de Polvo Dorado y GSAP Timeline para la secuencia extendida -->
 <script>
@@ -440,12 +447,13 @@ const parsedManifesto = rawManifesto.map((group, gIdx) => {
           const lead = g.querySelector<HTMLElement>(".manifesto-lead-purple");
           const phrases = g.querySelectorAll<HTMLElement>(".manifesto-phrase-layer");
           if (lead) {
-            lead.style.opacity = idx === 0 ? "1" : "0";
-            lead.style.visibility = idx === 0 ? "visible" : "hidden";
+            lead.style.opacity = "0";
+            lead.style.visibility = "hidden";
           }
-          phrases.forEach((p) => {
-            p.style.opacity = "0";
-            p.style.visibility = "hidden";
+          phrases.forEach((p, pIdx) => {
+            const showFirst = idx === 0 && pIdx === 0;
+            p.style.opacity = showFirst ? "1" : "0";
+            p.style.visibility = showFirst ? "visible" : "hidden";
           });
         });
         dustEffect?.start();

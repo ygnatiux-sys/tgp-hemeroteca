@@ -14,6 +14,8 @@
  * - Emulación de Marca TGP: Firma institucional "THE GREAT PUZZLE PROJECT" en la base.
  */
 import { resolveR2ImageUrl } from '../lib/content-filter';
+import { splitSeoEntityTitle } from '../lib/seo-entity-titles';
+import { resolveShowcaseH1Theme } from '../lib/ooparts-catalog';
 
 interface ShowcaseItem {
   id: string;
@@ -363,17 +365,25 @@ const nextCategory = mockCategories[1]; // Historia Profunda
             </div>
           )}
 
-          <!-- Bloque de Título y Bajada anclado en la base -->
-          <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 md:p-5 z-10 flex flex-col justify-end pointer-events-none">
-            <h3 class="font-sans text-xs sm:text-sm md:text-base font-extrabold tracking-tight uppercase line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]" style="color: #FFFFFF !important;">
-              {post.title}
-            </h3>
-            {post.dek && (
-              <p class="hidden sm:block text-[11px] md:text-xs font-sans line-clamp-1 mt-1 font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]" style="color: rgba(241, 245, 249, 0.92) !important;">
-                {post.dek}
-              </p>
-            )}
-          </div>
+          <!-- Bloque de Título y Bajada anclado en la base (SEO Entity-First + Fuentes R2) -->
+          {(() => {
+            const seo = splitSeoEntityTitle(post.title, post.id, post.dek);
+            const theme = resolveShowcaseH1Theme(post.href, seo.entity, 0, 'triptico');
+            return (
+              <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 md:p-5 z-10 flex flex-col justify-end pointer-events-none">
+                <h3 class="flex flex-col items-start gap-0.5 m-0">
+                  <span class={`text-xs sm:text-sm md:text-[1.02rem] leading-tight line-clamp-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] ${theme.fontClass}`} style="color: #FFFFFF !important;">
+                    {seo.entity}
+                  </span>
+                  {(seo.hook || post.dek) && (
+                    <span class="hidden sm:block text-[11px] md:text-xs font-sans font-medium normal-case line-clamp-1 mt-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]" style="color: rgba(241, 245, 249, 0.92) !important;">
+                      {seo.hook || post.dek}
+                    </span>
+                  )}
+                </h3>
+              </div>
+            );
+          })()}
         </a>
       ))}
     </div>

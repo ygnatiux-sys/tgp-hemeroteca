@@ -689,27 +689,6 @@ const safeSlides = (slides.length > 0 ? slides : []).slice(0, maxSlides);
         root.addEventListener("pointerup", onPointerUp);
         root.addEventListener("pointercancel", onPointerCancel);
 
-        // Respaldo táctil nativo para scroll de dedos en celulares (sin bloquear scroll vertical)
-        let touchStartX = 0;
-        let touchStartY = 0;
-        const onTouchStartSwipe = (e: TouchEvent) => {
-          if (e.touches.length !== 1) return;
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
-        };
-        const onTouchEndSwipe = (e: TouchEvent) => {
-          if (e.changedTouches.length !== 1) return;
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          const dy = e.changedTouches[0].clientY - touchStartY;
-          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            pauseAuto();
-            goTo(dx < 0 ? (current + 1) % total : (current - 1 + total) % total);
-            resumeAuto();
-          }
-        };
-        root.addEventListener("touchstart", onTouchStartSwipe, { passive: true });
-        root.addEventListener("touchend", onTouchEndSwipe, { passive: true });
-
         /* ── Teclado (solo responde si este root está visible) ── */
         const onKey = (e: KeyboardEvent) => {
           if (!root.isConnected || root.offsetParent === null) return;

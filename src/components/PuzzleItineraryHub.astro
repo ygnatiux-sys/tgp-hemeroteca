@@ -29,8 +29,8 @@ interface Props {
 }
 
 const {
-  sectionKicker = 'COLECCIONES DEL ARCHIVO',
-  maxItems = 8,
+  sectionKicker = 'VISOR DE COLECCIONES',
+  maxItems = 12,
   customItems,
   ctaText = 'Explorar Colección',
 } = Astro.props;
@@ -134,7 +134,7 @@ const fallbackPosts: ItineraryItem[] = [
 ];
 
 const items = posts.length >= 3 ? posts : fallbackPosts;
-const uniqueCategories = ['TODOS', ...Array.from(new Set(items.map((p) => p.category))).slice(0, 4)];
+const uniqueCategories = ['TODAS', ...Array.from(new Set(items.map((p) => p.category))).slice(0, 5)];
 const initialItem = items[0];
 ---
 
@@ -161,38 +161,38 @@ const initialItem = items[0];
       </div>
     ))}
 
-    <!-- Fotografía full-bleed limpia, sin scrims ni velos oscuros -->
-    <div class="film-grain-overlay absolute inset-0 z-20 opacity-[0.03] mix-blend-overlay"></div>
+    <!-- Fotografía full-bleed 100% limpia y nítida (cero scrim ni sombra global sobre la imagen) -->
+    <div class="film-grain-overlay absolute inset-0 z-20 opacity-[0.025] mix-blend-overlay"></div>
   </div>
 
   <!-- CAPA 1: Contenido Editorial + Carril Inferior -->
-  <div class="relative z-30 w-full max-w-400 mx-auto px-6 sm:px-12 lg:px-16 pt-28 pb-10 flex flex-col justify-end gap-10">
-    <!-- Bloque Editorial (Tercio inferior izquierdo) -->
-    <div id="itinerary-editorial-block" class="max-w-2xl">
-      <div class="flex items-center gap-3 mb-4">
+  <div class="relative z-30 w-full max-w-430 2xl:max-w-460 mx-auto px-4 sm:px-8 lg:px-10 pt-24 pb-8 sm:pb-10 flex flex-col justify-end gap-6 sm:gap-8">
+    <!-- Placa editorial compacta localizada: garantiza legibilidad perfecta sobre fondos claros u oscuros sin oscurecer la foto -->
+    <div id="itinerary-editorial-block" class="max-w-xl rounded-2xl bg-black/48 backdrop-blur-md border border-white/14 p-5 sm:p-6 md:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
+      <div class="flex items-center gap-2.5 mb-2.5">
         <span class="w-1.5 h-1.5 rounded-full bg-[#E4B04A]"></span>
-        <span class="text-[10px] font-mono tracking-[0.35em] uppercase text-white/50">
+        <span class="text-[10px] font-mono tracking-[0.32em] uppercase text-white/80">
           {sectionKicker}
         </span>
       </div>
 
       <p
         id="itinerary-meta"
-        class="text-xs font-mono tracking-[0.28em] uppercase text-[#E4B04A] mb-3"
+        class="text-[11px] font-mono tracking-[0.26em] uppercase text-[#FCD34D] mb-2"
       >
-        {String(1).padStart(2, '0')} · {initialItem.category} · {initialItem.readingTime}
+        01 · {initialItem.category} · {initialItem.readingTime}
       </p>
 
       <h2
         id="itinerary-title"
-        class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] tracking-tight mb-4"
+        class="font-['Fraunces',serif] text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-[1.04] tracking-tight mb-3"
       >
         {initialItem.title}
       </h2>
 
       <p
         id="itinerary-abstract"
-        class="text-sm sm:text-base text-[#E5E2D9]/90 leading-relaxed line-clamp-2 mb-7 max-w-xl"
+        class="text-xs sm:text-sm md:text-[15px] text-white/90 leading-relaxed line-clamp-2 mb-5 max-w-lg"
       >
         {initialItem.abstract}
       </p>
@@ -201,7 +201,7 @@ const initialItem = items[0];
         <a
           id="itinerary-cta"
           href={initialItem.url}
-          class="group inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/10 hover:bg-[#E4B04A]/25 backdrop-blur-md border border-[#E4B04A]/55 hover:border-[#E4B04A] text-[11px] font-mono tracking-[0.25em] uppercase text-white transition-all duration-300"
+          class="group inline-flex items-center gap-3 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white/14 hover:bg-[#E4B04A] backdrop-blur-md border border-[#E4B04A]/65 hover:border-[#E4B04A] text-[10.5px] sm:text-[11px] font-mono font-bold tracking-[0.22em] uppercase text-white hover:text-[#0c0d0d] transition-all duration-300"
         >
           <span>{ctaText}</span>
           <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -210,19 +210,19 @@ const initialItem = items[0];
     </div>
 
     <!-- Zona Inferior: Filtros + Carril Panorámico 16:9 -->
-    <div class="w-full space-y-4">
-      <!-- Filtros de Categoría -->
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-2 sm:gap-5" role="tablist" aria-label="Filtrar por categoría">
+    <div class="w-full space-y-3 rounded-2xl bg-black/38 backdrop-blur-md border border-white/12 px-4 py-3.5 sm:px-5 sm:py-4">
+      <!-- Filtros de Categoría + Flechas visibles en móvil y desktop -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-5" role="tablist" aria-label="Filtrar por eje temático">
           {uniqueCategories.map((cat, idx) => (
             <button
               type="button"
               role="tab"
               aria-selected={idx === 0 ? 'true' : 'false'}
-              class={`itinerary-filter-btn text-[10px] sm:text-[11px] font-mono tracking-[0.25em] uppercase pb-1.5 transition-all duration-300 border-b cursor-pointer ${
+              class={`itinerary-filter-btn text-[10px] sm:text-[11px] font-mono tracking-[0.22em] uppercase pb-1 transition-all duration-300 border-b cursor-pointer ${
                 idx === 0
-                  ? 'text-white border-[#E4B04A]'
-                  : 'text-white/45 border-transparent hover:text-white/80'
+                  ? 'text-white border-[#E4B04A] font-bold'
+                  : 'text-white/70 border-transparent hover:text-white'
               }`}
               data-category={cat}
             >
@@ -231,21 +231,21 @@ const initialItem = items[0];
           ))}
         </div>
 
-        <!-- Controles sutiles de desplazamiento del carril (visibles en móvil y desktop) -->
-        <div class="flex items-center gap-2">
+        <!-- Controles manuales de desplazamiento del carril (visibles en celular y desktop) -->
+        <div class="flex items-center gap-2 ml-auto">
           <button
             id="itinerary-prev-btn"
             type="button"
-            class="w-8 h-8 rounded-full border border-white/15 bg-black/40 hover:border-[#E4B04A]/60 text-white/70 hover:text-white flex items-center justify-center text-xs transition-all cursor-pointer"
-            aria-label="Ensayo anterior"
+            class="w-9 h-9 rounded-full border border-white/25 bg-black/55 hover:border-[#E4B04A] text-white flex items-center justify-center text-xs transition-all cursor-pointer"
+            aria-label="Colección anterior"
           >
             ←
           </button>
           <button
             id="itinerary-next-btn"
             type="button"
-            class="w-8 h-8 rounded-full border border-white/15 bg-black/40 hover:border-[#E4B04A]/60 text-white/70 hover:text-white flex items-center justify-center text-xs transition-all cursor-pointer"
-            aria-label="Ensayo siguiente"
+            class="w-9 h-9 rounded-full border border-white/25 bg-black/55 hover:border-[#E4B04A] text-white flex items-center justify-center text-xs transition-all cursor-pointer"
+            aria-label="Colección siguiente"
           >
             →
           </button>
@@ -439,14 +439,15 @@ const initialItem = items[0];
     // Filtros por categoría
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const selectedCat = btn.dataset.category || 'TODOS';
+        const selectedCat = btn.dataset.category || 'TODAS';
 
         filterBtns.forEach((b) => {
           const active = b === btn;
           b.setAttribute('aria-selected', active ? 'true' : 'false');
           b.classList.toggle('text-white', active);
           b.classList.toggle('border-[#E4B04A]', active);
-          b.classList.toggle('text-white/45', !active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('text-white/70', !active);
           b.classList.toggle('border-transparent', !active);
         });
 
@@ -455,7 +456,7 @@ const initialItem = items[0];
 
         thumbs.forEach((thumb) => {
           const idx = Number(thumb.dataset.index);
-          const matches = selectedCat === 'TODOS' || thumb.dataset.category === selectedCat;
+          const matches = selectedCat === 'TODAS' || selectedCat === 'TODOS' || thumb.dataset.category === selectedCat;
           thumb.classList.toggle('hidden', !matches);
           if (matches) {
             if (firstVisibleIndex === null) firstVisibleIndex = idx;
@@ -478,16 +479,7 @@ const initialItem = items[0];
       activateSlide(Number(visible[nextPos].dataset.index));
     }
 
-    prevBtn?.addEventListener('click', () => {
-      pauseAutoplayTemporarily();
-      stepVisible(-1);
-    });
-    nextBtn?.addEventListener('click', () => {
-      pauseAutoplayTemporarily();
-      stepVisible(1);
-    });
-
-    // Autoplay suave cuando no hay interacción manual; pausa al interactuar y retoma tras 8s
+    // Autoplay suave cuando no hay interacción manual; pausa al interactuar y retoma tras 10s
     let autoplayTimer: ReturnType<typeof setInterval> | null = null;
     let resumeTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -498,7 +490,7 @@ const initialItem = items[0];
       }, 5500);
     }
 
-    function pauseAutoplayTemporarily() {
+    function pauseAutoplayForManualControl() {
       if (autoplayTimer) {
         clearInterval(autoplayTimer);
         autoplayTimer = null;
@@ -506,12 +498,43 @@ const initialItem = items[0];
       if (resumeTimer) clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => {
         startAutoplay();
-      }, 8000);
+      }, 10000);
     }
 
+    prevBtn?.addEventListener('click', () => {
+      pauseAutoplayForManualControl();
+      stepVisible(-1);
+    });
+    nextBtn?.addEventListener('click', () => {
+      pauseAutoplayForManualControl();
+      stepVisible(1);
+    });
+
     const railEl = document.getElementById('itinerary-rail');
-    railEl?.addEventListener('scroll', () => pauseAutoplayTemporarily(), { passive: true });
-    railEl?.addEventListener('touchstart', () => pauseAutoplayTemporarily(), { passive: true });
+    railEl?.addEventListener('scroll', () => pauseAutoplayForManualControl(), { passive: true });
+    railEl?.addEventListener('touchstart', () => pauseAutoplayForManualControl(), { passive: true });
+
+    // Swipe horizontal táctil también sobre el escenario superior en celulares
+    let stageTouchX = 0;
+    let stageTouchY = 0;
+    root.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      if (railEl && railEl.contains(e.target as Node)) return;
+      stageTouchX = e.touches[0].clientX;
+      stageTouchY = e.touches[0].clientY;
+    }, { passive: true });
+
+    root.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length !== 1) return;
+      if (railEl && railEl.contains(e.target as Node)) return;
+      const dx = e.changedTouches[0].clientX - stageTouchX;
+      const dy = e.changedTouches[0].clientY - stageTouchY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        pauseAutoplayForManualControl();
+        stepVisible(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
     root.addEventListener('mouseenter', () => {
       if (autoplayTimer) {
         clearInterval(autoplayTimer);
@@ -523,10 +546,10 @@ const initialItem = items[0];
     });
 
     thumbs.forEach((thumb) => {
-      thumb.addEventListener('click', () => pauseAutoplayTemporarily());
+      thumb.addEventListener('click', () => pauseAutoplayForManualControl());
     });
     filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => pauseAutoplayTemporarily());
+      btn.addEventListener('click', () => pauseAutoplayForManualControl());
     });
 
     startAutoplay();
@@ -544,7 +567,7 @@ const initialItem = items[0];
       if (!isFocusedWithin && !isInPrimaryViewport) return;
 
       e.preventDefault();
-      pauseAutoplayTemporarily();
+      pauseAutoplayForManualControl();
       stepVisible(e.key === 'ArrowRight' ? 1 : -1);
     };
 

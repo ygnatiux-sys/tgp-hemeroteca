@@ -29,6 +29,7 @@ import AppleBentoDueImax from '../components/AppleBentoDueImax.astro';
 import AdnBentoGsap from '../components/home/AdnBentoGsap.astro';
 import PuzzleItineraryHub, { type ItineraryItem } from '../components/PuzzleItineraryHub.astro';
 import CinematicExcerptRest from '../components/CinematicExcerptRest.astro';
+import { getCuratedHdCollections } from '../lib/curated-collections-hd';
 import { OOPART_ITEMS } from '../lib/ooparts-catalog';
 import {
   type EssayEntry,
@@ -369,76 +370,10 @@ const mubiHomeCinematicItems: MubiCinematicItem[] = publishableCinematicos
   })
   .filter(item => typeof item.img === 'string' && item.img.length > 4);
 
-const isWikiOrGeneric = (url: string) =>
-  !url || /wikimedia\.org|wikipedia\.org|upload\.wikimedia/i.test(url);
-
-const getHdImgUrl = (img: any): string => {
-  const raw = typeof img === 'object' && img?.src ? img.src : (typeof img === 'string' ? img : '');
-  return sanitizeImageUrl(raw);
-};
-
-const resolvedCollections = collections.map(c => {
-  const hdEssay =
-    c.essays.find(e => {
-      const u = getHdImgUrl(e.img);
-      return u.length > 4 && !isWikiOrGeneric(u) && /storage\.thegreatpuzzleproject\.com|^\/(assets|_astro|images)\//i.test(u);
-    }) ||
-    c.essays.find(e => {
-      const u = getHdImgUrl(e.img);
-      return u.length > 4 && !isWikiOrGeneric(u);
-    });
-
-  const bestEssay = hdEssay || c.coverEssay;
-  const bestImg = getHdImgUrl(hdEssay ? hdEssay.img : resolveEssayImage(c.coverEssay.entry, c.coverEssay.slug));
-
-  return {
-    ...c,
-    coverEssay: bestEssay,
-    img: bestImg,
-    isHdCover: bestImg.length > 4 && !isWikiOrGeneric(bestImg),
-  };
-});
-
-const hdCollections = resolvedCollections.filter(c => c.isHdCover);
-
-const collectionVisorItems: ItineraryItem[] = hdCollections.map(c => ({
-  id: c.key,
-  title: c.label,
-  category: 'COLECCIÓN',
-  readingTime: `${c.count} ARTÍCULOS`,
-  abstract: c.coverEssay?.entry?.dek || c.coverEssay?.entry?.excerpt || `Archivo temático de ${c.label} con ${c.count} investigaciones documentadas.`,
-  url: `/colecciones/${encodeURIComponent(c.key)}/`,
-  imageUrl: c.img as string,
+const resolvedCollections = collections.map(c => ({
+  ...c,
+  img: resolveEssayImage(c.coverEssay.entry, c.coverEssay.slug),
 }));
-
-// 12 tarjetas HD seleccionables para el Hero (cada una enlaza directo a su colección)
-const usedHeroImgs = new Set<string>();
-const homeHeroCollectionTiles = hdCollections.map(c => {
-  usedHeroImgs.add(c.img);
-  return {
-    src: c.img,
-    alt: c.label,
-    href: `/colecciones/${encodeURIComponent(c.key)}/`,
-  };
-});
-
-if (homeHeroCollectionTiles.length < 12) {
-  for (const c of hdCollections) {
-    for (const e of c.essays) {
-      if (homeHeroCollectionTiles.length >= 12) break;
-      const u = getHdImgUrl(e.img);
-      if (u.length > 4 && !isWikiOrGeneric(u) && !usedHeroImgs.has(u)) {
-        usedHeroImgs.add(u);
-        homeHeroCollectionTiles.push({
-          src: u,
-          alt: `${c.label} — ${e.entry.title || e.slug}`,
-          href: `/colecciones/${encodeURIComponent(c.key)}/`,
-        });
-      }
-    }
-    if (homeHeroCollectionTiles.length >= 12) break;
-  }
-}
 
 // ─── SECUENCIAS CINE PREMIER PARA ZONA ARCHIVOS (1 HERO FULL + DÚO 60/40) ────
 function createPremierSequences(essays: typeof resolvedArchiveRows) {
@@ -452,6 +387,26 @@ function createPremierSequences(essays: typeof resolvedArchiveRows) {
   return sequences;
 }
 const archiveSequences = createPremierSequences(resolvedArchiveRows);
+
+// ─── COLECCIONES CURADAS EN HD (Hero seleccionable + Visor full-bleed) ───────────────────
+const collectionCounts: Record<string, number> = Object.fromEntries(collections.map(c => [c.key, c.count]));
+const curatedCollections = getCuratedHdCollections(collectionCounts);
+
+const homeHeroCollectionTiles = curatedCollections.map(c => ({
+  src: c.imageUrl,
+  alt: c.title,
+  href: c.url,
+}));
+
+const collectionVisorItems: ItineraryItem[] = curatedCollections.map(c => ({
+  id: c.id,
+  title: c.title,
+  category: c.axis,
+  readingTime: c.countLabel,
+  abstract: c.abstract,
+  url: c.url,
+  imageUrl: c.imageUrl,
+}));
 ---
 
 <Layout
@@ -465,7 +420,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
   <div class="w-full pb-20">
 
     {/* ═══════════════════════════════════════════════════════════════════════
-        BLOQUE 0: PORTADA PRINCIPAL SÍMIL ARCHIVO — CARDS HD SELECCIONABLES POR COLECCIÓN
+        BLOQUE 0: PORTADA SÍMIL ARCHIVO — 12 COVERS HD CURADAS, CADA UNA LLEVA A SU COLECCIÓN
     ═══════════════════════════════════════════════════════════════════════ */}
     <div id="portal-netflix" class="w-full relative z-30 bg-[#101211]">
       <HeroSpotifyColecciones
@@ -485,7 +440,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
     </div>
 
     {/* ═══════════════════════════════════════════════════════════════════════
-        BLOQUE 0.5 (ÚNICO FULL-BLEED): VISOR DE COLECCIONES (SIN SCRIM NI SOMBRAS)
+        BLOQUE 0.5: ÚNICO VISOR FULL-BLEED DE COLECCIONES (foto limpia, scroll, sliders y auto)
     ═══════════════════════════════════════════════════════════════════════ */}
     <PuzzleItineraryHub
       sectionKicker="VISOR DE COLECCIONES"
@@ -494,9 +449,9 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       ctaText="Explorar Colección"
     />
 
-    {/* Lienzo / grilla: se desliza sobre el Hero con fondo sólido (--bg-main) */}
-    <div id="home-canvas" class="relative z-20 bg-(--bg-main) shadow-[0_-24px_60px_rgba(0,0,0,0.85)]" style="background-color: var(--bg-main, #121413);">
-    <div class="container-editorial max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 flex flex-col gap-12 sm:gap-16 md:gap-20 pt-10 sm:pt-14 md:pt-18 pb-16 sm:pb-24">
+    {/* Lienzo / grilla: se desliza sobre el visor con fondo sólido (--bg-main) */}
+    <div id="home-canvas" class="relative z-20 bg-(--bg-main)" style="background-color: var(--bg-main, #121413);">
+    <div class="container-editorial max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 flex flex-col gap-10 sm:gap-12 md:gap-14 pt-10 sm:pt-12 md:pt-14 pb-12 sm:pb-16">
 
       {/* ═══════════════════════════════════════════════════════════════════
           BLOQUE 2: DOSSIERES DESTACADOS — TRÍPTICO PANORÁMICO DE REVELACIÓN
@@ -549,17 +504,18 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          SECUENCIA DE COLECCIONES DESTACADAS CON RESPIROS CINEMASCOPE
+          SECUENCIA DE COLECCIONES DESTACADAS CON PUENTES CINEMASCOPE (ritmo vertical uniforme)
       ═══════════════════════════════════════════════════════════════════ */}
-      <div class="flex flex-col gap-8 sm:gap-10 md:gap-12 w-full">
+      <div class="flex flex-col gap-10 sm:gap-12 md:gap-14 w-full">
         {/* COLECCIÓN: 'ALTERNATIVE' (HISTORIA PROFUNDA / ARCHIVO NO OFICIAL) */}
         <div class="w-full flex flex-col">
           <ImaxMax collection="alternative" />
         </div>
 
         <CinematicExcerptRest
+          standalone={false}
           id="home-bridge-1"
-          text="Antes de la escritura, la [[piedra]] fue el primer archivo de la especie: no para desafiar al tiempo, sino para conjurar el olvido."
+          text="Antes de la escritura, la [[piedra]] fue el primer archivo de la especie: no para desafiar al tiempo, sino para **conjurar el olvido.**"
         />
 
         {/* SERIE DESTACADA: 'MISTERIOS DEL ÁFRICA' */}
@@ -568,8 +524,9 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
         </div>
 
         <CinematicExcerptRest
+          standalone={false}
           id="home-bridge-2"
-          text="Cada bloque alineado al solsticio resuelve una misma **urgencia humana**: fijar un orden legible frente al azar mudo de la intemperie."
+          text="Cada bloque alineado al solsticio resuelve una misma [[urgencia humana]]: fijar un orden legible frente al azar mudo de la intemperie."
         />
 
         {/* COLECCIÓN DESTACADA: 'MEGALITISMO GLOBAL' (HAʻAMONGA ʻA MAUI) */}
@@ -577,14 +534,21 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
           <MegalitismoGlobalNarrative />
         </div>
 
+        <CinematicExcerptRest
+          standalone={false}
+          id="home-bridge-3"
+          text="Bajo la selva o el basalto no yacen dogmas perdidos, sino [[tecnologías de memoria]] alzadas por cuerpos que se negaron a desaparecer sin rastro."
+        />
+
         {/* COLECCIÓN DESTACADA: 'AMÉRICA SECRETS' (PUMAPUNKU / OLMECAS / DIQUÍS / MOAIS) */}
         <div class="w-full flex flex-col">
           <ImaxMax collection="america" />
         </div>
 
         <CinematicExcerptRest
-          id="home-bridge-3"
-          text="Bajo la selva o el basalto no yacen dogmas perdidos, sino [[tecnologías de memoria]] alzadas por cuerpos que se negaron a desaparecer sin rastro."
+          standalone={false}
+          id="home-bridge-4"
+          text="Una terraza de basalto en Java o un trilito en Tonga no pedían ser admirados: **pedían ser leídos** como quien descifra una caligrafía de piedra."
         />
 
         {/* COLECCIÓN DESTACADA: 'ASIA SECRETS' (GUNUNG PADANG) */}
@@ -664,7 +628,7 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       {/* ═══════════════════════════════════════════════════════════════════
           SHOWCASE EDITORIAL IMAX: MÁSCARA DE AGAMENÓN & MORFOLOGÍA MONUMENTAL
       ═══════════════════════════════════════════════════════════════════ */}
-      <div class="max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 pt-10 sm:pt-14 md:pt-16">
+      <div class="max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 pt-10 sm:pt-12 md:pt-14">
         <AppleBentoDueImax />
       </div>
 
@@ -692,57 +656,6 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
 
   document.addEventListener('DOMContentLoaded', setupCinematicScroll);
   document.addEventListener('astro:page-load', setupCinematicScroll);
-</script>
-
-<script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  const setupHomeScrollytelling = () => {
-    const hero = document.getElementById('hero-cinematic');
-    const bg = hero?.querySelector('img');
-    if (!hero || !bg) return;
-
-    ScrollTrigger.getAll().forEach((t) => {
-      if (t.trigger === hero) t.kill();
-    });
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) return;
-
-    gsap.to(bg, {
-      scale: 0.95,
-      opacity: 0,
-      y: 50,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: hero,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-      },
-    });
-
-    const content = hero.querySelector('.content-layer');
-    if (content) {
-      gsap.to(content, {
-        opacity: 0,
-        y: 40,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: hero,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-    }
-  };
-
-  document.addEventListener('DOMContentLoaded', setupHomeScrollytelling);
-  document.addEventListener('astro:page-load', setupHomeScrollytelling);
 </script>
 
 <style>

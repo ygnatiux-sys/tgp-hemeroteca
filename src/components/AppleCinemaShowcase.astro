@@ -406,19 +406,19 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
       <>
         <button
           type="button"
-          class="mayday-prev-btn absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+          class="mayday-prev-btn absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
           aria-label="Slide anterior"
         >
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
           </svg>
         </button>
         <button
           type="button"
-          class="mayday-next-btn absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+          class="mayday-next-btn absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
           aria-label="Slide siguiente"
         >
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
           </svg>
         </button>
@@ -654,11 +654,18 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
         });
       }
 
+      let manualIdle: gsap.core.DelayedCall | null = null;
+      function pauseManualThenResume() {
+        if (autoTimer) autoTimer.kill();
+        if (manualIdle) manualIdle.kill();
+        manualIdle = gsap.delayedCall(12, () => scheduleTimer());
+      }
+
       dots.forEach((dot, idx) => {
         dot.addEventListener('click', (e) => {
           e.preventDefault();
           goToSlide(idx);
-          scheduleTimer();
+          pauseManualThenResume();
         });
       });
 
@@ -669,17 +676,16 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
         e.preventDefault();
         const prev = (currentIndex - 1 + contents.length) % contents.length;
         goToSlide(prev);
-        scheduleTimer();
+        pauseManualThenResume();
       });
 
       nextBtn?.addEventListener('click', (e) => {
         e.preventDefault();
         const next = (currentIndex + 1) % contents.length;
         goToSlide(next);
-        scheduleTimer();
+        pauseManualThenResume();
       });
 
-      // Swipe horizontal táctil en celulares
       let touchStartX = 0;
       let touchStartY = 0;
       wrapper.addEventListener('touchstart', (e) => {
@@ -692,12 +698,12 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
         if (e.changedTouches.length !== 1) return;
         const dx = e.changedTouches[0].clientX - touchStartX;
         const dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           const target = dx < 0
             ? (currentIndex + 1) % contents.length
             : (currentIndex - 1 + contents.length) % contents.length;
           goToSlide(target);
-          scheduleTimer();
+          pauseManualThenResume();
         }
       }, { passive: true });
 

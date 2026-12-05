@@ -46,12 +46,11 @@ const slices = Array.from({ length: sliceCount }, (_, i) => {
 
 <section
   id="africa-series-container"
-  class={`relative w-full h-[110vh] bg-transparent text-white select-none ${className}`}
+  class={`africa-series-container relative w-full h-auto bg-transparent text-white select-none ${className}`}
   data-autoplay={autoplayDuration}
   aria-label="Serie Destacada: Misterios del África"
 >
-  <!-- Contenedor Sticky Enmarcado Editorial IMAX MAX (88vh - 92vh, hasta 1040px) -->
-  <div class="sticky top-4 sm:top-6 md:top-8 h-[88vh] sm:h-[90vh] md:h-[92vh] min-h-165 sm:min-h-185 md:min-h-210 lg:min-h-225 max-h-260 w-full overflow-hidden bg-[#141210] rounded-3xl sm:rounded-4xl border border-white/10 shadow-[0_24px_70px_rgba(0,0,0,0.92)]">
+  <div class="relative h-[76vh] sm:h-[84vh] md:h-[88vh] min-h-135 sm:min-h-165 md:min-h-190 max-h-230 w-full overflow-hidden bg-[#141210] rounded-2xl md:rounded-3xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.85)] isolate">
 
     <!-- ══════════════════════════════════════════════════════════════════════
          INTRO MONUMENTAL: 'MISTERIOS DEL ÁFRICA' — AMBIENT GLOW Y RITMO DE PERCUSIÓN
@@ -239,6 +238,26 @@ const slices = Array.from({ length: sliceCount }, (_, i) => {
         <span aria-hidden="true">→</span>
       </a>
     </div>
+
+    <!-- FLECHAS MANUALES LATERALES (< / >) PARA ESCRITORIO Y MÓVIL -->
+    <button
+      type="button"
+      class="afr-prev-btn absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+      aria-label="Capítulo anterior"
+    >
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="afr-next-btn absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+      aria-label="Capítulo siguiente"
+    >
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+      </svg>
+    </button>
   </div>
 </section>
 
@@ -319,9 +338,8 @@ const slices = Array.from({ length: sliceCount }, (_, i) => {
 <script>
   import { gsap } from "gsap";
 
-  function setupAfricaSeries() {
-    const container = document.getElementById("africa-series-container");
-    if (!container || container.dataset.ready === "true") return;
+  function setupSingleAfricaSeries(container: HTMLElement) {
+    if (container.dataset.ready === "true") return;
     container.dataset.ready = "true";
 
     const introOverlay = container.querySelector<HTMLElement>(".afr-intro-overlay");
@@ -642,35 +660,54 @@ const slices = Array.from({ length: sliceCount }, (_, i) => {
       }, 4200);
     };
 
-    // Control por Scroll
-    let scrollTicking = false;
-    const handleScroll = () => {
-      if (scrollTicking) return;
-      scrollTicking = true;
-      requestAnimationFrame(() => {
-        const rect = container.getBoundingClientRect();
-        const winH = window.innerHeight;
-        const totalScrollable = rect.height - winH;
-        if (totalScrollable > 0) {
-          const currentScroll = -rect.top;
-          const progress = Math.max(0, Math.min(1, currentScroll / totalScrollable));
-
-          if (progress < 0.33 && currentChapter !== 0) {
-            stopAutoplay();
-            startSeriesFlow();
-          } else if (progress >= 0.33 && progress < 0.68 && currentChapter !== 1) {
-            stopAutoplay();
-            playGiza();
-          } else if (progress >= 0.68 && currentChapter !== 2) {
-            stopAutoplay();
-            playOsireion();
-          }
-        }
-        scrollTicking = false;
-      });
+    // Navegación manual (< / > + swipe táctil en celulares) con pausa efectiva del autoplay
+    const goToChapterManual = (nextChap: number) => {
+      stopAutoplay();
+      const wrapped = ((nextChap % 3) + 3) % 3;
+      currentChapter = wrapped;
+      if (wrapped === 0) {
+        if (afrClosing) gsap.set(afrClosing, { opacity: 0, pointerEvents: "none" });
+        gsap.set(introOverlay, { opacity: 0, pointerEvents: "none" });
+        resetOsireion();
+        playGiza();
+      } else if (wrapped === 1) {
+        if (afrClosing) gsap.set(afrClosing, { opacity: 0, pointerEvents: "none" });
+        gsap.set(introOverlay, { opacity: 0, pointerEvents: "none" });
+        resetGiza();
+        playOsireion();
+      } else {
+        gsap.set(introOverlay, { opacity: 0, pointerEvents: "none" });
+        showClosingCover();
+      }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    const prevBtn = container.querySelector<HTMLButtonElement>(".afr-prev-btn");
+    const nextBtn = container.querySelector<HTMLButtonElement>(".afr-next-btn");
+    prevBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      goToChapterManual(currentChapter - 1);
+    });
+    nextBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      goToChapterManual(currentChapter + 1);
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    container.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    container.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        goToChapterManual(dx < 0 ? currentChapter + 1 : currentChapter - 1);
+      }
+    }, { passive: true });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -687,6 +724,10 @@ const slices = Array.from({ length: sliceCount }, (_, i) => {
       { threshold: 0.12 }
     );
     observer.observe(container);
+  }
+
+  function setupAfricaSeries() {
+    document.querySelectorAll<HTMLElement>(".africa-series-container").forEach(setupSingleAfricaSeries);
   }
 
   if (document.readyState === "loading") {

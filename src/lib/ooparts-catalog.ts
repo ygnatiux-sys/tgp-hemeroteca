@@ -328,7 +328,7 @@ const LEGACY_POST_THEMES: Array<{
   },
 ];
 
-// Paletas vibrantes no repetitivas para H1 en visores cinemáticos (Home & Bóveda)
+// Paletas vibrantes no repetitivas con el catálogo completo de 10 fuentes Display en Cloudflare R2
 const VIBRANT_SHOWCASE_PALETTES: Array<{ fontClass: string; h1Style: string; accentColor: string }> = [
   {
     fontClass: "font-['Fraunces',serif] font-black tracking-[-0.02em] uppercase",
@@ -356,27 +356,32 @@ const VIBRANT_SHOWCASE_PALETTES: Array<{ fontClass: string; h1Style: string; acc
     accentColor: '#c084fc',
   },
   {
-    fontClass: "font-['Fraunces',serif] font-black tracking-[-0.02em] uppercase",
+    fontClass: "font-['Clash_Display','Plus_Jakarta_Sans',sans-serif] font-bold tracking-[-0.015em] uppercase",
     h1Style: "background: linear-gradient(180deg, #fed7aa 0%, #fb923c 52%, #ea580c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(251,146,60,0.5));",
     accentColor: '#fb923c',
   },
   {
-    fontClass: "font-['Syne',sans-serif] font-extrabold tracking-[-0.02em] uppercase",
+    fontClass: "font-['Unbounded',sans-serif] font-black tracking-[-0.025em] uppercase",
     h1Style: "background: linear-gradient(180deg, #bfdbfe 0%, #60a5fa 52%, #2563eb 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(96,165,250,0.5));",
     accentColor: '#60a5fa',
   },
   {
-    fontClass: "font-['Bodoni_Moda',serif] font-black tracking-[-0.015em] uppercase",
+    fontClass: "font-['Cinzel_Decorative','Cinzel',serif] font-black tracking-[0.01em] uppercase",
+    h1Style: "background: linear-gradient(180deg, #fef08a 0%, #eab308 52%, #a16207 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(234,179,8,0.48));",
+    accentColor: '#eab308',
+  },
+  {
+    fontClass: "font-['Space_Grotesk',sans-serif] font-bold tracking-[-0.02em] uppercase",
     h1Style: "background: linear-gradient(180deg, #d9f99d 0%, #84cc16 52%, #0d9488 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(132,204,22,0.48));",
     accentColor: '#84cc16',
   },
   {
-    fontClass: "font-['Clash_Grotesk','Plus_Jakarta_Sans',sans-serif] font-bold tracking-[-0.02em] uppercase",
+    fontClass: "font-['Archivo_Black',sans-serif] font-normal tracking-[-0.015em] uppercase",
     h1Style: "background: linear-gradient(180deg, #fbcfe8 0%, #ec4899 52%, #9d174d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(236,72,153,0.48));",
     accentColor: '#ec4899',
   },
   {
-    fontClass: "font-['Cabinet_Grotesk','Plus_Jakarta_Sans',sans-serif] font-black tracking-[-0.02em] uppercase",
+    fontClass: "font-['Panchang','Space_Grotesk',sans-serif] font-extrabold tracking-[0.02em] uppercase",
     h1Style: "background: linear-gradient(180deg, #fde68a 0%, #f59e0b 52%, #b45309 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 24px rgba(0,0,0,0.92)) drop-shadow(0 0 24px rgba(245,158,11,0.48));",
     accentColor: '#f59e0b',
   },

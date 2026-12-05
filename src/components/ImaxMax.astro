@@ -38,30 +38,18 @@ const isAmerica = collection === "america";
 
 <link
   rel="stylesheet"
-  href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=panchang@700,800,900&display=swap"
-  media="print"
-  onload="this.media='all'"
-/>
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,0,0&family=Syne:wght@800;900&family=Chivo+Mono:wght@400;600;700&display=swap"
+  href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;600;700&display=swap"
   media="print"
   onload="this.media='all'"
 />
 
 <section
-  class={`imax-max-narrative-container relative w-full h-[110vh] bg-transparent text-white select-none ${className}`}
+  class={`imax-max-narrative-container relative w-full h-auto bg-transparent text-white select-none ${className}`}
   data-autoplay={autoplayDuration}
   data-collection={collection}
   aria-label={`Colección ${isAmerica ? "América Secrets" : "Alternative"} — IMAX MAX`}
 >
-  <!-- ══════════════════════════════════════════════════════════════════════════
-       CONTENEDOR STICKY IMAX MAX (AMPLIADO HACIA ABAJO)
-       h-[88vh] sm:h-[90vh] md:h-[92vh]
-       min-h-165 sm:min-h-185 md:min-h-210 lg:min-h-225 (hasta 900px)
-       max-h-[94vh] 2xl:max-h-260 (hasta 1040px)
-  ══════════════════════════════════════════════════════════════════════════ -->
-  <div class="sticky top-3 sm:top-4 md:top-5 h-[88vh] sm:h-[90vh] md:h-[92vh] min-h-165 sm:min-h-185 md:min-h-210 lg:min-h-225 max-h-[94vh] 2xl:max-h-260 w-full overflow-hidden bg-[#070908] rounded-3xl sm:rounded-4xl border border-white/10 shadow-[0_24px_70px_rgba(0,0,0,0.92)] isolate">
+  <div class="relative h-[76vh] sm:h-[84vh] md:h-[88vh] min-h-135 sm:min-h-165 md:min-h-190 max-h-230 w-full overflow-hidden bg-[#070908] rounded-2xl md:rounded-3xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.85)] isolate">
     
     <!-- HEADER EDITORIAL DE LA COLECCIÓN (Flotante y minimalista) -->
     <header class="absolute top-5 sm:top-7 inset-x-0 z-30 flex items-center justify-between px-6 sm:px-10 pointer-events-none">
@@ -515,6 +503,26 @@ const isAmerica = collection === "america";
         </div>
       </>
     )}
+
+    <!-- FLECHAS MANUALES LATERALES (< / >) PARA ESCRITORIO Y MÓVIL -->
+    <button
+      type="button"
+      class="imax-prev-btn absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+      aria-label="Capítulo anterior"
+    >
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="imax-next-btn absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+      aria-label="Capítulo siguiente"
+    >
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+      </svg>
+    </button>
 
     <!-- ══════════════════════════════════════════════════════════════════════
          INDICADORES MINIMALISTAS AL PIE
@@ -1122,40 +1130,63 @@ const isAmerica = collection === "america";
       startAutoTimer();
     }
 
+    let resumeIdleTimer: ReturnType<typeof setTimeout> | null = null;
+    function pauseManualAndScheduleResume() {
+      stopAutoTimer();
+      if (resumeIdleTimer) clearTimeout(resumeIdleTimer);
+      resumeIdleTimer = setTimeout(() => {
+        if (isVisible) startAutoTimer();
+      }, 12000);
+    }
+
     stepBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = parseInt(btn.dataset.step || "0", 10);
+        const foundPos = stepOrder.indexOf(target);
+        if (foundPos !== -1) orderPos = foundPos;
         goToStep(target);
-        resetAutoTimer();
+        pauseManualAndScheduleResume();
       });
     });
 
-    let ticking = false;
-    function onScroll() {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          ticking = false;
-          if (!container) return;
-          const rect = container.getBoundingClientRect();
-          const scrollableDistance = rect.height - window.innerHeight;
-          if (scrollableDistance <= 0) return;
+    const prevBtn = container.querySelector<HTMLButtonElement>(".imax-prev-btn");
+    const nextBtn = container.querySelector<HTMLButtonElement>(".imax-next-btn");
 
-          if (rect.top <= 0 && rect.bottom >= window.innerHeight) {
-            const rawProgress = -rect.top / scrollableDistance;
-            const progress = Math.min(Math.max(rawProgress, 0), 1);
-            const slice = 1 / stepOrder.length;
-            const pos = Math.min(Math.floor(progress / slice), stepOrder.length - 1);
-            const target = stepOrder[pos];
-            if (target !== currentIndex) {
-              orderPos = pos;
-              goToStep(target);
-              resetAutoTimer();
-            }
-          }
-        });
-        ticking = true;
+    prevBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      orderPos = (orderPos - 1 + stepOrder.length) % stepOrder.length;
+      goToStep(stepOrder[orderPos]);
+      pauseManualAndScheduleResume();
+    });
+
+    nextBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      orderPos = (orderPos + 1) % stepOrder.length;
+      goToStep(stepOrder[orderPos]);
+      pauseManualAndScheduleResume();
+    });
+
+    // Swipe táctil horizontal en celulares (sin interferir con scroll vertical)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    container.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    container.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        orderPos = dx < 0
+          ? (orderPos + 1) % stepOrder.length
+          : (orderPos - 1 + stepOrder.length) % stepOrder.length;
+        goToStep(stepOrder[orderPos]);
+        pauseManualAndScheduleResume();
       }
-    }
+    }, { passive: true });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -1172,8 +1203,6 @@ const isAmerica = collection === "america";
       { threshold: 0.15 }
     );
     observer.observe(container);
-
-    window.addEventListener("scroll", onScroll, { passive: true });
   }
 
   function initAllImaxMaxNarratives() {

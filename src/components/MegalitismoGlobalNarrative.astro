@@ -24,7 +24,7 @@ const { className = "", autoplayDuration = 8000 } = Astro.props;
 
 <section
   id="megalitismo-global-container"
-  class={`relative w-full h-[88vh] sm:h-[90vh] md:h-[92vh] min-h-165 sm:min-h-185 md:min-h-210 lg:min-h-225 max-h-260 bg-[#050505] text-[#f7f5f8] select-none overflow-hidden rounded-3xl sm:rounded-4xl border border-white/10 shadow-[0_24px_70px_rgba(0,0,0,0.92)] ${className}`}
+  class={`relative w-full h-[76vh] sm:h-[84vh] md:h-[88vh] min-h-135 sm:min-h-165 md:min-h-190 max-h-230 bg-[#050505] text-[#f7f5f8] select-none overflow-hidden rounded-2xl md:rounded-3xl border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.85)] ${className}`}
   data-autoplay={autoplayDuration}
   aria-label="Colección: Megalitismo Global — Haʻamonga ʻa Maui"
 >
@@ -401,22 +401,6 @@ const { className = "", autoplayDuration = 8000 } = Astro.props;
     // ─────────────────────────────────────────────────────────────
     // GANCHOS Y COMENTARIOS DE SCROLL / WHEEL (FUTURO OBSERVER)
     // ─────────────────────────────────────────────────────────────
-    /*
-      TODO (Futuro ScrollObserver / Lenis / Wheel Integration):
-      - Si se enlaza a un pin/scrub de ScrollTrigger:
-        gsap.registerPlugin(ScrollTrigger);
-        ScrollTrigger.create({
-          trigger: container,
-          start: "top top",
-          end: "+=85%",
-          pin: true,
-          scrub: 1,
-          animation: masterTl
-        });
-      - Para Wheel Event granular:
-        window.addEventListener("wheel", (e) => { ... }, { passive: true });
-    */
-
     // Iniciar con IntersectionObserver para pausar cuando no está en pantalla
     const observer = new IntersectionObserver(
       (entries) => {
