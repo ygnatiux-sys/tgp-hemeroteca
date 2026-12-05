@@ -74,17 +74,17 @@ const wordsData = rawWords.map((rawWord, wordIdx) => {
 ---
 
 
-<section
-  id={id}
-  class="cinematic-excerpt-rest relative w-full bg-(--bg-main) overflow-hidden select-none py-12 sm:py-16 md:py-20 flex flex-col justify-center items-center"
-  style="background-color: var(--bg-main);"
-  data-text={text}
->
-  <!-- Lienzo de partículas de polvo en movimiento (viento) -->
-  <canvas class="excerpt-dust-canvas absolute inset-0 z-0 pointer-events-none" id={`${id}-canvas`}></canvas>
+<div class="w-full max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 my-4 sm:my-6">
+  <section
+    id={id}
+    class="cinematic-excerpt-rest relative w-full min-h-[240px] sm:aspect-21/9 sm:min-h-[260px] max-h-[360px] rounded-2xl md:rounded-3xl border border-white/10 bg-[#0d0f11] shadow-xl overflow-hidden select-none py-8 sm:py-10 flex flex-col justify-center items-center"
+    data-text={text}
+  >
+    <!-- Lienzo de partículas de polvo en movimiento (viento) -->
+    <canvas class="excerpt-dust-canvas absolute inset-0 z-0 pointer-events-none" id={`${id}-canvas`}></canvas>
 
-  {/* Contenedor central de lectura con max-w-[66ch] en tamaño H2 */}
-  <div class="excerpt-content relative z-10 max-w-[66ch] mx-auto px-4 sm:px-6 md:px-8 text-center">
+    {/* Contenedor central de lectura con max-w-[66ch] en tamaño H2 */}
+    <div class="excerpt-content relative z-10 max-w-[66ch] mx-auto px-5 sm:px-8 md:px-12 text-center">
     <h2 class="excerpt-headline glow-metallic-gloock" id={`${id}-headline`}>
       {
         wordsData.map((wd, idx) => (
@@ -104,18 +104,25 @@ const wordsData = rawWords.map((rawWord, wordIdx) => {
         ))
       }
     </h2>
-  </div>
-</section>
+    </div>
+  </section>
+</div>
 
 <style>
-  /* ── Tipografía Gloock BOLD / BLACK en escala Cine Premier ── */
+  :global([data-theme='light']) .cinematic-excerpt-rest {
+    background-color: #F4F6FA;
+    border-color: #E2E8F0;
+    box-shadow: 0 12px 32px rgba(24, 26, 31, 0.06);
+  }
+
+  /* ── Tipografía Gloock BOLD / BLACK en escala Cinemascope ── */
   .excerpt-headline {
     font-family: 'Gloock', serif;
-    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-size: clamp(1.3rem, 2.6vw, 2.35rem);
     font-weight: 800;
-    line-height: 1.22;
+    line-height: 1.24;
     letter-spacing: -0.02em;
-    max-width: 34ch;
+    max-width: 36ch;
     margin-left: auto;
     margin-right: auto;
     text-wrap: balance;

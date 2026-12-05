@@ -27,7 +27,8 @@ import AppleDualBentoMuseum from '../components/AppleDualBentoMuseum.astro';
 import AppleDualBentoDark from '../components/AppleDualBentoDark.astro';
 import AppleBentoDueImax from '../components/AppleBentoDueImax.astro';
 import AdnBentoGsap from '../components/home/AdnBentoGsap.astro';
-import PuzzleItineraryHub from '../components/PuzzleItineraryHub.astro';
+import PuzzleItineraryHub, { type ItineraryItem } from '../components/PuzzleItineraryHub.astro';
+import CinematicExcerptRest from '../components/CinematicExcerptRest.astro';
 import { OOPART_ITEMS } from '../lib/ooparts-catalog';
 import {
   type EssayEntry,
@@ -373,6 +374,18 @@ const resolvedCollections = collections.map(c => ({
   img: resolveEssayImage(c.coverEssay.entry, c.coverEssay.slug),
 }));
 
+const collectionVisorItems: ItineraryItem[] = resolvedCollections
+  .filter(c => c.img && typeof c.img === 'string' && c.img.length > 4)
+  .map(c => ({
+    id: c.key,
+    title: c.label,
+    category: 'COLECCIÓN',
+    readingTime: `${c.count} ARTÍCULOS`,
+    abstract: c.coverEssay?.entry?.dek || c.coverEssay?.entry?.excerpt || `Archivo temático de ${c.label} con ${c.count} investigaciones documentadas.`,
+    url: `/colecciones/${encodeURIComponent(c.key)}/`,
+    imageUrl: c.img as string,
+  }));
+
 // ─── SECUENCIAS CINE PREMIER PARA ZONA ARCHIVOS (1 HERO FULL + DÚO 60/40) ────
 function createPremierSequences(essays: typeof resolvedArchiveRows) {
   const sequences: Array<{
@@ -408,25 +421,21 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
         highlightWords="The Great Puzzle Project"
         bajada="La historia no es solo lo que nos pasó. Es lo que hicimos para entender lo que nos pasaba. Conectamos fragmentos de memoria, piedras, relatos y símbolos para comprender cómo la humanidad transforma el caos en significado."
         ctaText="Comenzar exploración"
-        ctaHref="#hero-cinematic"
+        ctaHref="#tgp-itinerary-hub"
         secondaryCtaText="Explorar catálogo"
         secondaryCtaHref="/archivo/"
       />
     </div>
 
     {/* ═══════════════════════════════════════════════════════════════════════
-        BLOQUE 0.5 (SEGUNDO LUGAR): ITINERARIO INTERACTIVO DEL GRAN PUZZLE
+        BLOQUE 0.5 (ÚNICO FULL-BLEED): VISOR DE COLECCIONES (SIN SCRIM NI SOMBRAS)
     ═══════════════════════════════════════════════════════════════════════ */}
-    <PuzzleItineraryHub sectionKicker="ITINERARIO DEL GRAN PUZZLE" maxItems={8} />
-
-    {/* ═══════════════════════════════════════════════════════════════════════
-        BLOQUE 1: MOTOR CINEMÁTICO HERO — Slider multi-post tipo Netflix
-    ═══════════════════════════════════════════════════════════════════════ */}
-    {heroSlides.length > 0 && (
-      <div id="hero-cinematic" class="relative w-full h-dvh overflow-hidden z-20">
-        <CinematicPostEngine slides={heroSlides} maxSlides={15} />
-      </div>
-    )}
+    <PuzzleItineraryHub
+      sectionKicker="VISOR DE COLECCIONES"
+      maxItems={12}
+      customItems={collectionVisorItems}
+      ctaText="Explorar Colección"
+    />
 
     {/* Lienzo / grilla: se desliza sobre el Hero con fondo sólido (--bg-main) */}
     <div id="home-canvas" class="relative z-20 bg-(--bg-main) shadow-[0_-24px_60px_rgba(0,0,0,0.85)]" style="background-color: var(--bg-main, #121413);">
@@ -478,23 +487,33 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
       {/* ═══════════════════════════════════════════════════════════════════
           RESPIRO EDITORIAL ADN ZENITAL
       ═══════════════════════════════════════════════════════════════════ */}
-      <div id="adn-stream" class="w-screen relative left-1/2 -translate-x-1/2 z-30">
+      <div id="adn-stream" class="w-full relative z-30">
         <AdnBentoGsap instanceId="adn-portal" />
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          SECUENCIA DE COLECCIONES DESTACADAS (CADENCIA REGULAR: 1.5 SCROLLS)
+          SECUENCIA DE COLECCIONES DESTACADAS CON RESPIROS CINEMASCOPE
       ═══════════════════════════════════════════════════════════════════ */}
-      <div class="flex flex-col gap-10 sm:gap-14 md:gap-16 w-full">
+      <div class="flex flex-col gap-8 sm:gap-10 md:gap-12 w-full">
         {/* COLECCIÓN: 'ALTERNATIVE' (HISTORIA PROFUNDA / ARCHIVO NO OFICIAL) */}
         <div class="w-full flex flex-col">
           <ImaxMax collection="alternative" />
         </div>
 
+        <CinematicExcerptRest
+          id="home-bridge-1"
+          text="Antes de la escritura, la [[piedra]] fue el primer archivo de la especie: no para desafiar al tiempo, sino para conjurar el olvido."
+        />
+
         {/* SERIE DESTACADA: 'MISTERIOS DEL ÁFRICA' */}
         <div class="w-full flex flex-col">
           <AfricaSeriesNarrative />
         </div>
+
+        <CinematicExcerptRest
+          id="home-bridge-2"
+          text="Cada bloque alineado al solsticio resuelve una misma **urgencia humana**: fijar un orden legible frente al azar mudo de la intemperie."
+        />
 
         {/* COLECCIÓN DESTACADA: 'MEGALITISMO GLOBAL' (HAʻAMONGA ʻA MAUI) */}
         <div class="w-full flex flex-col">
@@ -505,6 +524,11 @@ const archiveSequences = createPremierSequences(resolvedArchiveRows);
         <div class="w-full flex flex-col">
           <ImaxMax collection="america" />
         </div>
+
+        <CinematicExcerptRest
+          id="home-bridge-3"
+          text="Bajo la selva o el basalto no yacen dogmas perdidos, sino [[tecnologías de memoria]] alzadas por cuerpos que se negaron a desaparecer sin rastro."
+        />
 
         {/* COLECCIÓN DESTACADA: 'ASIA SECRETS' (GUNUNG PADANG) */}
         <div class="w-full flex flex-col">

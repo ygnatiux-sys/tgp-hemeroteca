@@ -248,9 +248,9 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
     filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 22px rgba(227, 221, 211, 0.2));
   }
 
-  /* ── Contenedor de Altura Bloqueada: Escala Monumental Sin Layout Shift ── */
+  /* ── Contenedor de Altura Bloqueada: Escala Cinemascope Sin Layout Shift ── */
   .adn-stage-container {
-    height: 360px;
+    height: 220px;
     position: relative;
     width: 100%;
     contain: layout size;
@@ -262,14 +262,20 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
 
   @media (min-width: 640px) {
     .adn-stage-container {
-      height: 430px;
+      height: 260px;
     }
   }
 
   @media (min-width: 1024px) {
     .adn-stage-container {
-      height: 500px;
+      height: 310px;
     }
+  }
+
+  :global([data-theme='light']) .cinematic-excerpt-rest {
+    background-color: #F4F6FA;
+    border-color: #E2E8F0;
+    box-shadow: 0 12px 32px rgba(24, 26, 31, 0.06);
   }
 
   .adn-slide-item {
@@ -288,8 +294,7 @@ const parsedBatches = rawBatches.map((item, bIdx) => {
 
 <section
   id={instanceId}
-  class={`cinematic-excerpt-rest relative w-full bg-(--bg-main) overflow-hidden select-none py-16 sm:py-24 md:py-32 flex flex-col justify-center items-center ${className}`}
-  style="background-color: var(--bg-main, #121413);"
+  class={`cinematic-excerpt-rest relative w-full min-h-[260px] sm:aspect-21/9 max-h-[400px] rounded-2xl md:rounded-3xl border border-white/10 bg-[#0d0f11] shadow-xl overflow-hidden select-none py-8 sm:py-10 flex flex-col justify-center items-center ${className}`}
   data-adn-excerpt-root
 >
   <!-- Lienzo de partículas de polvo dorado en suspensión -->

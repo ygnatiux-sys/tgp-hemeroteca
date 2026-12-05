@@ -11,17 +11,7 @@ import {
   sanitizeImageUrl,
 } from '../lib/content-filter';
 
-interface Props {
-  sectionKicker?: string;
-  maxItems?: number;
-}
-
-const {
-  sectionKicker = 'ITINERARIO DEL GRAN PUZZLE',
-  maxItems = 8,
-} = Astro.props;
-
-interface ItineraryItem {
+export interface ItineraryItem {
   id: string;
   title: string;
   category: string;
@@ -31,10 +21,29 @@ interface ItineraryItem {
   imageUrl: string;
 }
 
+interface Props {
+  sectionKicker?: string;
+  maxItems?: number;
+  customItems?: ItineraryItem[];
+  ctaText?: string;
+}
+
+const {
+  sectionKicker = 'COLECCIONES DEL ARCHIVO',
+  maxItems = 8,
+  customItems,
+  ctaText = 'Explorar Colección',
+} = Astro.props;
+
 let posts: ItineraryItem[] = [];
 
-try {
-  const ensayos = await getCollection('ensayos', ({ data }) => !data.draft);
+if (Array.isArray(customItems) && customItems.length > 0) {
+  posts = customItems
+    .filter((item) => Boolean(item.imageUrl) && isValidImageSrc(item.imageUrl))
+    .slice(0, maxItems);
+} else {
+  try {
+    const ensayos = await getCollection('ensayos', ({ data }) => !data.draft);
   if (Array.isArray(ensayos) && ensayos.length > 0) {
     posts = ensayos
       .map((e) => {
@@ -68,6 +77,7 @@ try {
   }
 } catch (err) {
   console.warn('[PuzzleItineraryHub] Error cargando ensayos:', err);
+}
 }
 
 const fallbackPosts: ItineraryItem[] = [
@@ -151,14 +161,8 @@ const initialItem = items[0];
       </div>
     ))}
 
-    <!-- Viñetas direccionales estilo MUBI + fusión con el resto del Home -->
-    <div class="absolute inset-0 z-20 bg-linear-to-r from-[#050508] via-[#050508]/65 to-transparent"></div>
-    <div class="absolute inset-0 z-20 bg-linear-to-t from-[#050508] via-[#050508]/45 to-transparent"></div>
-    <div class="absolute inset-x-0 top-0 h-32 z-20 bg-linear-to-b from-[#050508] to-transparent"></div>
-    <div class="absolute inset-x-0 bottom-0 h-28 z-20 bg-linear-to-t from-[#050508] to-transparent"></div>
-
-    <!-- Grano fílmico 35mm sutil -->
-    <div class="film-grain-overlay absolute inset-0 z-20 opacity-[0.045] mix-blend-overlay"></div>
+    <!-- Fotografía full-bleed limpia, sin scrims ni velos oscuros -->
+    <div class="film-grain-overlay absolute inset-0 z-20 opacity-[0.03] mix-blend-overlay"></div>
   </div>
 
   <!-- CAPA 1: Contenido Editorial + Carril Inferior -->
@@ -176,19 +180,19 @@ const initialItem = items[0];
         id="itinerary-meta"
         class="text-xs font-mono tracking-[0.28em] uppercase text-[#E4B04A] mb-3"
       >
-        01 · {initialItem.category} · DOSSIER {initialItem.readingTime}
+        {String(1).padStart(2, '0')} · {initialItem.category} · {initialItem.readingTime}
       </p>
 
       <h2
         id="itinerary-title"
-        class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] tracking-tight mb-4 drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]"
+        class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] tracking-tight mb-4"
       >
         {initialItem.title}
       </h2>
 
       <p
         id="itinerary-abstract"
-        class="text-sm sm:text-base text-[#E5E2D9]/80 leading-relaxed line-clamp-2 mb-7 max-w-xl"
+        class="text-sm sm:text-base text-[#E5E2D9]/90 leading-relaxed line-clamp-2 mb-7 max-w-xl"
       >
         {initialItem.abstract}
       </p>
@@ -197,9 +201,9 @@ const initialItem = items[0];
         <a
           id="itinerary-cta"
           href={initialItem.url}
-          class="group inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/7 hover:bg-[#E4B04A]/20 backdrop-blur-md border border-[#E4B04A]/45 hover:border-[#E4B04A] text-[11px] font-mono tracking-[0.25em] uppercase text-[#E5E2D9] hover:text-white transition-all duration-300"
+          class="group inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/10 hover:bg-[#E4B04A]/25 backdrop-blur-md border border-[#E4B04A]/55 hover:border-[#E4B04A] text-[11px] font-mono tracking-[0.25em] uppercase text-white transition-all duration-300"
         >
-          <span>Explorar Dossier</span>
+          <span>{ctaText}</span>
           <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
         </a>
       </div>
@@ -227,8 +231,8 @@ const initialItem = items[0];
           ))}
         </div>
 
-        <!-- Controles sutiles de desplazamiento del carril -->
-        <div class="hidden sm:flex items-center gap-2">
+        <!-- Controles sutiles de desplazamiento del carril (visibles en móvil y desktop) -->
+        <div class="flex items-center gap-2">
           <button
             id="itinerary-prev-btn"
             type="button"
@@ -394,7 +398,7 @@ const initialItem = items[0];
             const abstract = targetThumb.dataset.abstract || '';
             const url = targetThumb.dataset.url || '#';
 
-            if (metaEl) metaEl.textContent = `${num} · ${category} · DOSSIER ${reading}`;
+            if (metaEl) metaEl.textContent = `${num} · ${category} · ${reading}`;
             if (titleEl) titleEl.textContent = title;
             if (abstractEl) abstractEl.textContent = abstract;
             if (ctaEl) ctaEl.href = url;
@@ -474,8 +478,58 @@ const initialItem = items[0];
       activateSlide(Number(visible[nextPos].dataset.index));
     }
 
-    prevBtn?.addEventListener('click', () => stepVisible(-1));
-    nextBtn?.addEventListener('click', () => stepVisible(1));
+    prevBtn?.addEventListener('click', () => {
+      pauseAutoplayTemporarily();
+      stepVisible(-1);
+    });
+    nextBtn?.addEventListener('click', () => {
+      pauseAutoplayTemporarily();
+      stepVisible(1);
+    });
+
+    // Autoplay suave cuando no hay interacción manual; pausa al interactuar y retoma tras 8s
+    let autoplayTimer: ReturnType<typeof setInterval> | null = null;
+    let resumeTimer: ReturnType<typeof setTimeout> | null = null;
+
+    function startAutoplay() {
+      if (autoplayTimer) clearInterval(autoplayTimer);
+      autoplayTimer = setInterval(() => {
+        stepVisible(1);
+      }, 5500);
+    }
+
+    function pauseAutoplayTemporarily() {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        startAutoplay();
+      }, 8000);
+    }
+
+    const railEl = document.getElementById('itinerary-rail');
+    railEl?.addEventListener('scroll', () => pauseAutoplayTemporarily(), { passive: true });
+    railEl?.addEventListener('touchstart', () => pauseAutoplayTemporarily(), { passive: true });
+    root.addEventListener('mouseenter', () => {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+    });
+    root.addEventListener('mouseleave', () => {
+      startAutoplay();
+    });
+
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener('click', () => pauseAutoplayTemporarily());
+    });
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => pauseAutoplayTemporarily());
+    });
+
+    startAutoplay();
 
     // Navegación con flechas del teclado (ArrowLeft / ArrowRight) cuando la sección está en foco
     const handleKeydown = (e: KeyboardEvent) => {
@@ -490,6 +544,7 @@ const initialItem = items[0];
       if (!isFocusedWithin && !isInPrimaryViewport) return;
 
       e.preventDefault();
+      pauseAutoplayTemporarily();
       stepVisible(e.key === 'ArrowRight' ? 1 : -1);
     };
 

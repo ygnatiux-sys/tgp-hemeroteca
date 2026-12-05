@@ -118,17 +118,14 @@ const part2Words = parseFormattedWords(part2);
 
 <section
   id={id}
-  class="col-epigraph relative w-full overflow-hidden select-none min-h-[36vh] sm:min-h-[42vh] py-10 sm:py-14 flex flex-col justify-center items-center bg-transparent my-2"
+  class="col-epigraph relative w-full min-h-[240px] sm:aspect-21/9 sm:min-h-[260px] max-h-[360px] rounded-2xl md:rounded-3xl border border-white/10 bg-[#0d0f11] shadow-xl overflow-hidden select-none flex flex-col justify-center items-center my-2 sm:my-4"
   data-next-target={nextTargetId}
 >
-  {/* Máscara superior */}
-  <div class="absolute inset-x-0 top-0 h-36 sm:h-48 bg-linear-to-b from-(--bg-main,#121413) to-transparent pointer-events-none z-10" />
-
-  {/* Máscara inferior cinemática */}
-  <div class="absolute inset-x-0 bottom-0 h-48 sm:h-64 bg-linear-to-t from-(--bg-main,#121413) to-transparent pointer-events-none z-10" />
+  {/* Sutil viñeta radial interior */}
+  <div class="col-epigraph-vignette absolute inset-0 pointer-events-none z-10" />
 
   {/* ── FASE 1: PARTE IZQUIERDA DEL FRAME ── */}
-  <div class="ep-part-left absolute inset-y-0 left-0 w-full md:w-[65%] lg:w-[55%] flex items-center justify-start px-6 sm:px-12 md:px-16 lg:px-24 z-20 pointer-events-none opacity-0">
+  <div class="ep-part-left absolute inset-y-0 left-0 w-full md:w-[68%] lg:w-[58%] flex items-center justify-start px-6 sm:px-10 md:px-14 lg:px-20 z-20 pointer-events-none opacity-0">
     <p class="epigraph-headline text-left glow-metallic-gloock">
       {
         part1Words.map((wd) => (
@@ -150,7 +147,7 @@ const part2Words = parseFormattedWords(part2);
   </div>
 
   {/* ── FASE 2: PARTE DERECHA DEL FRAME ── */}
-  <div class="ep-part-right absolute inset-y-0 right-0 w-full md:w-[65%] lg:w-[55%] flex items-center justify-end px-6 sm:px-12 md:px-16 lg:px-24 z-20 pointer-events-none opacity-0">
+  <div class="ep-part-right absolute inset-y-0 right-0 w-full md:w-[68%] lg:w-[58%] flex items-center justify-end px-6 sm:px-10 md:px-14 lg:px-20 z-20 pointer-events-none opacity-0">
     <p class="epigraph-headline text-right glow-metallic-gloock">
       {
         part2Words.map((wd) => (
@@ -177,7 +174,7 @@ const part2Words = parseFormattedWords(part2);
       <span class="font-mono text-xs sm:text-sm uppercase tracking-[0.5em] text-rust-orange font-bold mb-4 opacity-90 drop-shadow-md">
         TAMBIÉN PUEDES EXPLORAR MÁS EN
       </span>
-      <h2 class="ep-collection-title font-serif font-black text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-center gradient-general-h1 glow-metallic-gloock max-w-[20ch] leading-none">
+      <h2 class="ep-collection-title font-serif font-black text-3xl sm:text-5xl md:text-6xl tracking-tight text-center gradient-general-h1 glow-metallic-gloock max-w-[20ch] leading-none">
         {collectionLabel}
       </h2>
     </div>
@@ -185,10 +182,24 @@ const part2Words = parseFormattedWords(part2);
 </section>
 
 <style>
+  .col-epigraph-vignette {
+    background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.45) 100%);
+  }
+
+  :global([data-theme='light']) .col-epigraph {
+    background-color: #F4F6FA;
+    border-color: #E2E8F0;
+    box-shadow: 0 12px 32px rgba(24, 26, 31, 0.06);
+  }
+
+  :global([data-theme='light']) .col-epigraph-vignette {
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(226, 232, 240, 0.55) 100%);
+  }
+
   /* ── Tipografía Gloock BOLD / BLACK ── */
   .epigraph-headline {
     font-family: 'Gloock', serif;
-    font-size: clamp(2rem, 4.2vw, 3.8rem);
+    font-size: clamp(1.25rem, 2.4vw, 2.15rem);
     font-weight: 800;
     line-height: 1.25;
     letter-spacing: -0.02em;
