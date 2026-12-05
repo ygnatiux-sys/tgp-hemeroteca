@@ -244,8 +244,8 @@ if (headline.includes('.')) {
             {/* Zona despejada 50% para contemplar el paisaje/arte */}
             <div class="hidden md:block w-1/2 h-full shrink-0 order-2"></div>
             {/* Zona 50% degradada con la frase como protagonista */}
-            <div class="w-full md:w-1/2 h-full flex items-center justify-start p-8 md:p-14 lg:pl-20 lg:pr-6 order-1 bg-linear-to-r from-black/50 via-black/25 to-transparent">
-              <div class="hero-text-content flex flex-col items-start gap-4 max-w-[38ch]">
+            <div class="w-full md:w-1/2 h-full flex items-center justify-start p-6 sm:p-8 md:p-12 lg:pl-16 lg:pr-6 order-1 bg-linear-to-r from-black/34 via-black/10 to-transparent">
+              <div class="hero-text-content flex flex-col items-start gap-3 max-w-[38ch]">
                 {/* Eyebrow */}
                 <span class="font-mono text-[9px] uppercase tracking-[0.55em] text-rust-orange font-bold drop-shadow-md block">
                   {(hero.badge || (isArchive ? 'ARCHIVO DE INVESTIGACIÓN' : 'PORTADA DE LA COLECCIÓN')).replace(/\s*[·•-]\s*EXPEDIENTE\s*\d+/i, '')}
@@ -253,7 +253,7 @@ if (headline.includes('.')) {
 
                 {/* LA FRASE SOBERANA */}
                 <p 
-                  class="hero-phrase font-serif text-2xl md:text-3xl lg:text-[2.85rem] text-[#E3DDD3] leading-[1.2] drop-shadow-[0_4px_28px_rgba(0,0,0,0.95)] text-balance"
+                  class="hero-phrase font-serif text-lg sm:text-xl md:text-2xl lg:text-[1.95rem] text-[#E3DDD3] leading-[1.3] line-clamp-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.68)] text-balance"
                   data-phrase={cleanedHeroExcerpt || cleanedHeroTitle}
                 >
                   <span set:html={parseHeroPhrase(cleanedHeroExcerpt || cleanedHeroTitle)} />
@@ -389,13 +389,13 @@ if (headline.includes('.')) {
               {/* Zona 50% degradada con la frase como protagonista */}
               <div 
                 class:list={[
-                  "w-full md:w-1/2 h-full flex items-center p-8 md:p-14 lg:p-20 transition-all duration-1000",
+                  "w-full md:w-1/2 h-full flex items-center p-6 sm:p-8 md:p-12 lg:p-16 transition-all duration-1000",
                   isRightAligned 
-                    ? "order-2 justify-end lg:pr-20 lg:pl-6 bg-linear-to-l from-black/50 via-black/25 to-transparent" 
-                    : "order-1 justify-start lg:pl-20 lg:pr-6 bg-linear-to-r from-black/50 via-black/25 to-transparent"
+                    ? "order-2 justify-end lg:pr-16 lg:pl-6 bg-linear-to-l from-black/34 via-black/10 to-transparent" 
+                    : "order-1 justify-start lg:pl-16 lg:pr-6 bg-linear-to-r from-black/34 via-black/10 to-transparent"
                 ]}
               >
-                <div class="spotlight-text-content flex flex-col items-start gap-4 max-w-[38ch]">
+                <div class="spotlight-text-content flex flex-col items-start gap-3 max-w-[38ch]">
                   {/* Eyebrow: badge o categoría — pequeño y sutil */}
                   <span class="font-mono text-[9px] uppercase tracking-[0.55em] text-rust-orange font-bold drop-shadow-md block">
                     {post.badge || `Dossier ${idx + 1} de ${slicedPosts.length}`}
@@ -403,7 +403,7 @@ if (headline.includes('.')) {
 
                   {/* LA FRASE — protagónica y soberana, sin H3 que la aplaste */}
                   <p 
-                    class="spotlight-phrase font-serif text-2xl md:text-3xl lg:text-[2.85rem] text-[#E3DDD3] leading-[1.2] drop-shadow-[0_4px_28px_rgba(0,0,0,0.95)] text-balance"
+                    class="spotlight-phrase font-serif text-lg sm:text-xl md:text-2xl lg:text-[1.95rem] text-[#E3DDD3] leading-[1.3] line-clamp-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.68)] text-balance"
                     data-phrase={cleanedExcerpt || cleanedTitle}
                   >
                     <span set:html={parseHeroPhrase(cleanedExcerpt || cleanedTitle)} />
@@ -517,6 +517,42 @@ if (headline.includes('.')) {
       })}
     </div>
 
+    <!-- CONTROLES MANUALES (< / > + DOTS) PARA NAVEGACIÓN INMEDIATA Y SWIPE TÁCTIL -->
+    <button
+      type="button"
+      class="triptico-prev-btn absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-50 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+      aria-label="Tarjeta anterior"
+    >
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      class="triptico-next-btn absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-50 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+      aria-label="Tarjeta siguiente"
+    >
+      <svg class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+      </svg>
+    </button>
+
+    <div class="triptico-dots-bar absolute bottom-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/15 max-w-[85vw] overflow-x-auto scrollbar-none">
+      {!isArchive && hero && (
+        <button type="button" class="triptico-nav-dot w-5 h-1.5 rounded-full bg-white transition-all cursor-pointer shrink-0" data-stage-label="stage-hero" aria-label="Ir a portada" />
+      )}
+      {spotlightPosts.map((_, sIdx) => (
+        <button
+          type="button"
+          class={`triptico-nav-dot h-1.5 rounded-full transition-all cursor-pointer shrink-0 ${isArchive && sIdx === 0 ? 'w-5 bg-white' : 'w-2 bg-white/40 hover:bg-white/75'}`}
+          data-stage-label={`stage-spot-${sIdx}`}
+          aria-label={`Ir a tarjeta ${sIdx + 1}`}
+        />
+      ))}
+      <button type="button" class="triptico-nav-dot w-2 h-1.5 rounded-full bg-white/40 hover:bg-white/75 transition-all cursor-pointer shrink-0" data-stage-label="stage-grid" aria-label="Ver grilla final" />
+    </div>
+
   </div>
 </section>
 
@@ -569,6 +605,29 @@ if (headline.includes('.')) {
 
 
       let isRunning = false;
+      let activeTl: gsap.core.Timeline | null = null;
+      let currentStageIdx = 0;
+
+      const stageLabels: string[] = [
+        ...(!isArchiveVariant ? ['stage-hero'] : []),
+        ...spotlightCards.map((_, i) => `stage-spot-${i}`),
+        'stage-grid',
+      ];
+      const navDots = Array.from(root.querySelectorAll<HTMLButtonElement>('.triptico-nav-dot'));
+      const prevBtn = root.querySelector<HTMLButtonElement>('.triptico-prev-btn');
+      const nextBtn = root.querySelector<HTMLButtonElement>('.triptico-next-btn');
+
+      const syncDots = (label: string) => {
+        const idx = stageLabels.indexOf(label);
+        if (idx !== -1) currentStageIdx = idx;
+        navDots.forEach((dot) => {
+          const isMatch = dot.dataset.stageLabel === label;
+          dot.classList.toggle('w-5', isMatch);
+          dot.classList.toggle('bg-white', isMatch);
+          dot.classList.toggle('w-2', !isMatch);
+          dot.classList.toggle('bg-white/40', !isMatch);
+        });
+      };
 
       const playSequence = () => {
         if (isRunning) return;
@@ -709,6 +768,8 @@ if (headline.includes('.')) {
 
         if (heroImg && !isArchiveVariant) {
           const heroStartTime = mainTl.duration();
+          mainTl.addLabel('stage-hero', heroStartTime);
+          mainTl.add(() => syncDots('stage-hero'), heroStartTime);
           mainTl.set(heroLayer, { zIndex: 30 });
           mainTl.to(heroLayer, { autoAlpha: 1, pointerEvents: 'auto', duration: 0.4 }, heroStartTime);
 
@@ -784,6 +845,8 @@ if (headline.includes('.')) {
             const enterDuration = 0.45;
 
             // Apilado atómico: la nueva card entra 100% opaca ENCIMA de la anterior (cero huecos ni fantasmas)
+            mainTl.addLabel(`stage-spot-${idx}`, cardStartTime);
+            mainTl.add(() => syncDots(`stage-spot-${idx}`), cardStartTime);
             mainTl.set(card, { zIndex: 25 + idx }, cardStartTime);
             mainTl.to(card, { autoAlpha: 1, pointerEvents: 'auto', duration: enterDuration, ease: 'power2.out' }, cardStartTime);
             if (prevCard) {
@@ -851,6 +914,8 @@ if (headline.includes('.')) {
         // ── FINAL DE LA SECUENCIA: PANTALLA FINAL CON LAS 3 CARDS JUNTAS (ENTRA ENCIMA Y LUEGO APAGA SPOTLIGHT) ──
         const gridStartTime = mainTl.duration();
         const gridEnterDuration = isArchiveVariant ? 0.5 : 0.75;
+        mainTl.addLabel('stage-grid', gridStartTime);
+        mainTl.add(() => syncDots('stage-grid'), gridStartTime);
         mainTl.set(gridLayer, { zIndex: 40 }, gridStartTime);
         mainTl.to(gridLayer, { autoAlpha: 1, pointerEvents: 'auto', duration: gridEnterDuration, ease: 'power2.out' }, gridStartTime);
         mainTl.set(spotlightLayer, { autoAlpha: 0, zIndex: 0, pointerEvents: 'none' }, gridStartTime + gridEnterDuration + 0.02);
@@ -863,7 +928,58 @@ if (headline.includes('.')) {
           { autoAlpha: 1, y: 0, scale: 1, duration: (isArchiveVariant ? 0.5 : 0.7), stagger: (isArchiveVariant ? 0.07 : 0.1), ease: 'power3.out' },
           '-=0.3'
         );
+        activeTl = mainTl;
       };
+
+      const seekToStage = (targetIdx: number) => {
+        if (!activeTl) playSequence();
+        if (!activeTl || stageLabels.length === 0) return;
+        const wrapped = ((targetIdx % stageLabels.length) + stageLabels.length) % stageLabels.length;
+        const label = stageLabels[wrapped];
+        syncDots(label);
+        activeTl.seek(label, false);
+        activeTl.play();
+      };
+
+      prevBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        seekToStage(currentStageIdx - 1);
+      });
+
+      nextBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        seekToStage(currentStageIdx + 1);
+      });
+
+      navDots.forEach((dot) => {
+        dot.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = stageLabels.indexOf(dot.dataset.stageLabel || '');
+          if (idx !== -1) seekToStage(idx);
+        });
+      });
+
+      // Swipe horizontal táctil en celulares (sin interferir con el scroll vertical)
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const stageEl = root.querySelector<HTMLElement>('[id^="triptico-stage-"]');
+      stageEl?.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      stageEl?.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          seekToStage(dx < 0 ? currentStageIdx + 1 : currentStageIdx - 1);
+        }
+      }, { passive: true });
 
       // IntersectionObserver para activar la secuencia al entrar al viewport o al interactuar
       const observer = new IntersectionObserver((entries) => {

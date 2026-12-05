@@ -401,6 +401,30 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
 
     </div>
 
+    <!-- FLECHAS MANUALES LATERALES (< / >) PARA ESCRITORIO Y MÓVIL -->
+    {finalHeroItems.length > 1 && (
+      <>
+        <button
+          type="button"
+          class="mayday-prev-btn absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+          aria-label="Slide anterior"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 -translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="mayday-next-btn absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/80 text-white/85 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg"
+          aria-label="Slide siguiente"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </button>
+      </>
+    )}
+
     <!-- PUNTOS INDICADORES DE CAMBIO DE HERO -->
     <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15">
       {finalHeroItems.map((_, i) => (
@@ -637,6 +661,45 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
           scheduleTimer();
         });
       });
+
+      const prevBtn = wrapper.querySelector<HTMLButtonElement>('.mayday-prev-btn');
+      const nextBtn = wrapper.querySelector<HTMLButtonElement>('.mayday-next-btn');
+
+      prevBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const prev = (currentIndex - 1 + contents.length) % contents.length;
+        goToSlide(prev);
+        scheduleTimer();
+      });
+
+      nextBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const next = (currentIndex + 1) % contents.length;
+        goToSlide(next);
+        scheduleTimer();
+      });
+
+      // Swipe horizontal táctil en celulares
+      let touchStartX = 0;
+      let touchStartY = 0;
+      wrapper.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      wrapper.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          const target = dx < 0
+            ? (currentIndex + 1) % contents.length
+            : (currentIndex - 1 + contents.length) % contents.length;
+          goToSlide(target);
+          scheduleTimer();
+        }
+      }, { passive: true });
 
       wrapper.addEventListener('mouseenter', () => {
         isHovering = true;
