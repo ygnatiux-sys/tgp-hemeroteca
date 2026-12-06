@@ -454,6 +454,12 @@ if (!isDev) {
             </div>
             <p class="item-desc">Web hermana y portal principal de narrativas, ensayos y arquitectura visual.</p>
           </a>
+          <a href="/tgp-app/obsidian/" class="dropdown-item">
+            <div class="item-title">
+              <span>🔮 Bóveda Obsidian (Quartz)</span>
+            </div>
+            <p class="item-desc">Grafo operativo interactivo de los 1.514 libros y notas de Scriptorium.</p>
+          </a>
           <a href="/tgp-app" class="dropdown-item">
             <div class="item-title">
               <span>📜 TGP Scriptorium</span>
@@ -483,6 +489,9 @@ if (!isDev) {
 
       <span style="width: 8px; height: 8px; border-radius: 50%; background: #c9a96e; box-shadow: 0 0 8px #c9a96e; margin-left: 0.25rem;"></span>
       <h1>TGP Grapher <span>· Ontología Viva</span></h1>
+      <a href="/tgp-app/obsidian/" class="btn btn-dark" style="border-color: rgba(192, 132, 252, 0.45); color: #e9d5ff;" title="Abrir Bóveda Obsidian (Quartz) con grafo interactivo">
+        <span>🔮 Bóveda Obsidian (Quartz)</span>
+      </a>
       <span class="badge-env">{isDev ? 'Local DEV' : 'Cloudflare Zero Trust'}</span>
     </div>
     
@@ -528,6 +537,9 @@ if (!isDev) {
         </span>
         <span style="display: flex; align-items: center; gap: 0.35rem;">
           <span class="legend-dot" style="background: var(--accent-green);"></span> Google KG
+        </span>
+        <span style="display: flex; align-items: center; gap: 0.35rem;">
+          <span class="legend-dot" style="background: #f472b6;"></span> Nota Scriptorium
         </span>
       </div>
     </div>
@@ -644,6 +656,7 @@ if (!isDev) {
       if (type === 'ENSAYO_CINEMATICO' || group === 'Cinemático') return '#a855f7'; // Púrpura cinematográfico
       if (type === 'ENSAYO_ALTERNATIVE' || group === 'Alternative') return '#f43f5e'; // Carmesí crítico
       if (type === 'ARQUETIPO' || group === 'Arquetipo') return '#fb923c'; // Naranja mitológico
+      if (group === 'Nota_Investigacion' || type === 'NOTA_INVESTIGACION') return '#f472b6'; // Rosa Fucsia Notas Scriptorium
       if (group === 'Category') return '#c9a96e';
       if (group === 'KG') return '#2dd4bf';
       return '#38bdf8';
@@ -804,6 +817,21 @@ if (!isDev) {
               existingIds.add(h.id);
             }
           });
+          const notaNodes = (biblioData.nodes || []).filter(n => n.group === 'Nota_Investigacion');
+          notaNodes.forEach(n => {
+            if (!existingIds.has(n.id)) {
+              graphData.nodes.push({ ...n, isCategory: false, dek: n.desc || 'Nota de investigación (TGP Scriptorium)' });
+              existingIds.add(n.id);
+            }
+          });
+          if (notaNodes.length > 0) {
+            const notaIdSet = new Set(notaNodes.map(n => n.id));
+            (biblioData.links || []).forEach(l => {
+              if ((notaIdSet.has(l.source) || notaIdSet.has(l.target)) && existingIds.has(l.source) && existingIds.has(l.target)) {
+                graphData.links.push({ source: l.source, target: l.target, rel: l.rel });
+              }
+            });
+          }
           if (Graph) Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
           if (typeof updateCounters === 'function') updateCounters();
           console.log('[TGP Grapher] Capa Biblioteca lista:', topHubs.length, 'hubs iniciales cargados de', biblioData.meta?.total_nodes, 'nodos totales.');
