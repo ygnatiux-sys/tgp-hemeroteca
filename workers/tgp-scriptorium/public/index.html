@@ -557,6 +557,9 @@
         </div>
       </form>
       <div id="ai-output" class="ai-output" style="display:none;"></div>
+      <div id="ai-save-row" style="display:none;margin-top:14px;justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="ai-save-graph-btn">✦ Enviar a los Grafos</button>
+      </div>
     </div>
   </div>
 
@@ -678,7 +681,10 @@
                 <div class="card-title">${title}</div>
                 <div class="card-author">${author}${year}</div>
               </div>
-              <button type="button" class="copy-btn" data-copy-idx="${idx}">Copiar cita</button>
+              <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+                <button type="button" class="copy-btn" data-copy-idx="${idx}">Copiar cita</button>
+                <button type="button" class="copy-btn" style="border-color:rgba(212,175,55,0.35);color:#f3de9c;" data-graph-idx="${idx}">Enviar a los Grafos</button>
+              </div>
             </div>
             <div class="card-badges">
               ${disc}
@@ -691,7 +697,7 @@
         `;
       }).join('');
 
-      box.querySelectorAll('.copy-btn').forEach((btn) => {
+      box.querySelectorAll('.copy-btn[data-copy-idx]').forEach((btn) => {
         btn.addEventListener('click', async (ev) => {
           ev.stopPropagation();
           const item = currentResults[Number(btn.dataset.copyIdx)];
@@ -699,6 +705,43 @@
           const old = btn.textContent;
           btn.textContent = '¡Copiada!';
           setTimeout(() => { btn.textContent = old; }, 1600);
+        });
+      });
+
+      box.querySelectorAll('.copy-btn[data-graph-idx]').forEach((btn) => {
+        btn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const item = currentResults[Number(btn.dataset.graphIdx)];
+          const old = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Guardando...';
+          try {
+            const title = item.titulo_canonico || item.archivo_origen || 'Obra';
+            const author = item.autor && item.autor !== 'Desconocido' ? item.autor : '';
+            const temas = (item.temas_clave || '').split(',').map((t) => t.trim()).filter(Boolean).slice(0, 5);
+            const pages = item.pagina_inicio === item.pagina_fin ? `pág. ${item.pagina_inicio}` : `págs. ${item.pagina_inicio}–${item.pagina_fin}`;
+            const plainExcerpt = (item.extracto || '').replace(/<\/?mark>/g, '');
+            const md = `> ${plainExcerpt}\n\n**Fuente:** ${author ? `[[${author}]] — ` : ''}[[${title}]] (${pages})\n${temas.length ? `**Temas:** ${temas.map((t) => `[[${t}]]`).join(' · ')}\n` : ''}`;
+            const res = await fetch('/api/guardar-nota', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                titulo: `Cita: ${title.slice(0, 80)} (${pages})`,
+                contenido_md: md,
+                book_hash_origen: item.book_hash || '',
+                autor_link: author,
+                libro_link: title,
+                temas,
+                fuente: 'cita',
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.error || 'Error');
+            btn.textContent = '✓ Guardado para sincronizar con Grafos';
+          } catch (err) {
+            btn.textContent = 'Error al guardar';
+            setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2200);
+          }
         });
       });
 
@@ -779,10 +822,50 @@
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
         el('ai-output').textContent = `${data.answer}\n\n— Síntesis sobre ${data.sources_used} fuentes en ${data.ms} ms.`;
+        el('ai-output').dataset.rawAnswer = data.answer;
+        el('ai-output').dataset.question = question;
+        el('ai-save-row').style.display = 'flex';
+        el('ai-save-graph-btn').disabled = false;
+        el('ai-save-graph-btn').textContent = '✦ Enviar a los Grafos';
       } catch (err) {
         el('ai-output').textContent = `Error: ${err.message}`;
       } finally {
         el('ai-submit-btn').disabled = false;
+      }
+    });
+
+    el('ai-save-graph-btn').addEventListener('click', async () => {
+      const btn = el('ai-save-graph-btn');
+      const answer = el('ai-output').dataset.rawAnswer || '';
+      const question = el('ai-output').dataset.question || el('q-input').value.trim();
+      if (!answer) return;
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+      try {
+        const topSources = currentResults.slice(0, 6);
+        const primary = topSources[0] || {};
+        const temas = [...new Set(topSources.flatMap((r) => (r.temas_clave || '').split(',').map((t) => t.trim())).filter(Boolean))].slice(0, 6);
+        const refs = topSources.map((r) => `- [[${r.titulo_canonico || r.archivo_origen}]]${r.autor && r.autor !== 'Desconocido' ? ` ([[${r.autor}]])` : ''}`).join('\n');
+        const md = `## Consulta\n${question}\n\n## Síntesis Analítica\n${answer}\n\n## Fuentes Vinculadas\n${refs}\n${temas.length ? `\n**Temas:** ${temas.map((t) => `[[${t}]]`).join(' · ')}\n` : ''}`;
+        const res = await fetch('/api/guardar-nota', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            titulo: `Síntesis: ${question.slice(0, 90)}`,
+            contenido_md: md,
+            book_hash_origen: primary.book_hash || '',
+            autor_link: primary.autor || '',
+            libro_link: primary.titulo_canonico || primary.archivo_origen || '',
+            temas,
+            fuente: 'sintesis_ia',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Error');
+        btn.textContent = '✓ Guardado para sincronizar con Grafos';
+      } catch (err) {
+        btn.textContent = 'Error al guardar';
+        setTimeout(() => { btn.textContent = '✦ Enviar a los Grafos'; btn.disabled = false; }, 2200);
       }
     });
 

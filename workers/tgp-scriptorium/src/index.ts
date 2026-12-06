@@ -406,6 +406,60 @@ export default {
           });
         }
 
+        // 6. POST /api/guardar-nota (Guarda cita o síntesis IA en notas_investigacion de Turso)
+        if (path === '/api/guardar-nota' && request.method === 'POST') {
+          const body = (await request.json().catch(() => ({}))) as {
+            titulo?: string;
+            contenido_md?: string;
+            book_hash_origen?: string;
+            autor_link?: string;
+            libro_link?: string;
+            temas?: string[];
+            fuente?: string;
+          };
+
+          const titulo = String(body.titulo || '').trim().slice(0, 220);
+          const contenidoMd = String(body.contenido_md || '').trim().slice(0, 12000);
+          const bookHash = String(body.book_hash_origen || '').trim().slice(0, 64);
+          const autorLink = String(body.autor_link || '').trim().slice(0, 220);
+          const libroLink = String(body.libro_link || '').trim().slice(0, 220);
+          const temasArr = Array.isArray(body.temas)
+            ? body.temas.map((t) => String(t).trim()).filter(Boolean).slice(0, 10)
+            : [];
+          const fuente = body.fuente === 'sintesis_ia' ? 'sintesis_ia' : 'cita';
+
+          if (!titulo || !contenidoMd) {
+            return jsonRes({ ok: false, error: 'Título y contenido_md requeridos.' }, 400);
+          }
+
+          const res = await tursoQuery(env, [
+            {
+              sql: `
+                INSERT INTO notas_investigacion
+                  (titulo, contenido_md, book_hash_origen, autor_link, libro_link, temas_json, fuente)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+              `,
+              args: [
+                { type: 'text', value: titulo },
+                { type: 'text', value: contenidoMd },
+                { type: 'text', value: bookHash },
+                { type: 'text', value: autorLink },
+                { type: 'text', value: libroLink },
+                { type: 'text', value: JSON.stringify(temasArr) },
+                { type: 'text', value: fuente },
+              ],
+            },
+            { sql: 'SELECT last_insert_rowid() AS id' },
+          ]);
+
+          const newId = Number(res[1].response?.result?.rows?.[0]?.[0]?.value ?? 0);
+          return jsonRes({
+            ok: true,
+            id: newId,
+            message: 'Guardado para sincronizar con Grafos',
+          });
+        }
+
         return jsonRes({ ok: false, error: 'Endpoint no encontrado' }, 404);
       } catch (err) {
         return jsonRes(
