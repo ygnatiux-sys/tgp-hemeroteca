@@ -40,5 +40,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
   }
 
-  return next();
+  const response = await next();
+
+  // Anti-indexación estricta sobre rutas privadas /tgp-app/* y subdominio grafo.*
+  const url = new URL(context.request.url);
+  if (
+    url.hostname.startsWith('grafo.') ||
+    url.pathname === '/tgp-app' ||
+    url.pathname.startsWith('/tgp-app/')
+  ) {
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  return response;
 });
