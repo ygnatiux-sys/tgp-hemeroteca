@@ -780,6 +780,65 @@ if (!isDev) {
         resize();
         if (Graph) Graph.zoomToFit(500, 30);
       }, 300);
+
+      // ── CAPA PROGRESIVA BIBLIOTECA TGP (1.514 LIBROS / 10.520 NODOS) ──
+      // Filtro inicial por defecto para fluidez 60fps: suma Hubs principales (Escuelas, Épocas, Autores)
+      // sin borrar ninguno de los 221 nodos originales, y expande Libros al hacer clic.
+      let biblioData = null;
+      const expandedHubs = new Set();
+
+      async function loadBiblioHubsLayer() {
+        try {
+          const res = await fetch('/tgp-biblioteca-graph.json');
+          if (!res.ok) return;
+          biblioData = await res.json();
+          const existingIds = new Set(graphData.nodes.map(n => n.id));
+          const topHubs = (biblioData.nodes || [])
+            .filter(n => (n.group === 'Escuela' || n.group === 'Epoca' || n.group === 'Autor') && (n.deg || 0) >= 4)
+            .sort((a, b) => (b.deg || 0) - (a.deg || 0))
+            .slice(0, 140);
+
+          topHubs.forEach(h => {
+            if (!existingIds.has(h.id)) {
+              graphData.nodes.push({ ...h, isCategory: true, dek: `${h.group} · ${h.deg} obras vinculadas (clic para expandir libros)` });
+              existingIds.add(h.id);
+            }
+          });
+          if (Graph) Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
+          if (typeof updateCounters === 'function') updateCounters();
+          console.log('[TGP Grapher] Capa Biblioteca lista:', topHubs.length, 'hubs iniciales cargados de', biblioData.meta?.total_nodes, 'nodos totales.');
+        } catch (e) {
+          console.warn('[TGP Grapher] Capa Biblioteca no cargada:', e);
+        }
+      }
+
+      window.__tgpExpandBiblioHub = function(hubId) {
+        if (!biblioData || expandedHubs.has(hubId)) return;
+        expandedHubs.add(hubId);
+        const existingNodeIds = new Set(graphData.nodes.map(n => n.id));
+        const nodeById = new Map(biblioData.nodes.map(n => [n.id, n]));
+        const matchingLinks = (biblioData.links || []).filter(l => l.source === hubId || l.target === hubId).slice(0, 45);
+        let added = 0;
+        matchingLinks.forEach(l => {
+          const otherId = l.source === hubId ? l.target : l.source;
+          const other = nodeById.get(otherId);
+          if (other && !existingNodeIds.has(other.id)) {
+            graphData.nodes.push({
+              ...other,
+              dek: other.desc || (other.book_hash ? `Libro (${other.anio_publicacion || 's/f'}) · hash: ${other.book_hash}` : other.group),
+            });
+            existingNodeIds.add(other.id);
+            added++;
+          }
+          graphData.links.push({ source: l.source, target: l.target, rel: l.rel });
+        });
+        if (added > 0 && Graph) {
+          Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
+          if (typeof updateCounters === 'function') updateCounters();
+        }
+      };
+
+      loadBiblioHubsLayer();
     }
 
     // Toggle y cierre del menú desplegable del Ecosistema TGP
@@ -808,6 +867,11 @@ if (!isDev) {
 
     function showNodeDetails(node) {
       if (!node) return;
+      if (node.type && (node.type === 'BIBLIO_ESCUELA' || node.type === 'BIBLIO_EPOCA' || node.type === 'BIBLIO_AUTOR')) {
+        if (typeof window.__tgpExpandBiblioHub === 'function') {
+          window.__tgpExpandBiblioHub(node.id);
+        }
+      }
       // Auto-abrir panel lateral si estaba cerrado al hacer clic en un nodo
       if (workspaceEl && workspaceEl.classList.contains('sidebar-collapsed')) {
         toggleSidebar(true);
