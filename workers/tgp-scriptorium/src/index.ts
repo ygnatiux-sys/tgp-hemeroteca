@@ -1,6 +1,8 @@
 interface Env {
   ASSETS: Fetcher;
   PANLINGUA_DB?: D1Database;
+  BENTO_DB?: D1Database;
+  TGP_STORAGE?: R2Bucket;
   TURSO_DATABASE_URL: string;
   TURSO_AUTH_TOKEN: string;
   GEMINI_API_KEY: string;
@@ -1123,6 +1125,143 @@ export default {
             ok: true,
             id: newId,
             message: 'Guardado para sincronizar con Grafos',
+          });
+        }
+
+        // 8. CABLE 1: GET /api/atelier/tesinas (Lista cuadernos activos de tgp-bento-graph)
+        if (path === '/api/atelier/tesinas' && request.method === 'GET') {
+          if (!env.BENTO_DB) {
+            return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
+          }
+          const res = await env.BENTO_DB.prepare(
+            `SELECT thesis_id, title, status, created_at FROM thesis_notebooks ORDER BY created_at DESC LIMIT 40`
+          ).all();
+          return jsonRes({ ok: true, tesinas: res.results || [] });
+        }
+
+        // 9. CABLE 1: POST /api/atelier/enviar (Guarda informe + citas en D1 ingestion_threads + respaldo JSON real en R2 tgp-storage)
+        if (path === '/api/atelier/enviar' && request.method === 'POST') {
+          if (!env.BENTO_DB) {
+            return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
+          }
+          const body = (await request.json().catch(() => ({}))) as {
+            thesis_id?: string;
+            new_thesis_title?: string;
+            stage_title?: string;
+            pulpa_markdown?: string;
+            fuentes?: Array<Record<string, unknown>>;
+            lente_epistemico?: string;
+            modo_salida?: string;
+            question?: string;
+          };
+
+          const pulpa = String(body.pulpa_markdown || '').trim().slice(0, 60000);
+          if (!pulpa) {
+            return jsonRes({ ok: false, error: 'pulpa_markdown requerido.' }, 400);
+          }
+
+          let thesisId = String(body.thesis_id || '').trim();
+          const newTitle = String(body.new_thesis_title || '').trim().slice(0, 180);
+
+          if (newTitle) {
+            const slug = newTitle
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 34);
+            thesisId = `tesis-${slug || 'borrador'}-${Date.now().toString(36).slice(-4)}`;
+            await env.BENTO_DB.prepare(
+              `INSERT INTO thesis_notebooks (thesis_id, title, core_hypothesis, status)
+               VALUES (?1, ?2, ?3, 'ACTIVE')`
+            )
+              .bind(
+                thesisId,
+                newTitle,
+                `Borrador iniciado desde TGP Scriptorium: ${String(body.question || newTitle).slice(0, 260)}`
+              )
+              .run();
+          }
+
+          if (!thesisId) {
+            return jsonRes({ ok: false, error: 'Seleccioná una tesina existente o ingresá un título nuevo.' }, 400);
+          }
+
+          const stageTitle =
+            String(body.stage_title || body.question || 'Informe TGP Scriptorium').trim().slice(0, 200);
+          const rawFuentes = Array.isArray(body.fuentes) ? body.fuentes.slice(0, 12) : [];
+          const quotesPayload = rawFuentes.map((f, i) => ({
+            fuente_num: Number(f.fuente_num || i + 1),
+            chunk_id: String(f.chunk_id || ''),
+            book_hash: String(f.book_hash || ''),
+            autor: String(f.autor || 'Autor no especificado'),
+            titulo: String(f.titulo_canonico || f.archivo_origen || 'Obra'),
+            anio: String(f.anio_publicacion || 's/f'),
+            pagina:
+              f.pagina_inicio === f.pagina_fin
+                ? `pág. ${f.pagina_inicio || ''}`
+                : `págs. ${f.pagina_inicio || ''}–${f.pagina_fin || ''}`,
+            capa_epistemica: String(f.capa_epistemica || 'academica_secundaria'),
+            extracto: String(f.extracto || '').replace(/<\/?mark>/g, '').slice(0, 600),
+            texto_crudo: String(f.texto_crudo || '').slice(0, 2400),
+          }));
+
+          const sortRow = await env.BENTO_DB.prepare(
+            `SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_ord FROM ingestion_threads WHERE thesis_id = ?1`
+          )
+            .bind(thesisId)
+            .first<{ next_ord: number }>();
+          const nextOrd = Number(sortRow?.next_ord ?? 1);
+
+          const ins = await env.BENTO_DB.prepare(
+            `INSERT INTO ingestion_threads
+              (thesis_id, source_ai, r2_raw_backup_key, stage_title, pulpa_markdown, extracted_quotes_json, verification_alerts_json, linked_nodes_json, sort_order)
+             VALUES (?1, 'SCRIPTORIUM', '', ?2, ?3, ?4, '[]', '[]', ?5)`
+          )
+            .bind(thesisId, stageTitle, pulpa, JSON.stringify(quotesPayload), nextOrd)
+            .run();
+
+          const ingId = Number(ins.meta?.last_row_id ?? 0);
+          const ingCode = `ING-${String(ingId).padStart(4, '0')}`;
+          const r2Key = `tgp-ingestions/${ingCode}.json`;
+          const r2Pointer = `r2://tgp-storage/${r2Key}`;
+
+          let r2Saved = false;
+          if (env.TGP_STORAGE) {
+            const backupDoc = {
+              ing_id: ingId,
+              ing_code: ingCode,
+              thesis_id: thesisId,
+              source_ai: 'SCRIPTORIUM',
+              lente_epistemico: body.lente_epistemico || 'unificado_recepcion',
+              modo_salida: body.modo_salida || 'informe',
+              question: String(body.question || ''),
+              stage_title: stageTitle,
+              pulpa_markdown: pulpa,
+              extracted_quotes: quotesPayload,
+              created_at: new Date().toISOString(),
+            };
+            await env.TGP_STORAGE.put(r2Key, JSON.stringify(backupDoc, null, 2), {
+              httpMetadata: { contentType: 'application/json; charset=utf-8' },
+            });
+            r2Saved = true;
+          }
+
+          await env.BENTO_DB.prepare(
+            `UPDATE ingestion_threads SET r2_raw_backup_key = ?1 WHERE ing_id = ?2`
+          )
+            .bind(r2Pointer, ingId)
+            .run();
+
+          return jsonRes({
+            ok: true,
+            ing_id: ingId,
+            ing_code: ingCode,
+            thesis_id: thesisId,
+            r2_key: r2Key,
+            r2_saved: r2Saved,
+            atelier_url: 'https://grafo.thegreatpuzzleproject.com/tgp-app/tesinas',
           });
         }
 

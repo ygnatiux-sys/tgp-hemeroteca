@@ -851,6 +851,40 @@
     <button type="button" class="mob-tab-btn" data-mobcol="col-right" id="mob-sources-tab">📚 Fuentes (0)</button>
   </nav>
 
+  <!-- Modal Cable 1: Enviar informe a Atelier de Tesinas (#ING) -->
+  <div id="atelier-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Cable 1 · Puente Scriptorium → Atelier (#ING)</div>
+          <h2 style="font-size:1.05rem;font-weight:600;margin-top:3px;">Enviar informe y citas crudas a Atelier de Tesinas</h2>
+        </div>
+        <button type="button" class="modal-close" id="at-close">&times;</button>
+      </div>
+      <form id="atelier-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div class="panel-label"><span>Destino en Atelier (tgp-bento-graph)</span></div>
+          <select id="at-thesis-select" class="filter-select" style="padding:8px 10px;font-size:12.5px;">
+            <option value="__new__">+ Crear nuevo borrador / tesina...</option>
+          </select>
+        </div>
+        <div id="at-new-box">
+          <div class="panel-label"><span>Título del nuevo borrador / tesina</span></div>
+          <input type="text" id="at-new-title" class="lupa-input" style="width:100%;padding:8px 10px;font-size:12.5px;" placeholder="Ej: Gnosticismo y recepción hermética moderna" />
+        </div>
+        <div>
+          <div class="panel-label"><span>Título de la ficha #ING</span></div>
+          <input type="text" id="at-stage-title" class="lupa-input" style="width:100%;padding:8px 10px;font-size:12.5px;" required />
+        </div>
+        <div id="at-feedback" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent-sage);display:none;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="btn-small" id="at-cancel">Cancelar</button>
+          <button type="submit" class="btn-copper" id="at-submit">📖 Guardar como #ING en D1 + R2</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="read-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
@@ -1176,8 +1210,9 @@
             <div class="msg-prose">${renderMarkdown(m.text)}</div>
             <div class="msg-footer">
               <span class="msg-telemetry">${escapeHtml(m.meta || 'gemini-3.8-flash')}</span>
-              <div style="display:flex;gap:7px;">
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
                 <button type="button" class="btn-small" data-copy-md="${idx}">Copiar Markdown</button>
+                <button type="button" class="btn-small" data-atelier-md="${idx}" style="border-color:rgba(127,166,147,0.45);color:#b4decb;">📖 Enviar a Atelier (#ING)</button>
                 <button type="button" class="btn-small" data-save-md="${idx}" style="border-color:var(--border-strong);color:#f5e2ba;">✦ Enviar a los Grafos</button>
               </div>
             </div>
@@ -1204,6 +1239,16 @@
           const old = btn.textContent;
           btn.textContent = '¡Copiado!';
           setTimeout(() => { btn.textContent = old; }, 1500);
+        });
+      });
+
+      stream.querySelectorAll('[data-atelier-md]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.atelierMd);
+          const msg = msgs[idx];
+          const prevUser = msgs.slice(0, idx).reverse().find((x) => x.role === 'user');
+          if (!msg) return;
+          openAtelierModal(msg, prevUser ? prevUser.text : (ses?.title || 'Informe TGP'));
         });
       });
 
@@ -1561,6 +1606,91 @@
       await navigator.clipboard.writeText(activeCitation);
       el('rm-copy').textContent = '¡Copiada!';
       setTimeout(() => { el('rm-copy').textContent = 'Copiar cita'; }, 1500);
+    });
+
+    // ── Cable 1: Modal Enviar a Atelier (#ING) ─────────────────────────────
+    let pendingAtelierPayload = null;
+
+    async function openAtelierModal(msg, questionText) {
+      pendingAtelierPayload = {
+        pulpa_markdown: msg.text,
+        question: questionText,
+        modo_salida: msg.modo || modoSalida,
+        lente_epistemico: lenteEpistemico,
+        fuentes: currentSources || [],
+      };
+      el('at-stage-title').value = questionText.slice(0, 120);
+      el('at-new-title').value = '';
+      el('at-feedback').style.display = 'none';
+      el('at-submit').disabled = false;
+      el('at-submit').textContent = '📖 Guardar como #ING en D1 + R2';
+      el('atelier-modal').classList.add('open');
+
+      const sel = el('at-thesis-select');
+      sel.innerHTML = `<option value="__new__">+ Crear nuevo borrador / tesina...</option>`;
+      try {
+        const res = await fetch('/api/atelier/tesinas');
+        const data = await res.json();
+        if (res.ok && data.ok && Array.isArray(data.tesinas)) {
+          data.tesinas.forEach((t) => {
+            const opt = document.createElement('option');
+            opt.value = t.thesis_id;
+            opt.textContent = `📁 ${t.title}`;
+            sel.insertBefore(opt, sel.lastElementChild);
+          });
+          if (data.tesinas.length > 0) sel.value = data.tesinas[0].thesis_id;
+        }
+      } catch {}
+      el('at-new-box').style.display = sel.value === '__new__' ? 'block' : 'none';
+    }
+
+    el('at-thesis-select').addEventListener('change', () => {
+      el('at-new-box').style.display = el('at-thesis-select').value === '__new__' ? 'block' : 'none';
+    });
+    el('at-close').addEventListener('click', () => el('atelier-modal').classList.remove('open'));
+    el('at-cancel').addEventListener('click', () => el('atelier-modal').classList.remove('open'));
+    el('atelier-modal').addEventListener('click', (ev) => {
+      if (ev.target === el('atelier-modal')) el('atelier-modal').classList.remove('open');
+    });
+
+    el('atelier-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!pendingAtelierPayload) return;
+      const selVal = el('at-thesis-select').value;
+      const newTitle = el('at-new-title').value.trim();
+      if (selVal === '__new__' && !newTitle) {
+        el('at-feedback').style.display = 'block';
+        el('at-feedback').style.color = '#fca5a5';
+        el('at-feedback').textContent = 'Escribí un título para el nuevo borrador.';
+        return;
+      }
+      el('at-submit').disabled = true;
+      el('at-submit').textContent = 'Guardando en D1 + R2...';
+      el('at-feedback').style.display = 'none';
+      try {
+        const res = await fetch('/api/atelier/enviar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...pendingAtelierPayload,
+            thesis_id: selVal === '__new__' ? '' : selVal,
+            new_thesis_title: selVal === '__new__' ? newTitle : '',
+            stage_title: el('at-stage-title').value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        el('at-feedback').style.display = 'block';
+        el('at-feedback').style.color = '#86efac';
+        el('at-feedback').innerHTML = `✓ Guardado como <strong>#${escapeHtml(data.ing_code)}</strong> en D1 + R2 (${escapeHtml(data.r2_key)}). <a href="${data.atelier_url}" target="_blank" style="color:#f5e2ba;text-decoration:underline;">Abrir Atelier ↗</a>`;
+        el('at-submit').textContent = `✓ ${data.ing_code} listo`;
+      } catch (err) {
+        el('at-feedback').style.display = 'block';
+        el('at-feedback').style.color = '#fca5a5';
+        el('at-feedback').textContent = `Error: ${err.message}`;
+        el('at-submit').disabled = false;
+        el('at-submit').textContent = '📖 Guardar como #ING en D1 + R2';
+      }
     });
 
     loadSessions();
