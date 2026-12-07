@@ -423,17 +423,58 @@
       border-top: 1px solid var(--border-subtle);
       flex-wrap: wrap;
     }
-    .ai-output {
-      margin-top: 16px;
-      padding: 18px 20px;
+    .ai-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+      max-height: 52dvh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ai-msg {
+      padding: 15px 18px;
       border-radius: var(--radius-md);
+      line-height: 1.72;
+    }
+    .ai-msg-user {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      align-self: flex-end;
+      max-width: 92%;
+    }
+    .ai-msg-model {
       background: #0f1218;
       border: 1px solid rgba(212, 175, 55, 0.25);
       font-family: 'Literata', Georgia, serif;
       font-size: 15.5px;
-      line-height: 1.75;
       color: #e7ebf2;
-      white-space: pre-wrap;
+    }
+    .ai-msg-model h2, .ai-msg-model h3 {
+      font-family: 'Cinzel', Georgia, serif;
+      color: #f3de9c;
+      margin: 14px 0 6px;
+      font-size: 1.05rem;
+    }
+    .ai-msg-model p { margin: 0 0 10px; }
+    .ai-msg-model p:last-child { margin-bottom: 0; }
+    .ai-msg-model ul, .ai-msg-model ol { margin: 8px 0 10px 20px; }
+    .ai-msg-model blockquote {
+      border-left: 2px solid var(--accent-gold);
+      padding-left: 12px;
+      color: #cbd5e1;
+      margin: 10px 0;
+    }
+    .ai-msg-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     @media (max-width: 640px) {
@@ -534,32 +575,33 @@
     </div>
   </div>
 
-  <!-- Modal 2: Síntesis Analítica con Gemini Flash (a demanda) -->
+  <!-- Modal 2: Analista Conversacional Gemini 2.5 Flash (hilo multi-turno sobre fragmentos reales) -->
   <div id="ai-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width: 860px;">
       <div class="modal-head">
         <div>
-          <div class="eyebrow">Síntesis Analítica · Gemini Flash (A Demanda)</div>
-          <h2 class="card-title" style="font-size:1.15rem;">Cruzar y sintetizar los mejores fragmentos hallados</h2>
+          <div class="eyebrow">Analista Conversacional · Gemini 2.5 Flash · Temp 0.35 · 8K Tokens</div>
+          <h2 class="card-title" style="font-size:1.15rem;">Dialogá y cruzá los fragmentos reales de tu archivo</h2>
         </div>
         <button type="button" class="modal-close" data-close="ai-modal">&times;</button>
       </div>
+      <div id="ai-thread" class="ai-thread" style="display:none;"></div>
       <form id="ai-form" style="display:flex;flex-direction:column;gap:12px;">
         <textarea
           id="ai-question"
           rows="3"
           style="width:100%;background:#0f1218;border:1px solid var(--border-subtle);border-radius:14px;padding:12px 14px;color:var(--text-primary);font-family:'Inter',sans-serif;font-size:14px;outline:none;resize:vertical;"
-          placeholder="¿Qué tesis, contraste o síntesis querés extraer de estos fragmentos?"
+          placeholder="Preguntá o repreguntá sobre los fragmentos (ej: 'contrastá los autores', 'profundizá en la fuente 3')..."
         ></textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span class="results-meta" id="ai-sources-info">Usando los mejores 6 fragmentos actuales.</span>
-          <button type="submit" class="btn btn-ai" id="ai-submit-btn">✦ Generar síntesis citada</button>
+          <span class="results-meta" id="ai-sources-info">Usando los mejores 10 fragmentos actuales.</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="ai-reset-btn" style="display:none;">↺ Nuevo hilo</button>
+            <button type="button" class="btn btn-primary" id="ai-save-graph-btn" style="display:none;">✦ Enviar a los Grafos</button>
+            <button type="submit" class="btn btn-ai" id="ai-submit-btn">✦ Generar informe citado</button>
+          </div>
         </div>
       </form>
-      <div id="ai-output" class="ai-output" style="display:none;"></div>
-      <div id="ai-save-row" style="display:none;margin-top:14px;justify-content:flex-end;">
-        <button type="button" class="btn btn-primary" id="ai-save-graph-btn">✦ Enviar a los Grafos</button>
-      </div>
     </div>
   </div>
 
@@ -649,6 +691,12 @@
           throw new Error(data.error || `HTTP ${res.status}`);
         }
         currentResults = data.results || [];
+        aiHistory = []; aiLastAnswer = ''; aiLastQuestion = '';
+        renderAiThread();
+        el('ai-reset-btn').style.display = 'none';
+        el('ai-save-graph-btn').style.display = 'none';
+        el('ai-submit-btn').textContent = '✦ Generar informe citado';
+        el('ai-question').value = '';
         el('results-meta').textContent = `${currentResults.length} fragmentos hallados en ${data.ms} ms ($0 IA)`;
         el('open-ai-btn').disabled = currentResults.length === 0;
         renderResults();
@@ -795,40 +843,111 @@
       setTimeout(() => { el('rm-copy').textContent = 'Copiar cita'; }, 1600);
     });
 
+    let aiHistory = [];
+    let aiLastAnswer = '';
+    let aiLastQuestion = '';
+
+    function renderSimpleMarkdown(md) {
+      let html = escapeHtml(md || '');
+      html = html.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+      html = html.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
+      html = html.replace(/^#\s+(.+)$/gm, '<h2>$1</h2>');
+      html = html.replace(/^&gt;\s+(.+)$/gm, '<blockquote>$1</blockquote>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return html
+        .split(/\n{2,}/)
+        .map((block) => {
+          const b = block.trim();
+          if (!b) return '';
+          if (b.startsWith('<h') || b.startsWith('<blockquote')) return b;
+          return `<p>${b.replace(/\n/g, '<br/>')}</p>`;
+        })
+        .join('');
+    }
+
+    function renderAiThread(loadingMsg = '') {
+      const thread = el('ai-thread');
+      if (aiHistory.length === 0 && !loadingMsg) {
+        thread.style.display = 'none';
+        thread.innerHTML = '';
+        return;
+      }
+      thread.style.display = 'flex';
+      let html = aiHistory.map((m) => {
+        if (m.role === 'user') {
+          return `<div class="ai-msg ai-msg-user"><strong>Vos:</strong> ${escapeHtml(m.text)}</div>`;
+        }
+        return `<div class="ai-msg ai-msg-model">${renderSimpleMarkdown(m.text)}${m.meta ? `<div class="ai-msg-meta">${escapeHtml(m.meta)}</div>` : ''}</div>`;
+      }).join('');
+      if (loadingMsg) {
+        html += `<div class="ai-msg ai-msg-model" style="opacity:0.75;"><em>${escapeHtml(loadingMsg)}</em></div>`;
+      }
+      thread.innerHTML = html;
+      thread.scrollTop = thread.scrollHeight;
+    }
+
     el('open-ai-btn').addEventListener('click', () => {
       el('ai-modal').classList.add('open');
       const q = el('q-input').value.trim();
-      if (!el('ai-question').value.trim()) {
-        el('ai-question').value = `Sintetizá los hallazgos principales sobre "${q}" contrastando las fuentes y citando autor, obra y página.`;
+      const nSources = Math.min(10, currentResults.length);
+      if (aiHistory.length === 0 && !el('ai-question').value.trim()) {
+        el('ai-question').value = `Redactá un informe analítico sobre "${q}" cruzando las fuentes recuperadas, señalando coincidencias y tensiones entre autores, con citas explícitas de autor, obra y página.`;
       }
-      el('ai-sources-info').textContent = `Se enviarán a Gemini Flash los mejores ${Math.min(6, currentResults.length)} fragmentos hallados.`;
+      el('ai-sources-info').textContent = `Expediente activo: ${nSources} fragmentos reales de tu archivo.`;
+    });
+
+    el('ai-reset-btn').addEventListener('click', () => {
+      aiHistory = [];
+      aiLastAnswer = '';
+      aiLastQuestion = '';
+      renderAiThread();
+      el('ai-reset-btn').style.display = 'none';
+      el('ai-save-graph-btn').style.display = 'none';
+      el('ai-submit-btn').textContent = '✦ Generar informe citado';
+      const q = el('q-input').value.trim();
+      el('ai-question').value = `Redactá un informe analítico sobre "${q}" cruzando las fuentes recuperadas, señalando coincidencias y tensiones entre autores, con citas explícitas de autor, obra y página.`;
     });
 
     el('ai-form').addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const question = el('ai-question').value.trim();
-      const chunkIds = currentResults.slice(0, 6).map((r) => r.chunk_id);
+      const chunkIds = currentResults.slice(0, 10).map((r) => r.chunk_id);
       if (!question || chunkIds.length === 0) return;
 
+      const historyToSend = aiHistory.map((m) => ({ role: m.role, text: m.text }));
+      aiHistory.push({ role: 'user', text: question });
+      el('ai-question').value = '';
       el('ai-submit-btn').disabled = true;
-      el('ai-output').style.display = 'block';
-      el('ai-output').textContent = 'Analizando fuentes con Gemini Flash...';
+      renderAiThread('Analizando y cruzando fuentes con Gemini 2.5 Flash...');
+
       try {
         const res = await fetch('/api/synthesize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question, chunk_ids: chunkIds }),
+          body: JSON.stringify({ question, chunk_ids: chunkIds, history: historyToSend }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        el('ai-output').textContent = `${data.answer}\n\n— Síntesis sobre ${data.sources_used} fuentes en ${data.ms} ms.`;
-        el('ai-output').dataset.rawAnswer = data.answer;
-        el('ai-output').dataset.question = question;
-        el('ai-save-row').style.display = 'flex';
+
+        const meta = `Turno ${data.turn || 1} · ${data.sources_used} fuentes cruzadas · ${data.ms} ms`;
+        aiHistory.push({ role: 'model', text: data.answer, meta });
+        aiLastAnswer = data.answer;
+        aiLastQuestion = question;
+
+        renderAiThread();
+        el('ai-reset-btn').style.display = 'inline-flex';
+        el('ai-save-graph-btn').style.display = 'inline-flex';
         el('ai-save-graph-btn').disabled = false;
         el('ai-save-graph-btn').textContent = '✦ Enviar a los Grafos';
+        el('ai-submit-btn').textContent = '✦ Enviar repregunta';
+        el('ai-question').placeholder = 'Repreguntá sobre el informe (ej: "profundizá en la fuente 3", "contrastá con otro autor")...';
       } catch (err) {
-        el('ai-output').textContent = `Error: ${err.message}`;
+        aiHistory.pop();
+        renderAiThread();
+        const thread = el('ai-thread');
+        thread.style.display = 'flex';
+        thread.innerHTML += `<div class="ai-msg ai-msg-model" style="border-color:#ef4444;color:#fca5a5;">Error: ${escapeHtml(err.message)}</div>`;
       } finally {
         el('ai-submit-btn').disabled = false;
       }
@@ -836,17 +955,18 @@
 
     el('ai-save-graph-btn').addEventListener('click', async () => {
       const btn = el('ai-save-graph-btn');
-      const answer = el('ai-output').dataset.rawAnswer || '';
-      const question = el('ai-output').dataset.question || el('q-input').value.trim();
+      const answer = aiLastAnswer || '';
+      const question = aiLastQuestion || el('q-input').value.trim();
       if (!answer) return;
       btn.disabled = true;
       btn.textContent = 'Guardando...';
       try {
-        const topSources = currentResults.slice(0, 6);
+        const topSources = currentResults.slice(0, 10);
         const primary = topSources[0] || {};
         const temas = [...new Set(topSources.flatMap((r) => (r.temas_clave || '').split(',').map((t) => t.trim())).filter(Boolean))].slice(0, 6);
         const refs = topSources.map((r) => `- [[${r.titulo_canonico || r.archivo_origen}]]${r.autor && r.autor !== 'Desconocido' ? ` ([[${r.autor}]])` : ''}`).join('\n');
-        const md = `## Consulta\n${question}\n\n## Síntesis Analítica\n${answer}\n\n## Fuentes Vinculadas\n${refs}\n${temas.length ? `\n**Temas:** ${temas.map((t) => `[[${t}]]`).join(' · ')}\n` : ''}`;
+        const transcript = aiHistory.map((m) => (m.role === 'user' ? `### Consulta\n${m.text}` : `### Análisis IA\n${m.text}`)).join('\n\n');
+        const md = `${transcript}\n\n## Fuentes Vinculadas\n${refs}\n${temas.length ? `\n**Temas:** ${temas.map((t) => `[[${t}]]`).join(' · ')}\n` : ''}`;
         const res = await fetch('/api/guardar-nota', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

@@ -317,7 +317,7 @@ export default {
           });
         }
 
-        // 5. POST /api/synthesize (Gemini Flash a demanda — GEMINI_API_KEY solo en Worker Secret)
+        // 5. POST /api/synthesize (Gemini 2.5 Flash conversacional con System Prompt, temp 0.35, 8192 tokens e hilo)
         if (path === '/api/synthesize' && request.method === 'POST') {
           if (!env.GEMINI_API_KEY) {
             return jsonRes({ ok: false, error: 'GEMINI_API_KEY no configurada en el Worker.' }, 500);
@@ -325,9 +325,19 @@ export default {
           const body = (await request.json().catch(() => ({}))) as {
             question?: string;
             chunk_ids?: string[];
+            history?: Array<{ role?: string; text?: string }>;
           };
-          const question = String(body.question || '').trim().slice(0, 800);
-          const chunkIds = Array.isArray(body.chunk_ids) ? body.chunk_ids.slice(0, 8) : [];
+          const question = String(body.question || '').trim().slice(0, 1500);
+          const chunkIds = Array.isArray(body.chunk_ids) ? body.chunk_ids.slice(0, 12) : [];
+          const history = Array.isArray(body.history)
+            ? body.history
+                .filter((m) => (m?.role === 'user' || m?.role === 'model') && typeof m?.text === 'string' && m.text.trim())
+                .slice(-12)
+                .map((m) => ({
+                  role: m.role === 'model' ? 'model' : 'user',
+                  text: String(m.text).trim().slice(0, 12000),
+                }))
+            : [];
 
           if (!question || chunkIds.length === 0) {
             return jsonRes(
@@ -341,7 +351,7 @@ export default {
             {
               sql: `
                 SELECT f.chunk_id, f.archivo_origen, f.pagina_inicio, f.pagina_fin, f.capitulo_toc, f.texto,
-                       l.titulo_canonico, l.autor, l.anio_publicacion
+                       l.titulo_canonico, l.autor, l.anio_publicacion, l.disciplina_escuela, l.epoca_estudiada
                 FROM fragmentos f
                 LEFT JOIN libros l ON l.book_hash = f.book_hash
                 WHERE f.chunk_id IN (${placeholders})
@@ -360,21 +370,65 @@ export default {
               const title = p.titulo_canonico || p.archivo_origen || 'Obra sin título';
               const author = p.autor && p.autor !== 'Desconocido' ? p.autor : 'Autor no especificado';
               const year = p.anio_publicacion && p.anio_publicacion !== 'Desconocido' ? p.anio_publicacion : 's/f';
+              const disc = p.disciplina_escuela && p.disciplina_escuela !== 'Desconocido' ? ` · ${p.disciplina_escuela}` : '';
               const pages =
                 p.pagina_inicio === p.pagina_fin
                   ? `pág. ${p.pagina_inicio}`
                   : `págs. ${p.pagina_inicio}–${p.pagina_fin}`;
-              return `[FUENTE ${i + 1}] (${author}, "${title}", ${year}, ${pages})\n${(p.texto || '').slice(0, 2400)}`;
+              return `[FUENTE ${i + 1}] (${author}, "${title}", ${year}, ${pages}${disc})\n${(p.texto || '').slice(0, 2800)}`;
             })
             .join('\n\n---\n\n');
 
-          const prompt =
-            `Eres el asistente analítico privado de investigación de Xavier Benítez (The Great Puzzle Project). ` +
-            `Responde en español rioplatense culto, preciso y riguroso (sin clichés esotéricos ni relleno). ` +
-            `Basa tu síntesis EXCLUSIVAMENTE en los fragmentos provistos abajo y cita explícitamente cada afirmación con el formato (Autor, Obra, pág. X). ` +
-            `Si los fragmentos no alcanzan para responder un punto, dilo con honestidad.\n\n` +
-            `PREGUNTA DE INVESTIGACIÓN:\n${question}\n\n` +
-            `FRAGMENTOS DEL ARCHIVO:\n${contextBlock}`;
+          const systemInstructionText =
+            `Sos el investigador analítico senior del archivo privado de Xavier Benítez (The Great Puzzle Project), ` +
+            `operando exclusivamente sobre fragmentos reales extraídos de su biblioteca de 1.514 libros.\n\n` +
+            `REGLAS DE REDACCIÓN Y RIGOR:\n` +
+            `1. PROHIBIDO responder con listas telegráficas secas o resúmenes esquemáticos tipo ficha. Redactá un informe analítico fluido, articulado en prosa ensayística clara y densa, en español rioplatense culto (directo, sin clichés esotéricos ni tibieza burocrática como "en conclusión" o "cabe destacar").\n` +
+            `2. CRUZÁ LAS FUENTES ACTIVAMENTE: no resumas los fragmentos uno por uno en fila. Tejé los argumentos señalando convergencias, matices, tensiones historiográficas o contradicciones entre los autores recuperados.\n` +
+            `3. CITACIÓN OBLIGATORIA EN CADA AFIRMACIÓN: respaldá cada dato, tesis o cita con el formato inline (Autor, Título, pág. X) y referenciá [FUENTE N] cuando ayude al lector a verificar el pasaje exacto.\n` +
+            `4. RIGOR DOCUMENTAL ABSOLUTO: apoyate exclusivamente en los fragmentos provistos en el expediente del archivo. Si la consulta pide algo que los fragmentos no cubren, declaralo con honestidad y sugerí qué autor o término conviene buscar a continuación en el archivo.\n` +
+            `5. DIÁLOGO CONTINUO: cuando el investigador haga repreguntas en el hilo ("profundizá en la fuente 3", "contrastá esto con tal autor", "armá una hipótesis"), respondé con el mismo nivel de profundidad apoyándote tanto en la conversación previa como en las fuentes originales del expediente.`;
+
+          const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
+
+          if (history.length === 0) {
+            contents.push({
+              role: 'user',
+              parts: [
+                {
+                  text:
+                    `EXPEDIENTE DE FRAGMENTOS RECUPERADOS DEL ARCHIVO (${passages.length} fuentes):\n\n` +
+                    `${contextBlock}\n\n` +
+                    `========================================\n` +
+                    `CONSULTA DE INVESTIGACIÓN:\n${question}`,
+                },
+              ],
+            });
+          } else {
+            // Inyectamos el expediente al principio del primer turno del usuario para que toda la charla quede anclada en las fuentes reales
+            contents.push({
+              role: 'user',
+              parts: [
+                {
+                  text:
+                    `EXPEDIENTE DE FRAGMENTOS RECUPERADOS DEL ARCHIVO (${passages.length} fuentes):\n\n` +
+                    `${contextBlock}\n\n` +
+                    `========================================\n` +
+                    `CONSULTA INICIAL:\n${history[0].text}`,
+                },
+              ],
+            });
+            for (let i = 1; i < history.length; i++) {
+              contents.push({
+                role: history[i].role as 'user' | 'model',
+                parts: [{ text: history[i].text }],
+              });
+            }
+            contents.push({
+              role: 'user',
+              parts: [{ text: question }],
+            });
+          }
 
           const t0 = Date.now();
           const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY.trim())}`;
@@ -382,8 +436,14 @@ export default {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.25, maxOutputTokens: 1600 },
+              systemInstruction: {
+                parts: [{ text: systemInstructionText }],
+              },
+              contents,
+              generationConfig: {
+                temperature: 0.35,
+                maxOutputTokens: 8192,
+              },
             }),
           });
 
@@ -402,6 +462,7 @@ export default {
             ok: true,
             ms: Date.now() - t0,
             sources_used: passages.length,
+            turn: Math.floor(history.length / 2) + 1,
             answer,
           });
         }
