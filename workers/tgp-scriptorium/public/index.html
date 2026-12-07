@@ -1,368 +1,695 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-  <meta name="theme-color" content="#0f1115" />
-  <title>TGP Scriptorium — Archivo Privado de Investigación</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <link rel="apple-touch-icon" href="/icon.svg" />
+  <meta name="theme-color" content="#121413" />
+  <title>TGP Scriptorium · Mesa Analítica Privada</title>
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      --bg-canvas: #0f1115;
-      --bg-surface: #151820;
-      --bg-surface-elev: #1b202b;
-      --bg-pill: rgba(255, 255, 255, 0.04);
+      --bg-base: #121413;
+      --bg-surface: #1a1d1c;
+      --bg-elevated: #212524;
+      --bg-input: #151817;
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(212, 175, 55, 0.32);
-      --text-primary: #eceef2;
-      --text-secondary: #a8b0bf;
-      --text-muted: #6f7787;
-      --gold: #d4af37;
-      --steel-grad: linear-gradient(180deg, #f3f6fb 0%, #c5d0e0 55%, #7c8ea8 100%);
-      --radius-xl: 28px;
-      --radius-lg: 20px;
-      --radius-md: 14px;
+      --border-strong: rgba(200, 157, 84, 0.36);
+      --text-primary: #eceee9;
+      --text-secondary: #a2aaa5;
+      --text-muted: #6e7772;
+      --accent-copper: #c89d54;
+      --accent-copper-soft: rgba(200, 157, 84, 0.14);
+      --accent-sage: #7fa693;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      background: var(--bg-canvas);
+      height: 100%;
+      background: var(--bg-base);
       color: var(--text-primary);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      min-height: 100dvh;
       -webkit-font-smoothing: antialiased;
+      overflow: hidden;
     }
 
-    /* Fondo atmosférico sutil */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(60% 40% at 50% -10%, rgba(124, 142, 168, 0.11), transparent 70%),
-        radial-gradient(45% 35% at 88% 12%, rgba(212, 175, 55, 0.05), transparent 70%);
-      z-index: 0;
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(200,157,84,0.38); }
+
+    /* ── Estructura 3 Columnas (Estilo Google Chat adaptado a Archivo) ── */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr) 370px;
+      height: 100dvh;
+      width: 100vw;
     }
 
-    .app-shell {
+    .col-left {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .col-center {
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
       position: relative;
-      z-index: 1;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 28px 20px 96px;
     }
 
-    /* ── Header Identidad About TGP + Material You ── */
-    .hero-header {
+    .col-right {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* ── Cabecera Columna Izquierda ── */
+    .brand-box {
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .portrait-mini {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .portrait-mini img { width: 100%; height: 100%; object-fit: cover; }
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-copper);
+    }
+    .brand-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #f3f1eb;
+      letter-spacing: 0.03em;
+    }
+    .corpus-line {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .left-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Switcher Modo Operación */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+    }
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-tab.active {
+      background: var(--accent-copper-soft);
+      color: #f4dfb6;
+      border: 1px solid var(--border-strong);
+    }
+
+    .panel-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Casillas Capas Epistémicas */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .layer-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .layer-item:hover { border-color: rgba(200,157,84,0.25); color: var(--text-primary); }
+    .layer-item input {
+      accent-color: var(--accent-copper);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .fine-filters {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .filter-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      outline: none;
+    }
+    .filter-select:focus { border-color: var(--border-strong); color: var(--text-primary); }
+
+    /* Sesiones localStorage */
+    .new-session-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(200, 157, 84, 0.07);
+      color: #eed7ab;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: background 0.15s;
+    }
+    .new-session-btn:hover { background: rgba(200, 157, 84, 0.15); }
+
+    .sessions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .session-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 28px;
-      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-secondary);
     }
-    .identity-group {
+    .session-row:hover { background: rgba(255,255,255,0.045); color: var(--text-primary); }
+    .session-row.active {
+      background: var(--accent-copper-soft);
+      border-color: var(--border-strong);
+      color: #f5e5c4;
+    }
+    .session-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .session-del {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 4px;
+    }
+    .session-del:hover { color: #f87171; }
+
+    .eco-links {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+    }
+    .eco-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-subtle);
+    }
+    .eco-links a:hover { color: #f4dfb6; border-color: var(--border-strong); }
+
+    /* ── Columna Central: Hilo Conversacional / Buscador ── */
+    .center-header {
+      padding: 13px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(26, 29, 28, 0.72);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .center-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .status-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: var(--accent-sage);
+      background: rgba(127, 166, 147, 0.1);
+      border: 1px solid rgba(127, 166, 147, 0.26);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
       gap: 18px;
     }
-    .portrait-frame {
-      position: relative;
-      width: 68px;
-      height: 68px;
-      border-radius: 20px;
-      padding: 3px;
-      background: linear-gradient(145deg, rgba(212, 175, 55, 0.35), rgba(255, 255, 255, 0.08));
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      flex-shrink: 0;
-    }
-    .portrait-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 17px;
-      display: block;
-    }
-    .puzzle-badge {
-      position: absolute;
-      right: -5px;
-      bottom: -5px;
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      background: #14171f;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-    }
-    .puzzle-badge svg { width: 14px; height: 14px; fill: #d7dee9; }
 
-    .eyebrow {
+    .welcome-card {
+      margin: auto;
+      max-width: 580px;
+      text-align: center;
+      padding: 34px 28px;
+      border-radius: var(--radius-xl);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .welcome-card h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.25rem;
+      color: #f2e4c6;
+      margin: 8px 0 10px;
+    }
+    .welcome-card p {
+      font-family: 'Literata', Georgia, serif;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 84%;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px 16px 4px 16px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+    .msg-user-tag {
       font-family: 'IBM Plex Mono', monospace;
       font-size: 10px;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--gold);
+      color: var(--accent-copper);
       margin-bottom: 4px;
-    }
-    .brand-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-weight: 800;
-      font-size: clamp(1.35rem, 3vw, 1.9rem);
-      letter-spacing: 0.02em;
-      background: var(--steel-grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      line-height: 1.1;
-    }
-    .brand-sub {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
-    .status-cluster {
+    .msg-assistant {
+      align-self: stretch;
+      background: var(--bg-surface);
+      border: 1px solid rgba(200, 157, 84, 0.22);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+    }
+    .msg-prose {
+      font-family: 'Literata', Georgia, serif;
+      font-size: 15.8px;
+      line-height: 1.8;
+      color: #e7ebe6;
+    }
+    .msg-prose h2, .msg-prose h3, .msg-prose h4 {
+      font-family: 'Cinzel', Georgia, serif;
+      color: #eed6a7;
+      margin: 18px 0 8px;
+      line-height: 1.35;
+    }
+    .msg-prose h2 { font-size: 1.14rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 5px; }
+    .msg-prose h3 { font-size: 1.02rem; }
+    .msg-prose p { margin-bottom: 12px; }
+    .msg-prose p:last-child { margin-bottom: 0; }
+    .msg-prose ul, .msg-prose ol { margin: 8px 0 14px 22px; }
+    .msg-prose li { margin-bottom: 6px; }
+    .msg-prose blockquote {
+      border-left: 2px solid var(--accent-copper);
+      padding-left: 14px;
+      color: #c7d0cb;
+      font-style: italic;
+      margin: 12px 0;
+    }
+    .cite-ref {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #f3dba8;
+      background: rgba(200, 157, 84, 0.14);
+      border: 1px solid rgba(200, 157, 84, 0.32);
+      padding: 1px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cite-ref:hover { background: rgba(200, 157, 84, 0.28); }
+
+    .msg-footer {
+      margin-top: 16px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border-subtle);
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .stat-pill {
+    .msg-telemetry {
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      color: var(--text-secondary);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      padding: 7px 12px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+      font-size: 10.5px;
+      color: var(--text-muted);
     }
-    .dot-live {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #34d399;
-      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+    .msg-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    /* ── Caja Inbox Minimalista de Búsqueda ── */
-    .search-surface {
+    /* Composer Inferior con Barra de Modo de Salida */
+    .composer-dock {
+      padding: 12px 22px 16px;
+      border-top: 1px solid var(--border-subtle);
       background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-xl);
-      padding: 18px 20px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
-      margin-bottom: 22px;
-      transition: border-color 0.2s ease;
     }
-    .search-surface:focus-within {
-      border-color: var(--border-strong);
-    }
-    .search-row {
+    .modo-bar {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
     }
-    .search-input {
+    .modo-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .modo-pill {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .modo-pill:hover { color: var(--text-primary); border-color: rgba(200,157,84,0.28); }
+    .modo-pill.active {
+      background: var(--accent-copper-soft);
+      border-color: var(--border-strong);
+      color: #f5e2ba;
+    }
+
+    .composer-box {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--bg-input);
+      border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 14px;
+      padding: 9px 11px;
+    }
+    .composer-box:focus-within {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(200, 157, 84, 0.1);
+    }
+    .composer-input {
       flex: 1;
       background: transparent;
       border: none;
       outline: none;
       color: var(--text-primary);
-      font-size: 16px;
-      font-weight: 400;
-      padding: 8px 4px;
-      min-width: 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.48;
+      resize: none;
+      max-height: 140px;
+      min-height: 24px;
     }
-    .search-input::placeholder { color: var(--text-muted); }
+    .composer-input::placeholder { color: var(--text-muted); }
 
-    .btn {
+    .btn-small {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 5px 11px;
+      border-radius: 999px;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-surface-elev);
-      color: var(--text-primary);
+      background: rgba(255,255,255,0.03);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-small:hover { color: #f6e4bc; border-color: var(--border-strong); }
+    .btn-copper {
+      background: var(--accent-copper-soft);
+      border: 1px solid var(--border-strong);
+      color: #f5e2ba;
       font-family: 'Inter', sans-serif;
       font-size: 13px;
       font-weight: 500;
-      padding: 10px 18px;
-      border-radius: 999px;
+      padding: 8px 16px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: all 0.18s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
       white-space: nowrap;
+      transition: background 0.15s;
     }
-    .btn:hover { background: #232a38; border-color: rgba(255, 255, 255, 0.18); }
-    .btn-primary {
-      background: linear-gradient(135deg, #252c3b, #1b212d);
-      border-color: var(--border-strong);
-      color: #f4e6b8;
-    }
-    .btn-primary:hover { background: linear-gradient(135deg, #2f384c, #222938); }
-    .btn-ai {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(124, 142, 168, 0.14));
-      border-color: rgba(212, 175, 55, 0.42);
-      color: #f6e7b4;
-    }
-    .btn-ai:hover { background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(124, 142, 168, 0.22)); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-copper:hover:not(:disabled) { background: rgba(200, 157, 84, 0.25); }
+    .btn-copper:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* ── Filtros M3 limpios ── */
-    .filters-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .filter-select {
-      width: 100%;
-      background: #101319;
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 12.5px;
-      font-family: 'Inter', sans-serif;
-      outline: none;
-    }
-    .filter-select:focus { border-color: var(--border-strong); color: var(--text-primary); }
-
-    /* ── Barra de resultados + Botón IA a demanda ── */
-    .results-toolbar {
+    /* ── Columna Derecha: Fuentes Literales (Carril 1) + Semillas TGP (Carril 2) ── */
+    .right-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
+      align-items: center;
     }
-    .results-meta {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-
-    /* ── Tarjetas Inbox Bento ── */
-    .results-list {
+    .sources-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
-    .result-card {
-      background: var(--bg-surface);
+    .source-card {
+      background: var(--bg-base);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 20px 22px;
+      border-radius: 12px;
+      padding: 13px 14px;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease;
+      transition: border-color 0.16s, transform 0.14s;
     }
-    .result-card:hover {
-      background: #181c26;
-      border-color: rgba(212, 175, 55, 0.28);
+    .source-card:hover, .source-card.highlight-flash {
+      border-color: var(--border-strong);
       transform: translateY(-1px);
     }
-    .card-top {
+    .source-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 10px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
     }
-    .card-title {
-      font-family: 'Inter', sans-serif;
-      font-size: 15.5px;
+    .fuente-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      color: #f4dfb6;
+      background: var(--accent-copper-soft);
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .cat-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .source-title {
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-primary);
       line-height: 1.35;
     }
-    .card-author {
-      font-size: 12.5px;
+    .source-author {
+      font-size: 11.5px;
       color: var(--text-secondary);
-      margin-top: 3px;
+      margin-top: 2px;
     }
-    .card-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .chip {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-    .chip-gold {
-      color: #e9d28b;
-      border-color: rgba(212, 175, 55, 0.28);
-      background: rgba(212, 175, 55, 0.08);
-    }
-    .card-excerpt {
+    .source-excerpt {
+      margin-top: 8px;
       font-family: 'Literata', Georgia, serif;
-      font-size: 15px;
-      line-height: 1.68;
-      color: #d1d6e0;
+      font-size: 12.8px;
+      line-height: 1.58;
+      color: #cbd2cd;
     }
-    .card-excerpt mark {
-      background: rgba(212, 175, 55, 0.22);
-      color: #f8e7af;
-      padding: 0 3px;
-      border-radius: 4px;
+    .source-excerpt mark {
+      background: rgba(200, 157, 84, 0.24);
+      color: #fae8be;
+      padding: 0 2px;
+      border-radius: 3px;
     }
-    .copy-btn {
-      flex-shrink: 0;
+    .source-actions {
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .page-chip {
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Cajita separada Carril 2: Semillas TGP */
+    .seeds-tray {
+      border-top: 1px solid var(--border-subtle);
+      background: #151817;
+      padding: 11px 14px 13px;
+      max-height: 34dvh;
+      overflow-y: auto;
+    }
+    .seed-card {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px dashed rgba(200, 157, 84, 0.28);
       cursor: pointer;
     }
-    .copy-btn:hover { color: #f6e7b4; border-color: var(--border-strong); }
-
-    .empty-state {
-      text-align: center;
-      padding: 56px 24px;
-      color: var(--text-muted);
-      border: 1px dashed rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-xl);
-      background: rgba(21, 24, 32, 0.45);
+    .seed-card:hover { border-style: solid; border-color: var(--border-strong); }
+    .seed-origin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
     }
-    .empty-state p { margin-top: 8px; font-size: 14px; line-height: 1.6; }
+    .seed-badge-gemini {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: #f5dca8;
+      background: rgba(200, 157, 84, 0.16);
+      border: 1px solid rgba(200, 157, 84, 0.36);
+      padding: 1.5px 7px;
+      border-radius: 999px;
+    }
+    .seed-badge-chatgpt {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: #a9e5cc;
+      background: rgba(52, 168, 122, 0.15);
+      border: 1px solid rgba(52, 168, 122, 0.36);
+      padding: 1.5px 7px;
+      border-radius: 999px;
+    }
+    .seed-folio {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .seed-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #e4e8e5;
+      line-height: 1.35;
+    }
+    .seed-ejes {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
 
-    /* ── Modales Centrados M3 ── */
+    /* ── Modal Lectura Contexto ±1 & Ficha Semilla ── */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 8, 12, 0.78);
-      backdrop-filter: blur(10px);
+      background: rgba(8, 10, 9, 0.8);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      z-index: 50;
+      z-index: 80;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
@@ -370,238 +697,270 @@
       max-width: 780px;
       max-height: 88dvh;
       overflow-y: auto;
-      background: #14171f;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-surface);
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: var(--radius-xl);
-      padding: 26px 28px;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+      padding: 24px 26px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.75);
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
-      padding-bottom: 16px;
+      gap: 14px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .modal-close {
-      background: rgba(255, 255, 255, 0.06);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
       cursor: pointer;
-      font-size: 18px;
-      flex-shrink: 0;
+      font-size: 17px;
     }
     .modal-body-text {
       font-family: 'Literata', Georgia, serif;
-      font-size: 16px;
+      font-size: 15.8px;
       line-height: 1.78;
-      color: #dfe4ee;
+      color: #e2e7e3;
       white-space: pre-wrap;
     }
     .biblio-card {
-      margin-top: 22px;
-      padding: 16px 18px;
+      margin-top: 18px;
+      padding: 14px 16px;
       border-radius: var(--radius-md);
-      background: #0f1218;
+      background: var(--bg-base);
       border: 1px solid var(--border-subtle);
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-secondary);
-      line-height: 1.6;
+      line-height: 1.55;
     }
     .modal-nav {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
       display: flex;
       justify-content: space-between;
-      align-items: center;
       gap: 10px;
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border-subtle);
       flex-wrap: wrap;
     }
-    .ai-thread {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 16px;
-      max-height: 52dvh;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .ai-msg {
-      padding: 15px 18px;
-      border-radius: var(--radius-md);
-      line-height: 1.72;
-    }
-    .ai-msg-user {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      color: var(--text-primary);
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      align-self: flex-end;
-      max-width: 92%;
-    }
-    .ai-msg-model {
-      background: #0f1218;
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      font-family: 'Literata', Georgia, serif;
-      font-size: 15.5px;
-      color: #e7ebf2;
-    }
-    .ai-msg-model h2, .ai-msg-model h3 {
-      font-family: 'Cinzel', Georgia, serif;
-      color: #f3de9c;
-      margin: 14px 0 6px;
-      font-size: 1.05rem;
-    }
-    .ai-msg-model p { margin: 0 0 10px; }
-    .ai-msg-model p:last-child { margin-bottom: 0; }
-    .ai-msg-model ul, .ai-msg-model ol { margin: 8px 0 10px 20px; }
-    .ai-msg-model blockquote {
-      border-left: 2px solid var(--accent-gold);
-      padding-left: 12px;
-      color: #cbd5e1;
-      margin: 10px 0;
-    }
-    .ai-msg-meta {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+    /* ── Navegación Móvil por Pestañas (Pixel 7 / Android) ── */
+    .mobile-tabs {
+      display: none;
     }
 
-    @media (max-width: 640px) {
-      .app-shell { padding: 18px 14px 80px; }
-      .search-row { flex-wrap: wrap; }
-      .btn { width: 100%; justify-content: center; }
-      .modal-box { padding: 20px 18px; }
+    @media (max-width: 1040px) {
+      .workspace-grid {
+        display: block;
+        height: calc(100dvh - 54px);
+      }
+      .col-left, .col-center, .col-right {
+        display: none;
+        width: 100%;
+        height: calc(100dvh - 54px);
+        border: none;
+      }
+      .col-left.mob-active, .col-center.mob-active, .col-right.mob-active {
+        display: flex;
+      }
+      .mobile-tabs {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 54px;
+        background: #171a19;
+        border-top: 1px solid var(--border-subtle);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        z-index: 60;
+      }
+      .mob-tab-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-family: 'Inter', sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .mob-tab-btn.active {
+        color: #f5e2ba;
+        background: rgba(200, 157, 84, 0.1);
+        border-top: 2px solid var(--accent-copper);
+      }
+      .chat-stream { padding: 16px; }
+      .composer-dock { padding: 10px 14px 12px; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Cabecera Identidad TGP -->
-    <header class="hero-header">
-      <div class="identity-group">
-        <div class="portrait-frame">
+  <div class="workspace-grid">
+    <!-- ==================== COLUMNA 1: ESPACIOS, FILTROS E HISTORIAL ==================== -->
+    <aside class="col-left" id="col-left">
+      <div class="brand-box">
+        <div class="portrait-mini">
           <img src="/perfil.webp" alt="Xavier Benítez" />
-          <div class="puzzle-badge" title="The Great Puzzle Project">
-            <svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
-          </div>
         </div>
         <div>
-          <div class="eyebrow">[ Scriptorium Privado · TGP ]</div>
-          <h1 class="brand-title">TGP Scriptorium</h1>
-          <div class="brand-sub" id="corpus-stats">Conectando con tgp-rag-corpus...</div>
+          <div class="eyebrow">TGP · Archivo Privado</div>
+          <div class="brand-name">TGP Scriptorium</div>
+          <div class="corpus-line" id="corpus-stats">Conectando con Turso...</div>
         </div>
       </div>
 
-      <div class="status-cluster">
-        <span class="stat-pill"><span class="dot-live"></span> Zero Trust · FTS5</span>
+      <div class="left-scroll">
+        <!-- Selector Chat Analítico vs Solo Buscador ($0 IA) -->
+        <div>
+          <div class="panel-label"><span>Modo de Consulta</span></div>
+          <div class="mode-switch">
+            <button type="button" class="mode-tab active" data-appmode="chat" id="tab-mode-chat">✦ Chat Analítico</button>
+            <button type="button" class="mode-tab" data-appmode="search" id="tab-mode-search">⌕ Buscador ($0)</button>
+          </div>
+        </div>
+
+        <!-- Casillas Capas Epistémicas -->
+        <div>
+          <div class="panel-label">
+            <span>Capas Epistémicas</span>
+            <button type="button" id="btn-toggle-all-layers" style="background:none;border:none;color:var(--accent-copper);font-size:10px;cursor:pointer;font-family:'IBM Plex Mono',monospace;">Todas</button>
+          </div>
+          <div class="layer-list" id="layer-list">
+            <label class="layer-item"><input type="checkbox" value="fuentes_primarias" checked /> <span>Fuentes primarias y clásicos</span></label>
+            <label class="layer-item"><input type="checkbox" value="historiografia_ciencia" checked /> <span>Historiografía y ciencia</span></label>
+            <label class="layer-item"><input type="checkbox" value="filosofia_critica" checked /> <span>Filosofía y teoría crítica</span></label>
+            <label class="layer-item"><input type="checkbox" value="teorias_alternativas" checked /> <span>Teorías alternativas</span></label>
+            <label class="layer-item"><input type="checkbox" value="mitologia_simbolismo" checked /> <span>Mitología comparada</span></label>
+          </div>
+        </div>
+
+        <!-- Filtros Finos -->
+        <div>
+          <div class="panel-label"><span>Filtros Bibliográficos</span></div>
+          <div class="fine-filters">
+            <select id="f-autor" class="filter-select"><option value="">Todos los autores</option></select>
+            <select id="f-epoca" class="filter-select"><option value="">Todas las épocas</option></select>
+            <select id="f-disciplina" class="filter-select"><option value="">Todas las disciplinas</option></select>
+            <select id="f-idioma" class="filter-select"><option value="">Todos los idiomas</option></select>
+            <select id="f-ola" class="filter-select">
+              <option value="">Todas las olas</option>
+              <option value="ola1">Ola 1 (Ideas 2025)</option>
+              <option value="ola2">Ola 2 (Drive Delta)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Historial de Sesiones en localStorage -->
+        <div style="flex:1;display:flex;flex-direction:column;">
+          <div class="panel-label"><span>Hilos Guardados</span></div>
+          <button type="button" class="new-session-btn" id="btn-new-session">+ Nueva investigación</button>
+          <div class="sessions-list" id="sessions-list"></div>
+        </div>
       </div>
-    </header>
 
-    <!-- Caja Inbox de Búsqueda ($0 de IA) -->
-    <section class="search-surface">
-      <form id="search-form" class="search-row">
-        <input
-          id="q-input"
-          class="search-input"
-          type="search"
-          placeholder="Buscar conceptos, autores, mitos, símbolos o pasajes en 1.514 libros..."
-          autocomplete="off"
-          required
-        />
-        <button type="submit" class="btn btn-primary" id="search-btn">Buscar ($0)</button>
-      </form>
-
-      <div class="filters-bar">
-        <select id="f-disciplina" class="filter-select"><option value="">Todas las disciplinas</option></select>
-        <select id="f-epoca" class="filter-select"><option value="">Todas las épocas</option></select>
-        <select id="f-idioma" class="filter-select"><option value="">Todos los idiomas</option></select>
-        <select id="f-autor" class="filter-select"><option value="">Todos los autores</option></select>
-        <select id="f-ola" class="filter-select">
-          <option value="">Todas las olas</option>
-          <option value="ola1">Ola 1 (Ideas 2025)</option>
-          <option value="ola2">Ola 2 (Drive Delta)</option>
-        </select>
+      <div class="eco-links">
+        <a href="https://thegreatpuzzleproject.com/tgp-app/laboratorio-ontologico" target="_blank" rel="noopener">🕸️ Grapher</a>
+        <a href="https://thegreatpuzzleproject.com/tgp-app/obsidian/" target="_blank" rel="noopener">🔮 Obsidian</a>
+        <a href="https://grafo.thegreatpuzzleproject.com/tgp-app/bento-hubs" target="_blank" rel="noopener">🪐 Suite</a>
       </div>
-    </section>
+    </aside>
 
-    <!-- Toolbar de resultados + Síntesis IA a demanda -->
-    <div class="results-toolbar">
-      <div class="results-meta" id="results-meta">Listo para consultar el archivo epistémico.</div>
-      <button type="button" class="btn btn-ai" id="open-ai-btn" disabled>
-        ✦ Sintetizar resultados con IA
-      </button>
-    </div>
+    <!-- ==================== COLUMNA 2: HILO CONVERSACIONAL / MESA CENTRAL ==================== -->
+    <main class="col-center mob-active" id="col-center">
+      <header class="center-header">
+        <div class="center-title" id="active-session-title">Mesa de Investigación Analítica</div>
+        <span class="status-pill" id="engine-pill">Zero Trust · gemini-3.8-flash</span>
+      </header>
 
-    <!-- Lista de Resultados -->
-    <main id="results-list" class="results-list">
-      <div class="empty-state">
-        <div class="eyebrow">Archivo Vivo · 385.213 Fragmentos</div>
-        <p>Escribí una consulta arriba para buscar al instante por FTS5 (sin costo de IA). Tocá cualquier tarjeta para leer el pasaje completo con contexto, o apretá <strong>Sintetizar resultados con IA</strong> cuando quieras un análisis citado.</p>
+      <div class="chat-stream" id="chat-stream">
+        <div class="welcome-card">
+          <div class="eyebrow">Archivo Vivo · 1.514 Libros · 385.213 Fragmentos</div>
+          <h2>Mesa de Diálogo Documental</h2>
+          <p>Preguntá sobre cualquier problema histórico, arqueológico, filosófico o simbólico. El sistema recupera los fragmentos exactos de tu biblioteca a la derecha y redacta informes citados con soporte continuo de repreguntas.</p>
+        </div>
       </div>
+
+      <footer class="composer-dock">
+        <div class="modo-bar" id="modo-bar">
+          <span class="modo-label">Modo salida:</span>
+          <button type="button" class="modo-pill active" data-modo="informe">📄 Informe analítico</button>
+          <button type="button" class="modo-pill" data-modo="guion_rss">🎙️ Guion / RSS</button>
+          <button type="button" class="modo-pill" data-modo="dossier_alternative">⚖️ Dossier Alternative</button>
+          <button type="button" class="modo-pill" data-modo="ficha_libro">🗂️ Ficha Libro</button>
+        </div>
+
+        <form id="composer-form" class="composer-box">
+          <textarea
+            id="composer-input"
+            class="composer-input"
+            rows="2"
+            placeholder="Escribí tu pregunta o repregunta (Enter para enviar, Shift+Enter salto de línea)..."
+            required
+          ></textarea>
+          <button type="submit" class="btn-copper" id="composer-submit">✦ Consultar</button>
+        </form>
+      </footer>
     </main>
+
+    <!-- ==================== COLUMNA 3: FUENTES LITERALES + SEMILLAS TGP ==================== -->
+    <aside class="col-right" id="col-right">
+      <div class="right-header">
+        <div>
+          <div class="eyebrow">Carril 1 · Evidencia Citable</div>
+          <div style="font-size:13px;font-weight:600;margin-top:2px;">Fuentes recuperadas</div>
+        </div>
+        <span class="cat-badge" id="sources-count-badge">0 pasajes</span>
+      </div>
+
+      <div class="sources-scroll" id="sources-panel">
+        <div style="text-align:center;padding:34px 16px;color:var(--text-muted);font-size:12.5px;line-height:1.6;">
+          Las tarjetas con los pasajes literales de tus 1.514 libros aparecerán acá con autor, obra, página y botón para copiar cita.
+        </div>
+      </div>
+
+      <!-- Cajita Aislada Carril 2: Semillas TGP (ChatGPT / Gemini Takeouts curados) -->
+      <div class="seeds-tray" id="seeds-tray" style="display:none;">
+        <div class="panel-label" style="margin-bottom:2px;">
+          <span style="color:var(--accent-copper);">Carril 2 · Tus borradores previos</span>
+          <span style="font-size:9px;color:var(--text-muted);">No citable como fuente</span>
+        </div>
+        <div id="seeds-list"></div>
+      </div>
+    </aside>
   </div>
 
-  <!-- Modal 1: Lectura y Contexto (±1) -->
+  <!-- Barra Móvil 3 Pestañas -->
+  <nav class="mobile-tabs">
+    <button type="button" class="mob-tab-btn" data-mobcol="col-left">☰ Filtros e Hilos</button>
+    <button type="button" class="mob-tab-btn active" data-mobcol="col-center">✦ Chat Archivo</button>
+    <button type="button" class="mob-tab-btn" data-mobcol="col-right" id="mob-sources-tab">📚 Fuentes (0)</button>
+  </nav>
+
+  <!-- Modal Visor de Contexto ±1 / Ficha Semilla -->
   <div id="read-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
         <div>
           <div class="eyebrow" id="rm-meta">Cargando...</div>
-          <h2 id="rm-title" class="card-title" style="font-size:1.15rem;"></h2>
-          <div id="rm-author" class="card-author"></div>
+          <h2 id="rm-title" style="font-size:1.1rem;font-weight:600;margin-top:3px;"></h2>
+          <div id="rm-author" style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;"></div>
         </div>
-        <button type="button" class="modal-close" data-close="read-modal">&times;</button>
+        <button type="button" class="modal-close" id="rm-close">&times;</button>
       </div>
       <div id="rm-text" class="modal-body-text"></div>
       <div id="rm-biblio" class="biblio-card"></div>
-      <div class="modal-nav">
+      <div class="modal-nav" id="rm-nav">
         <div style="display:flex;gap:8px;">
-          <button type="button" class="btn" id="rm-prev">← Fragmento anterior</button>
-          <button type="button" class="btn" id="rm-next">Fragmento siguiente →</button>
+          <button type="button" class="btn-small" id="rm-prev">← Fragmento anterior</button>
+          <button type="button" class="btn-small" id="rm-next">Fragmento siguiente →</button>
         </div>
-        <button type="button" class="btn btn-primary" id="rm-copy">Copiar cita</button>
+        <button type="button" class="btn-copper" id="rm-copy" style="padding:6px 14px;font-size:12px;">Copiar cita</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Modal 2: Analista Conversacional Gemini 2.5 Flash (hilo multi-turno sobre fragmentos reales) -->
-  <div id="ai-modal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box" style="max-width: 860px;">
-      <div class="modal-head">
-        <div>
-          <div class="eyebrow">Analista Conversacional · Gemini 2.5 Flash · Temp 0.35 · 8K Tokens</div>
-          <h2 class="card-title" style="font-size:1.15rem;">Dialogá y cruzá los fragmentos reales de tu archivo</h2>
-        </div>
-        <button type="button" class="modal-close" data-close="ai-modal">&times;</button>
-      </div>
-      <div id="ai-thread" class="ai-thread" style="display:none;"></div>
-      <form id="ai-form" style="display:flex;flex-direction:column;gap:12px;">
-        <textarea
-          id="ai-question"
-          rows="3"
-          style="width:100%;background:#0f1218;border:1px solid var(--border-subtle);border-radius:14px;padding:12px 14px;color:var(--text-primary);font-family:'Inter',sans-serif;font-size:14px;outline:none;resize:vertical;"
-          placeholder="Preguntá o repreguntá sobre los fragmentos (ej: 'contrastá los autores', 'profundizá en la fuente 3')..."
-        ></textarea>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span class="results-meta" id="ai-sources-info">Usando los mejores 10 fragmentos actuales.</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn" id="ai-reset-btn" style="display:none;">↺ Nuevo hilo</button>
-            <button type="button" class="btn btn-primary" id="ai-save-graph-btn" style="display:none;">✦ Enviar a los Grafos</button>
-            <button type="submit" class="btn btn-ai" id="ai-submit-btn">✦ Generar informe citado</button>
-          </div>
-        </div>
-      </form>
     </div>
   </div>
 
@@ -610,23 +969,18 @@
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
-    let currentResults = [];
+    const STORAGE_KEY = 'tgp_scriptorium_sessions_v2';
+    const el = (id) => document.getElementById(id);
+
+    let appMode = 'chat'; // 'chat' | 'search'
+    let modoSalida = 'informe'; // 'informe' | 'guion_rss' | 'dossier_alternative' | 'ficha_libro'
+    let sessions = [];
+    let activeSessionId = '';
+    let currentSources = [];
+    let currentSeeds = [];
     let activeBookHash = '';
     let activeIdx = 0;
     let activeCitation = '';
-
-    const el = (id) => document.getElementById(id);
-
-    function formatCitation(item) {
-      const author = item.autor && item.autor !== 'Desconocido' ? item.autor : 'Autor no especificado';
-      const title = item.titulo_canonico || item.archivo_origen || 'Obra sin título';
-      const year = item.anio_publicacion && item.anio_publicacion !== 'Desconocido' ? ` (${item.anio_publicacion})` : '';
-      const cap = item.capitulo_toc ? `, ${item.capitulo_toc}` : '';
-      const pages = item.pagina_inicio === item.pagina_fin
-        ? `pág. ${item.pagina_inicio}`
-        : `págs. ${item.pagina_inicio}–${item.pagina_fin}`;
-      return `${author}, ${title}${year}${cap}, ${pages}.`;
-    }
 
     function escapeHtml(s) {
       return String(s || '')
@@ -636,133 +990,369 @@
         .replace(/"/g, '&quot;');
     }
 
-    async function loadHealthAndFilters() {
+    function formatCitation(item) {
+      const author = item.autor && item.autor !== 'Desconocido' ? item.autor : 'Autor no especificado';
+      const title = item.titulo_canonico || item.archivo_origen || 'Obra sin título';
+      const year = item.anio_publicacion && item.anio_publicacion !== 'Desconocido' && item.anio_publicacion !== 's/f'
+        ? ` (${item.anio_publicacion})`
+        : '';
+      const cap = item.capitulo_toc ? `, ${item.capitulo_toc}` : '';
+      const pages = item.pagina_inicio === item.pagina_fin
+        ? `pág. ${item.pagina_inicio}`
+        : `págs. ${item.pagina_inicio}–${item.pagina_fin}`;
+      return `${author}, ${title}${year}${cap}, ${pages}.`;
+    }
+
+    function renderMarkdown(md) {
+      let html = escapeHtml(md || '');
+      html = html.replace(/^####\s+(.+)$/gm, '<h4>$1</h4>');
+      html = html.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
+      html = html.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
+      html = html.replace(/^#\s+(.+)$/gm, '<h2>$1</h2>');
+      html = html.replace(/^&gt;\s+(.+)$/gm, '<blockquote>$1</blockquote>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+      html = html.replace(/\[FUENTE\s+(\d+)\]/gi, '<span class="cite-ref" data-fnum="$1">[FUENTE $1]</span>');
+
+      const blocks = html.split(/\n{2,}/);
+      return blocks.map((b) => {
+        const t = b.trim();
+        if (!t) return '';
+        if (t.startsWith('<h') || t.startsWith('<blockquote')) return t;
+        const lines = t.split('\n');
+        if (lines.every((l) => /^[-*]\s+/.test(l.trim()))) {
+          return '<ul>' + lines.map((l) => `<li>${l.trim().replace(/^[-*]\s+/, '')}</li>`).join('') + '</ul>';
+        }
+        if (lines.every((l) => /^\d+[.)]\s+/.test(l.trim()))) {
+          return '<ol>' + lines.map((l) => `<li>${l.trim().replace(/^\d+[.)]\s+/, '')}</li>`).join('') + '</ol>';
+        }
+        return `<p>${t.replace(/\n/g, '<br/>')}</p>`;
+      }).join('');
+    }
+
+    // ── Gestión de Sesiones en localStorage ────────────────────────────────
+    function loadSessions() {
       try {
-        const [hRes, fRes] = await Promise.all([fetch('/api/health'), fetch('/api/filters')]);
-        if (hRes.ok) {
-          const h = await hRes.json();
-          el('corpus-stats').textContent =
-            `${Number(h.total_libros).toLocaleString('es-AR')} libros (${Number(h.libros_catalogados).toLocaleString('es-AR')} catalogados) · ${Number(h.total_fragmentos).toLocaleString('es-AR')} fragmentos`;
-        } else {
-          el('corpus-stats').textContent = `Acceso restringido (${hRes.status})`;
-        }
-        if (fRes.ok) {
-          const f = await fRes.json();
-          const fill = (id, arr) => {
-            const sel = el(id);
-            (arr || []).forEach((v) => {
-              const opt = document.createElement('option');
-              opt.value = v;
-              opt.textContent = v;
-              sel.appendChild(opt);
-            });
-          };
-          fill('f-disciplina', f.disciplina_escuela);
-          fill('f-epoca', f.epoca_estudiada);
-          fill('f-idioma', f.idioma);
-          fill('f-autor', f.autor);
-        }
+        sessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(sessions)) sessions = [];
       } catch {
-        el('corpus-stats').textContent = 'Error de conexión con la API privada.';
+        sessions = [];
+      }
+      if (sessions.length > 0) {
+        selectSession(sessions[0].id);
+      } else {
+        createNewSession(false);
       }
     }
 
-    async function runSearch(e) {
-      if (e) e.preventDefault();
-      const q = el('q-input').value.trim();
-      if (!q) return;
-
-      const params = new URLSearchParams({ q, limit: '20' });
-      const map = {
-        disciplina: el('f-disciplina').value,
-        epoca: el('f-epoca').value,
-        idioma: el('f-idioma').value,
-        autor: el('f-autor').value,
-        ola: el('f-ola').value,
-      };
-      Object.entries(map).forEach(([k, v]) => { if (v) params.set(k, v); });
-
-      el('search-btn').disabled = true;
-      el('results-meta').textContent = 'Consultando índice FTS5 en Turso...';
+    function saveSessions() {
       try {
-        const res = await fetch(`/api/search?${params.toString()}`);
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-        currentResults = data.results || [];
-        aiHistory = []; aiLastAnswer = ''; aiLastQuestion = '';
-        renderAiThread();
-        el('ai-reset-btn').style.display = 'none';
-        el('ai-save-graph-btn').style.display = 'none';
-        el('ai-submit-btn').textContent = '✦ Generar informe citado';
-        el('ai-question').value = '';
-        el('results-meta').textContent = `${currentResults.length} fragmentos hallados en ${data.ms} ms ($0 IA)`;
-        el('open-ai-btn').disabled = currentResults.length === 0;
-        renderResults();
-      } catch (err) {
-        el('results-meta').textContent = `Error: ${err.message}`;
-        el('results-list').innerHTML = `<div class="empty-state"><p>${escapeHtml(err.message)}</p></div>`;
-      } finally {
-        el('search-btn').disabled = false;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions.slice(0, 35)));
+      } catch {}
+      renderSessionsList();
+    }
+
+    function getActiveSession() {
+      return sessions.find((s) => s.id === activeSessionId) || null;
+    }
+
+    function createNewSession(shouldRender = true) {
+      const existingEmpty = sessions.find((s) => (s.messages || []).length === 0);
+      if (existingEmpty) {
+        activeSessionId = existingEmpty.id;
+      } else {
+        const id = 'ses_' + Date.now();
+        sessions.unshift({
+          id,
+          title: 'Nueva investigación',
+          updatedAt: Date.now(),
+          modoSalida,
+          messages: [],
+          sources: [],
+          seeds: [],
+        });
+        activeSessionId = id;
+      }
+      currentSources = [];
+      currentSeeds = [];
+      saveSessions();
+      if (shouldRender) {
+        renderStream();
+        renderSourcesPanel();
+        renderSeedsPanel();
       }
     }
 
-    function renderResults() {
-      const box = el('results-list');
-      if (currentResults.length === 0) {
-        box.innerHTML = `<div class="empty-state"><p>No se encontraron fragmentos para esa combinación de consulta y filtros.</p></div>`;
+    function selectSession(id) {
+      const ses = sessions.find((s) => s.id === id);
+      if (!ses) return;
+      activeSessionId = ses.id;
+      currentSources = ses.sources || [];
+      currentSeeds = ses.seeds || [];
+      if (ses.modoSalida) setModoSalida(ses.modoSalida);
+      renderSessionsList();
+      renderStream();
+      renderSourcesPanel();
+      renderSeedsPanel();
+    }
+
+    function deleteSession(id, ev) {
+      ev.stopPropagation();
+      sessions = sessions.filter((s) => s.id !== id);
+      if (activeSessionId === id) {
+        if (sessions.length > 0) {
+          selectSession(sessions[0].id);
+        } else {
+          createNewSession(true);
+        }
+      }
+      saveSessions();
+    }
+
+    function renderSessionsList() {
+      const box = el('sessions-list');
+      const visible = sessions.filter((s) => (s.messages || []).length > 0 || s.id === activeSessionId);
+      box.innerHTML = visible.map((s) => `
+        <div class="session-row ${s.id === activeSessionId ? 'active' : ''}" data-sid="${s.id}">
+          <span class="session-title">${escapeHtml(s.title || 'Nueva investigación')}</span>
+          <button type="button" class="session-del" data-del="${s.id}" title="Eliminar hilo">&times;</button>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('.session-row').forEach((row) => {
+        row.addEventListener('click', () => selectSession(row.dataset.sid));
+      });
+      box.querySelectorAll('.session-del').forEach((btn) => {
+        btn.addEventListener('click', (ev) => deleteSession(btn.dataset.del, ev));
+      });
+    }
+
+    // ── Renderizado Columna Central ─────────────────────────────────────────
+    function renderStream(loadingText = '') {
+      const stream = el('chat-stream');
+      const ses = getActiveSession();
+      el('active-session-title').textContent =
+        appMode === 'search'
+          ? 'Buscador Literal FTS5 ($0 IA)'
+          : (ses?.title || 'Mesa de Investigación Analítica');
+
+      if (appMode === 'search') {
+        if (loadingText) {
+          stream.innerHTML = `<div class="welcome-card"><p>${escapeHtml(loadingText)}</p></div>`;
+          return;
+        }
+        if (currentSources.length === 0) {
+          stream.innerHTML = `
+            <div class="welcome-card">
+              <div class="eyebrow">Modo Buscador Literal · $0 Tokens IA</div>
+              <h2>Consulta Directa en 385.213 Fragmentos</h2>
+              <p>Escribí términos, autores o conceptos abajo para recuperar al instante pasajes exactos por FTS5 sin invocar a Gemini.</p>
+            </div>
+          `;
+          return;
+        }
+        stream.innerHTML = currentSources.map((item, idx) => `
+          <article class="source-card" data-sidx="${idx}" style="padding:18px 20px;">
+            <div class="source-top">
+              <span class="fuente-num">PASAJE #${idx + 1}</span>
+              <span class="cat-badge">${escapeHtml(item.categoria_epistemica || item.disciplina_escuela || 'Archivo')}</span>
+            </div>
+            <div class="source-title" style="font-size:15px;">${escapeHtml(item.titulo_canonico || item.archivo_origen)}</div>
+            <div class="source-author">${escapeHtml(item.autor || 'Autor no especificado')} · ${escapeHtml(item.anio_publicacion || 's/f')}</div>
+            <div class="source-excerpt" style="font-size:14.5px;margin-top:10px;">${item.extracto || ''}</div>
+            <div class="source-actions" style="margin-top:12px;">
+              <span class="page-chip">${item.pagina_inicio === item.pagina_fin ? 'pág. ' + item.pagina_inicio : 'págs. ' + item.pagina_inicio + '–' + item.pagina_fin}</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-small" data-copy-sidx="${idx}">Copiar cita</button>
+                <button type="button" class="btn-small" data-graph-sidx="${idx}" style="color:#f4dfb6;">✦ Enviar a Grafos</button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+        wireSourceCardEvents(stream);
         return;
       }
-      box.innerHTML = currentResults.map((item, idx) => {
-        const title = escapeHtml(item.titulo_canonico || item.archivo_origen);
-        const author = escapeHtml(item.autor && item.autor !== 'Desconocido' ? item.autor : 'Autor no especificado');
-        const year = item.anio_publicacion && item.anio_publicacion !== 'Desconocido' ? ` · ${escapeHtml(item.anio_publicacion)}` : '';
-        const pages = item.pagina_inicio === item.pagina_fin ? `pág. ${item.pagina_inicio}` : `págs. ${item.pagina_inicio}–${item.pagina_fin}`;
-        const cap = item.capitulo_toc ? `<span class="chip">${escapeHtml(item.capitulo_toc)}</span>` : '';
-        const disc = item.disciplina_escuela && item.disciplina_escuela !== 'Desconocido'
-          ? `<span class="chip chip-gold">${escapeHtml(item.disciplina_escuela)}</span>` : '';
+
+      const msgs = ses?.messages || [];
+      if (msgs.length === 0 && !loadingText) {
+        stream.innerHTML = `
+          <div class="welcome-card">
+            <div class="eyebrow">Archivo Vivo · 1.514 Libros · 385.213 Fragmentos</div>
+            <h2>Mesa de Diálogo Documental</h2>
+            <p>Elegí capas epistémicas a la izquierda, seleccioná el <strong>Modo de salida</strong> abajo y hacé tu consulta. Las citas literales de tus libros aparecerán en la columna derecha y podrás repreguntar sobre el mismo hilo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const modoNames = {
+        informe: 'Informe Analítico',
+        guion_rss: 'Guion / RSS',
+        dossier_alternative: 'Dossier Alternative',
+        ficha_libro: 'Ficha Libro',
+      };
+
+      let html = msgs.map((m, idx) => {
+        if (m.role === 'user') {
+          return `
+            <div class="msg-user">
+              <div class="msg-user-tag">Investigador · ${escapeHtml(modoNames[m.modo] || 'Consulta')}</div>
+              <div>${escapeHtml(m.text)}</div>
+            </div>
+          `;
+        }
         return `
-          <article class="result-card" data-idx="${idx}">
-            <div class="card-top">
-              <div>
-                <div class="card-title">${title}</div>
-                <div class="card-author">${author}${year}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
-                <button type="button" class="copy-btn" data-copy-idx="${idx}">Copiar cita</button>
-                <button type="button" class="copy-btn" style="border-color:rgba(212,175,55,0.35);color:#f3de9c;" data-graph-idx="${idx}">Enviar a los Grafos</button>
+          <article class="msg-assistant">
+            <div class="msg-prose">${renderMarkdown(m.text)}</div>
+            <div class="msg-footer">
+              <span class="msg-telemetry">${escapeHtml(m.meta || 'gemini-3.8-flash')}</span>
+              <div class="msg-actions">
+                <button type="button" class="btn-small" data-copy-md="${idx}">Copiar Markdown</button>
+                <button type="button" class="btn-small" data-save-md="${idx}" style="border-color:var(--border-strong);color:#f5e2ba;">✦ Enviar a los Grafos</button>
               </div>
             </div>
-            <div class="card-badges">
-              ${disc}
-              ${cap}
-              <span class="chip">${pages}</span>
-              <span class="chip">${escapeHtml(item.ola || 'ola1')}</span>
-            </div>
-            <div class="card-excerpt">${item.extracto || ''}</div>
           </article>
         `;
       }).join('');
 
-      box.querySelectorAll('.copy-btn[data-copy-idx]').forEach((btn) => {
-        btn.addEventListener('click', async (ev) => {
-          ev.stopPropagation();
-          const item = currentResults[Number(btn.dataset.copyIdx)];
-          await navigator.clipboard.writeText(formatCitation(item));
+      if (loadingText) {
+        html += `
+          <article class="msg-assistant" style="opacity:0.78;">
+            <div class="msg-prose"><em>${escapeHtml(loadingText)}</em></div>
+          </article>
+        `;
+      }
+
+      stream.innerHTML = html;
+      stream.scrollTop = stream.scrollHeight;
+
+      stream.querySelectorAll('[data-copy-md]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const msg = msgs[Number(btn.dataset.copyMd)];
+          if (!msg) return;
+          await navigator.clipboard.writeText(msg.text);
           const old = btn.textContent;
-          btn.textContent = '¡Copiada!';
+          btn.textContent = '¡Markdown copiado!';
           setTimeout(() => { btn.textContent = old; }, 1600);
         });
       });
 
-      box.querySelectorAll('.copy-btn[data-graph-idx]').forEach((btn) => {
-        btn.addEventListener('click', async (ev) => {
-          ev.stopPropagation();
-          const item = currentResults[Number(btn.dataset.graphIdx)];
-          const old = btn.textContent;
+      stream.querySelectorAll('[data-save-md]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const idx = Number(btn.dataset.saveMd);
+          const msg = msgs[idx];
+          const prevUser = msgs.slice(0, idx).reverse().find((x) => x.role === 'user');
+          if (!msg) return;
           btn.disabled = true;
           btn.textContent = 'Guardando...';
+          try {
+            const primary = currentSources[0] || {};
+            const temas = [...new Set(currentSources.flatMap((r) => (r.temas_clave || '').split(',').map((t) => t.trim())).filter(Boolean))].slice(0, 6);
+            const refs = currentSources.map((r) => `- [[${r.titulo_canonico || r.archivo_origen}]]${r.autor && r.autor !== 'Desconocido' ? ` ([[${r.autor}]])` : ''}`).join('\n');
+            const qTitle = prevUser ? prevUser.text : (ses?.title || 'Síntesis TGP');
+            const md = `## Consulta\n${qTitle}\n\n## Informe Analítico\n${msg.text}\n\n## Fuentes Vinculadas\n${refs}\n${temas.length ? `\n**Temas:** ${temas.map((t) => `[[${t}]]`).join(' · ')}\n` : ''}`;
+            const res = await fetch('/api/guardar-nota', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                titulo: `Síntesis: ${qTitle.slice(0, 90)}`,
+                contenido_md: md,
+                book_hash_origen: primary.book_hash || '',
+                autor_link: primary.autor || '',
+                libro_link: primary.titulo_canonico || primary.archivo_origen || '',
+                temas,
+                fuente: 'sintesis_ia',
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.error || 'Error');
+            btn.textContent = '✓ Guardado para Grafos';
+          } catch {
+            btn.textContent = 'Error al guardar';
+            setTimeout(() => { btn.textContent = '✦ Enviar a los Grafos'; btn.disabled = false; }, 2200);
+          }
+        });
+      });
+
+      stream.querySelectorAll('.cite-ref').forEach((ref) => {
+        ref.addEventListener('click', () => {
+          const num = Number(ref.dataset.fnum);
+          const target = document.getElementById(`fuente-card-${num}`);
+          if (window.innerWidth <= 1040) switchMobileCol('col-right');
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            target.classList.add('highlight-flash');
+            setTimeout(() => target.classList.remove('highlight-flash'), 1600);
+          }
+        });
+      });
+    }
+
+    // ── Renderizado Columna Derecha (Fuentes + Semillas TGP) ────────────────
+    function renderSourcesPanel() {
+      const panel = el('sources-panel');
+      const count = currentSources.length;
+      el('sources-count-badge').textContent = `${count} pasaje${count === 1 ? '' : 's'}`;
+      el('mob-sources-tab').textContent = `📚 Fuentes (${count})`;
+
+      if (count === 0) {
+        panel.innerHTML = `
+          <div style="text-align:center;padding:34px 16px;color:var(--text-muted);font-size:12.5px;line-height:1.6;">
+            Las tarjetas con los fragmentos literales traídos de Turso aparecerán acá en cada consulta.
+          </div>
+        `;
+        return;
+      }
+
+      panel.innerHTML = currentSources.map((item, idx) => {
+        const fnum = item.fuente_num || idx + 1;
+        const pages = item.pagina_inicio === item.pagina_fin
+          ? `pág. ${item.pagina_inicio}`
+          : `págs. ${item.pagina_inicio}–${item.pagina_fin}`;
+        return `
+          <article class="source-card" id="fuente-card-${fnum}" data-sidx="${idx}">
+            <div class="source-top">
+              <span class="fuente-num">FUENTE ${fnum}</span>
+              <span class="cat-badge">${escapeHtml(item.categoria_epistemica || 'Archivo')}</span>
+            </div>
+            <div class="source-title">${escapeHtml(item.titulo_canonico || item.archivo_origen)}</div>
+            <div class="source-author">${escapeHtml(item.autor || 'Autor no especificado')} · ${escapeHtml(item.anio_publicacion || 's/f')}</div>
+            <div class="source-excerpt">${item.extracto || ''}</div>
+            <div class="source-actions">
+              <span class="page-chip">${pages}</span>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn-small" data-copy-sidx="${idx}">Copiar cita</button>
+                <button type="button" class="btn-small" data-graph-sidx="${idx}" title="Guardar cita en Grafos">✦ Grafo</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      wireSourceCardEvents(panel);
+    }
+
+    function wireSourceCardEvents(container) {
+      container.querySelectorAll('[data-copy-sidx]').forEach((btn) => {
+        btn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const item = currentSources[Number(btn.dataset.copySidx)];
+          if (!item) return;
+          await navigator.clipboard.writeText(formatCitation(item));
+          const old = btn.textContent;
+          btn.textContent = '¡Copiada!';
+          setTimeout(() => { btn.textContent = old; }, 1500);
+        });
+      });
+
+      container.querySelectorAll('[data-graph-sidx]').forEach((btn) => {
+        btn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const item = currentSources[Number(btn.dataset.graphSidx)];
+          if (!item) return;
+          btn.disabled = true;
+          const old = btn.textContent;
+          btn.textContent = '...';
           try {
             const title = item.titulo_canonico || item.archivo_origen || 'Obra';
             const author = item.autor && item.autor !== 'Desconocido' ? item.autor : '';
@@ -784,28 +1374,71 @@
               }),
             });
             const data = await res.json();
-            if (!res.ok || !data.ok) throw new Error(data.error || 'Error');
-            btn.textContent = '✓ Guardado para sincronizar con Grafos';
-          } catch (err) {
-            btn.textContent = 'Error al guardar';
-            setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2200);
+            if (!res.ok || !data.ok) throw new Error();
+            btn.textContent = '✓ Guardada';
+          } catch {
+            btn.textContent = 'Error';
+            setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2000);
           }
         });
       });
 
-      box.querySelectorAll('.result-card').forEach((card) => {
+      container.querySelectorAll('.source-card').forEach((card) => {
         card.addEventListener('click', () => {
-          const item = currentResults[Number(card.dataset.idx)];
-          openContextModal(item.book_hash, Number(item.indice_fragmento));
+          const item = currentSources[Number(card.dataset.sidx)];
+          if (item) openContextModal(item.book_hash, Number(item.indice_fragmento));
         });
       });
     }
 
+    function renderSeedsPanel() {
+      const tray = el('seeds-tray');
+      const list = el('seeds-list');
+      if (!currentSeeds || currentSeeds.length === 0) {
+        tray.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
+      tray.style.display = 'block';
+      list.innerHTML = currentSeeds.map((s, idx) => {
+        const isCgp = s.source === 'chatgpt';
+        const ym = `${s.anio || 's/f'}-${String(s.mes || '01').padStart(2, '0')}`;
+        const label = s.etiqueta_visual || `${isCgp ? 'ChatGPT' : 'Gemini'} · ${ym}`;
+        const badgeCls = isCgp ? 'seed-badge-chatgpt' : 'seed-badge-gemini';
+        return `
+          <div class="seed-card" data-seed-idx="${idx}">
+            <div class="seed-origin-row">
+              <span class="${badgeCls}">${escapeHtml(label)}</span>
+              <span class="seed-folio">${escapeHtml(s.folio || '')} · ${escapeHtml(s.origen_tipo || '')}</span>
+            </div>
+            <div class="seed-title">${escapeHtml(s.titulo || 'Semilla TGP')}</div>
+            ${s.ejes_tgp ? `<div class="seed-ejes">${escapeHtml(s.ejes_tgp)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.seed-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const s = currentSeeds[Number(card.dataset.seedIdx)];
+          if (!s) return;
+          el('rm-meta').textContent = `BORRADOR PREVIO (${s.etiqueta_visual || s.source}) · ${s.folio} · NO CITABLE COMO EVIDENCIA`;
+          el('rm-title').textContent = s.titulo || s.folio;
+          el('rm-author').textContent = `Origen: ${s.origen_tipo || 'curada'} · Fecha sesión: ${s.fecha_original || ''} · Curación: ${s.modelo_curacion || 'gemini-3.1-pro-preview'}`;
+          el('rm-text').textContent = s.ficha_md || '';
+          el('rm-biblio').innerHTML = `<strong>Ejes TGP:</strong> ${escapeHtml(s.ejes_tgp || '—')}`;
+          el('rm-nav').style.display = 'none';
+          el('read-modal').classList.add('open');
+        });
+      });
+    }
+
+    // ── Visor Contexto ±1 ──────────────────────────────────────────────────
     async function openContextModal(bookHash, idx) {
       activeBookHash = bookHash;
       activeIdx = idx;
+      el('rm-nav').style.display = 'flex';
       el('read-modal').classList.add('open');
-      el('rm-text').textContent = 'Cargando fragmento completo...';
+      el('rm-text').textContent = 'Cargando pasaje completo desde Turso...';
       el('rm-biblio').innerHTML = '';
 
       try {
@@ -815,8 +1448,7 @@
 
         const book = data.book || {};
         const cur = data.current || {};
-        const merged = { ...book, ...cur };
-        activeCitation = formatCitation(merged);
+        activeCitation = formatCitation({ ...book, ...cur });
 
         const pages = cur.pagina_inicio === cur.pagina_fin ? `Pág. ${cur.pagina_inicio}` : `Págs. ${cur.pagina_inicio}–${cur.pagina_fin}`;
         el('rm-meta').textContent = `${pages} · Fragmento #${cur.indice_fragmento}${cur.capitulo_toc ? ' · ' + cur.capitulo_toc : ''}`;
@@ -825,8 +1457,8 @@
         el('rm-text').textContent = cur.texto || '';
         el('rm-biblio').innerHTML = `
           <div><strong>Disciplina:</strong> ${escapeHtml(book.disciplina_escuela || '—')} · <strong>Época:</strong> ${escapeHtml(book.epoca_estudiada || '—')}</div>
-          <div style="margin-top:6px;"><strong>Temas clave:</strong> ${escapeHtml(book.temas_clave || '—')}</div>
-          <div style="margin-top:6px;"><strong>Resumen:</strong> ${escapeHtml(book.resumen_2_lineas || '—')}</div>
+          <div style="margin-top:5px;"><strong>Temas clave:</strong> ${escapeHtml(book.temas_clave || '—')}</div>
+          <div style="margin-top:5px;"><strong>Resumen:</strong> ${escapeHtml(book.resumen_2_lineas || '—')}</div>
         `;
         el('rm-prev').disabled = !data.has_prev;
         el('rm-next').disabled = !data.has_next;
@@ -835,172 +1467,218 @@
       }
     }
 
+    // ── Acciones de Envío (Chat Analítico vs Solo Buscador) ─────────────────
+    function getSelectedCapas() {
+      return Array.from(document.querySelectorAll('#layer-list input[type="checkbox"]:checked')).map((cb) => cb.value);
+    }
+
+    async function handleSubmit(ev) {
+      if (ev) ev.preventDefault();
+      const input = el('composer-input');
+      const q = input.value.trim();
+      if (!q) return;
+
+      const capas = getSelectedCapas();
+      const filters = {
+        disciplina: el('f-disciplina').value,
+        epoca: el('f-epoca').value,
+        idioma: el('f-idioma').value,
+        autor: el('f-autor').value,
+        ola: el('f-ola').value,
+      };
+
+      el('composer-submit').disabled = true;
+
+      if (appMode === 'search') {
+        renderStream('Buscando pasajes literales en FTS5 ($0 IA)...');
+        try {
+          const params = new URLSearchParams({ q, limit: '20' });
+          if (capas.length > 0 && capas.length < 5) params.set('capas', capas.join(','));
+          Object.entries(filters).forEach(([k, v]) => { if (v) params.set(k, v); });
+
+          const res = await fetch(`/api/search?${params.toString()}`);
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          currentSources = data.results || [];
+          currentSeeds = [];
+          renderStream();
+          renderSourcesPanel();
+          renderSeedsPanel();
+        } catch (err) {
+          renderStream(`Error en búsqueda: ${err.message}`);
+        } finally {
+          el('composer-submit').disabled = false;
+        }
+        return;
+      }
+
+      // Modo Chat Analítico (POST /api/chat -> gemini-3.8-flash)
+      let ses = getActiveSession();
+      if (!ses) {
+        createNewSession(false);
+        ses = getActiveSession();
+      }
+      const priorHistory = (ses.messages || []).map((m) => ({ role: m.role, text: m.text }));
+      if ((ses.messages || []).length === 0) {
+        ses.title = q.slice(0, 56);
+      }
+      ses.modoSalida = modoSalida;
+      ses.messages.push({ role: 'user', text: q, modo: modoSalida });
+      ses.updatedAt = Date.now();
+      input.value = '';
+      saveSessions();
+      renderStream('Recuperando Top 10 fragmentos en Turso y redactando con gemini-3.8-flash...');
+
+      try {
+        const pinned = (currentSources || []).map((s) => s.chunk_id).filter(Boolean).slice(0, 10);
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: q,
+            history: priorHistory,
+            capas_epistemicas: capas,
+            ...filters,
+            modo_salida: modoSalida,
+            pinned_chunk_ids: pinned,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        currentSources = data.fuentes || [];
+        currentSeeds = data.sugerencias_tgp || [];
+        const meta = `Turno ${data.turn || 1} · ${currentSources.length} fuentes literales · ${data.model || 'gemini-3.8-flash'} · ${(data.ms / 1000).toFixed(1)}s`;
+
+        ses.messages.push({
+          role: 'model',
+          text: data.respuesta,
+          modo: modoSalida,
+          meta,
+        });
+        ses.sources = currentSources;
+        ses.seeds = currentSeeds;
+        ses.updatedAt = Date.now();
+        saveSessions();
+
+        renderStream();
+        renderSourcesPanel();
+        renderSeedsPanel();
+      } catch (err) {
+        ses.messages.push({
+          role: 'model',
+          text: `**Error al procesar la consulta:** ${err.message}`,
+          meta: 'Error',
+        });
+        renderStream();
+      } finally {
+        el('composer-submit').disabled = false;
+      }
+    }
+
+    function setAppMode(mode) {
+      appMode = mode;
+      el('tab-mode-chat').classList.toggle('active', mode === 'chat');
+      el('tab-mode-search').classList.toggle('active', mode === 'search');
+      el('modo-bar').style.display = mode === 'chat' ? 'flex' : 'none';
+      el('composer-submit').textContent = mode === 'chat' ? '✦ Consultar' : '⌕ Buscar ($0)';
+      el('composer-input').placeholder =
+        mode === 'chat'
+          ? 'Escribí tu pregunta o repregunta (Enter para enviar, Shift+Enter salto de línea)...'
+          : 'Buscar palabras clave, autores o símbolos en 385.213 fragmentos ($0 IA)...';
+      el('engine-pill').textContent =
+        mode === 'chat' ? 'Zero Trust · gemini-3.8-flash' : 'Zero Trust · FTS5 Literal ($0)';
+      renderStream();
+    }
+
+    function setModoSalida(modo) {
+      modoSalida = modo;
+      document.querySelectorAll('.modo-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.modo === modo);
+      });
+    }
+
+    function switchMobileCol(colId) {
+      ['col-left', 'col-center', 'col-right'].forEach((id) => {
+        el(id).classList.toggle('mob-active', id === colId);
+      });
+      document.querySelectorAll('.mob-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mobcol === colId);
+      });
+    }
+
+    async function loadHealthAndFilters() {
+      try {
+        const [hRes, fRes] = await Promise.all([fetch('/api/health'), fetch('/api/filters')]);
+        if (hRes.ok) {
+          const h = await hRes.json();
+          const seedsTxt = h.total_semillas_tgp > 0 ? ` · ${Number(h.total_semillas_tgp).toLocaleString('es-AR')} seeds` : '';
+          el('corpus-stats').textContent =
+            `${Number(h.total_libros).toLocaleString('es-AR')} libros · ${Number(h.total_fragmentos).toLocaleString('es-AR')} frags${seedsTxt}`;
+        } else {
+          el('corpus-stats').textContent = `Sesión restringida (${hRes.status})`;
+        }
+        if (fRes.ok) {
+          const f = await fRes.json();
+          const fill = (id, arr) => {
+            const sel = el(id);
+            (arr || []).forEach((v) => {
+              const opt = document.createElement('option');
+              opt.value = v;
+              opt.textContent = v;
+              sel.appendChild(opt);
+            });
+          };
+          fill('f-disciplina', f.disciplina_escuela);
+          fill('f-epoca', f.epoca_estudiada);
+          fill('f-idioma', f.idioma);
+          fill('f-autor', f.autor);
+        }
+      } catch {
+        el('corpus-stats').textContent = 'Sin conexión con API privada';
+      }
+    }
+
+    // ── Event Listeners ────────────────────────────────────────────────────
+    el('tab-mode-chat').addEventListener('click', () => setAppMode('chat'));
+    el('tab-mode-search').addEventListener('click', () => setAppMode('search'));
+    el('btn-new-session').addEventListener('click', () => createNewSession(true));
+
+    el('btn-toggle-all-layers').addEventListener('click', () => {
+      const boxes = Array.from(document.querySelectorAll('#layer-list input[type="checkbox"]'));
+      const allChecked = boxes.every((b) => b.checked);
+      boxes.forEach((b) => { b.checked = !allChecked; });
+    });
+
+    document.querySelectorAll('.modo-pill').forEach((btn) => {
+      btn.addEventListener('click', () => setModoSalida(btn.dataset.modo));
+    });
+
+    document.querySelectorAll('.mob-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchMobileCol(btn.dataset.mobcol));
+    });
+
+    el('composer-form').addEventListener('submit', handleSubmit);
+    el('composer-input').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && !ev.shiftKey) {
+        ev.preventDefault();
+        handleSubmit();
+      }
+    });
+
+    el('rm-close').addEventListener('click', () => el('read-modal').classList.remove('open'));
+    el('read-modal').addEventListener('click', (ev) => {
+      if (ev.target === el('read-modal')) el('read-modal').classList.remove('open');
+    });
     el('rm-prev').addEventListener('click', () => openContextModal(activeBookHash, Math.max(0, activeIdx - 1)));
     el('rm-next').addEventListener('click', () => openContextModal(activeBookHash, activeIdx + 1));
     el('rm-copy').addEventListener('click', async () => {
       await navigator.clipboard.writeText(activeCitation);
       el('rm-copy').textContent = '¡Cita copiada!';
-      setTimeout(() => { el('rm-copy').textContent = 'Copiar cita'; }, 1600);
+      setTimeout(() => { el('rm-copy').textContent = 'Copiar cita'; }, 1500);
     });
 
-    let aiHistory = [];
-    let aiLastAnswer = '';
-    let aiLastQuestion = '';
-
-    function renderSimpleMarkdown(md) {
-      let html = escapeHtml(md || '');
-      html = html.replace(/^###\s+(.+)$/gm, '<h3>$1</h3>');
-      html = html.replace(/^##\s+(.+)$/gm, '<h2>$1</h2>');
-      html = html.replace(/^#\s+(.+)$/gm, '<h2>$1</h2>');
-      html = html.replace(/^&gt;\s+(.+)$/gm, '<blockquote>$1</blockquote>');
-      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-      return html
-        .split(/\n{2,}/)
-        .map((block) => {
-          const b = block.trim();
-          if (!b) return '';
-          if (b.startsWith('<h') || b.startsWith('<blockquote')) return b;
-          return `<p>${b.replace(/\n/g, '<br/>')}</p>`;
-        })
-        .join('');
-    }
-
-    function renderAiThread(loadingMsg = '') {
-      const thread = el('ai-thread');
-      if (aiHistory.length === 0 && !loadingMsg) {
-        thread.style.display = 'none';
-        thread.innerHTML = '';
-        return;
-      }
-      thread.style.display = 'flex';
-      let html = aiHistory.map((m) => {
-        if (m.role === 'user') {
-          return `<div class="ai-msg ai-msg-user"><strong>Vos:</strong> ${escapeHtml(m.text)}</div>`;
-        }
-        return `<div class="ai-msg ai-msg-model">${renderSimpleMarkdown(m.text)}${m.meta ? `<div class="ai-msg-meta">${escapeHtml(m.meta)}</div>` : ''}</div>`;
-      }).join('');
-      if (loadingMsg) {
-        html += `<div class="ai-msg ai-msg-model" style="opacity:0.75;"><em>${escapeHtml(loadingMsg)}</em></div>`;
-      }
-      thread.innerHTML = html;
-      thread.scrollTop = thread.scrollHeight;
-    }
-
-    el('open-ai-btn').addEventListener('click', () => {
-      el('ai-modal').classList.add('open');
-      const q = el('q-input').value.trim();
-      const nSources = Math.min(10, currentResults.length);
-      if (aiHistory.length === 0 && !el('ai-question').value.trim()) {
-        el('ai-question').value = `Redactá un informe analítico sobre "${q}" cruzando las fuentes recuperadas, señalando coincidencias y tensiones entre autores, con citas explícitas de autor, obra y página.`;
-      }
-      el('ai-sources-info').textContent = `Expediente activo: ${nSources} fragmentos reales de tu archivo.`;
-    });
-
-    el('ai-reset-btn').addEventListener('click', () => {
-      aiHistory = [];
-      aiLastAnswer = '';
-      aiLastQuestion = '';
-      renderAiThread();
-      el('ai-reset-btn').style.display = 'none';
-      el('ai-save-graph-btn').style.display = 'none';
-      el('ai-submit-btn').textContent = '✦ Generar informe citado';
-      const q = el('q-input').value.trim();
-      el('ai-question').value = `Redactá un informe analítico sobre "${q}" cruzando las fuentes recuperadas, señalando coincidencias y tensiones entre autores, con citas explícitas de autor, obra y página.`;
-    });
-
-    el('ai-form').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const question = el('ai-question').value.trim();
-      const chunkIds = currentResults.slice(0, 10).map((r) => r.chunk_id);
-      if (!question || chunkIds.length === 0) return;
-
-      const historyToSend = aiHistory.map((m) => ({ role: m.role, text: m.text }));
-      aiHistory.push({ role: 'user', text: question });
-      el('ai-question').value = '';
-      el('ai-submit-btn').disabled = true;
-      renderAiThread('Analizando y cruzando fuentes con Gemini 2.5 Flash...');
-
-      try {
-        const res = await fetch('/api/synthesize', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question, chunk_ids: chunkIds, history: historyToSend }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-
-        const meta = `Turno ${data.turn || 1} · ${data.sources_used} fuentes cruzadas · ${data.ms} ms`;
-        aiHistory.push({ role: 'model', text: data.answer, meta });
-        aiLastAnswer = data.answer;
-        aiLastQuestion = question;
-
-        renderAiThread();
-        el('ai-reset-btn').style.display = 'inline-flex';
-        el('ai-save-graph-btn').style.display = 'inline-flex';
-        el('ai-save-graph-btn').disabled = false;
-        el('ai-save-graph-btn').textContent = '✦ Enviar a los Grafos';
-        el('ai-submit-btn').textContent = '✦ Enviar repregunta';
-        el('ai-question').placeholder = 'Repreguntá sobre el informe (ej: "profundizá en la fuente 3", "contrastá con otro autor")...';
-      } catch (err) {
-        aiHistory.pop();
-        renderAiThread();
-        const thread = el('ai-thread');
-        thread.style.display = 'flex';
-        thread.innerHTML += `<div class="ai-msg ai-msg-model" style="border-color:#ef4444;color:#fca5a5;">Error: ${escapeHtml(err.message)}</div>`;
-      } finally {
-        el('ai-submit-btn').disabled = false;
-      }
-    });
-
-    el('ai-save-graph-btn').addEventListener('click', async () => {
-      const btn = el('ai-save-graph-btn');
-      const answer = aiLastAnswer || '';
-      const question = aiLastQuestion || el('q-input').value.trim();
-      if (!answer) return;
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
-      try {
-        const topSources = currentResults.slice(0, 10);
-        const primary = topSources[0] || {};
-        const temas = [...new Set(topSources.flatMap((r) => (r.temas_clave || '').split(',').map((t) => t.trim())).filter(Boolean))].slice(0, 6);
-        const refs = topSources.map((r) => `- [[${r.titulo_canonico || r.archivo_origen}]]${r.autor && r.autor !== 'Desconocido' ? ` ([[${r.autor}]])` : ''}`).join('\n');
-        const transcript = aiHistory.map((m) => (m.role === 'user' ? `### Consulta\n${m.text}` : `### Análisis IA\n${m.text}`)).join('\n\n');
-        const md = `${transcript}\n\n## Fuentes Vinculadas\n${refs}\n${temas.length ? `\n**Temas:** ${temas.map((t) => `[[${t}]]`).join(' · ')}\n` : ''}`;
-        const res = await fetch('/api/guardar-nota', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            titulo: `Síntesis: ${question.slice(0, 90)}`,
-            contenido_md: md,
-            book_hash_origen: primary.book_hash || '',
-            autor_link: primary.autor || '',
-            libro_link: primary.titulo_canonico || primary.archivo_origen || '',
-            temas,
-            fuente: 'sintesis_ia',
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'Error');
-        btn.textContent = '✓ Guardado para sincronizar con Grafos';
-      } catch (err) {
-        btn.textContent = 'Error al guardar';
-        setTimeout(() => { btn.textContent = '✦ Enviar a los Grafos'; btn.disabled = false; }, 2200);
-      }
-    });
-
-    document.querySelectorAll('[data-close]').forEach((btn) => {
-      btn.addEventListener('click', () => el(btn.dataset.close).classList.remove('open'));
-    });
-    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
-      bd.addEventListener('click', (ev) => { if (ev.target === bd) bd.classList.remove('open'); });
-    });
-
-    el('search-form').addEventListener('submit', runSearch);
-    ['f-disciplina', 'f-epoca', 'f-idioma', 'f-autor', 'f-ola'].forEach((id) => {
-      el(id).addEventListener('change', () => { if (el('q-input').value.trim()) runSearch(); });
-    });
-
+    loadSessions();
     loadHealthAndFilters();
   </script>
 </body>
