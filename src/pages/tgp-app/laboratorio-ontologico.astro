@@ -497,8 +497,11 @@ if (!isDev) {
     
     <div class="header-actions">
       <span>Nodos: <strong id="node-count" style="color: #fff;">0</strong></span>
-      <button id="btn-sync-hemeroteca" class="btn btn-gold" title="Recargar la Ontología Global (+200 Nodos: Hemeroteca, Alternative, Georreferencias y Ediciones)">
-        ⚡ Sincronizar Cosmos (+200 Nodos)
+      <button id="btn-load-1514" class="btn btn-dark" style="border-color: rgba(96, 165, 250, 0.55); color: #93c5fd;" title="Inyectar los 1.514 libros catalogados de Turso sobre el grafo actual">
+        📚 Cargar 1.514 Libros
+      </button>
+      <button id="btn-sync-hemeroteca" class="btn btn-gold" title="Recargar la Ontología Global (221 Nodos Base + Biblioteca TGP)">
+        ⚡ Sincronizar Cosmos (+1.700 Nodos)
       </button>
       <button id="btn-recenter" class="btn btn-dark" title="Centrar todos los nodos en la pantalla">
         ⊙ Centrar
@@ -537,6 +540,9 @@ if (!isDev) {
         </span>
         <span style="display: flex; align-items: center; gap: 0.35rem;">
           <span class="legend-dot" style="background: var(--accent-green);"></span> Google KG
+        </span>
+        <span style="display: flex; align-items: center; gap: 0.35rem;">
+          <span class="legend-dot" style="background: #60a5fa;"></span> Biblioteca (1.514)
         </span>
         <span style="display: flex; align-items: center; gap: 0.35rem;">
           <span class="legend-dot" style="background: #f472b6;"></span> Nota Scriptorium
@@ -656,6 +662,9 @@ if (!isDev) {
       if (type === 'ENSAYO_CINEMATICO' || group === 'Cinemático') return '#a855f7'; // Púrpura cinematográfico
       if (type === 'ENSAYO_ALTERNATIVE' || group === 'Alternative') return '#f43f5e'; // Carmesí crítico
       if (type === 'ARQUETIPO' || group === 'Arquetipo') return '#fb923c'; // Naranja mitológico
+      if (group === 'Libro' || type === 'BIBLIO_LIBRO') return '#60a5fa'; // Azul Biblioteca TGP
+      if (group === 'Escuela' || type === 'BIBLIO_ESCUELA') return '#c084fc'; // Púrpura Escuela/Disciplina
+      if (group === 'Epoca' || type === 'BIBLIO_EPOCA') return '#fbbf24'; // Ámbar Época
       if (group === 'Nota_Investigacion' || type === 'NOTA_INVESTIGACION') return '#f472b6'; // Rosa Fucsia Notas Scriptorium
       if (group === 'Category') return '#c9a96e';
       if (group === 'KG') return '#2dd4bf';
@@ -833,12 +842,69 @@ if (!isDev) {
             });
           }
           if (Graph) Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
-          if (typeof updateCounters === 'function') updateCounters();
+          updateUI();
           console.log('[TGP Grapher] Capa Biblioteca lista:', topHubs.length, 'hubs iniciales cargados de', biblioData.meta?.total_nodes, 'nodos totales.');
         } catch (e) {
           console.warn('[TGP Grapher] Capa Biblioteca no cargada:', e);
         }
       }
+
+      window.__tgpReloadBiblioHubs = loadBiblioHubsLayer;
+
+      window.__tgpLoadAllBooks = async function() {
+        const btn = document.getElementById('btn-load-1514');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Cargando 1.514 libros...'; }
+        try {
+          if (!biblioData) {
+            const res = await fetch('/tgp-biblioteca-graph.json');
+            if (!res.ok) throw new Error('No se pudo cargar /tgp-biblioteca-graph.json');
+            biblioData = await res.json();
+          }
+          const existingIds = new Set(graphData.nodes.map(n => n.id));
+          const existingLinkKeys = new Set(graphData.links.map(l => {
+            const s = typeof l.source === 'object' ? l.source.id : l.source;
+            const t = typeof l.target === 'object' ? l.target.id : l.target;
+            return `${s}__${t}`;
+          }));
+
+          const libros = (biblioData.nodes || []).filter(n => n.group === 'Libro' || n.group === 'Escuela' || n.group === 'Epoca' || n.group === 'Nota_Investigacion');
+          let addedBooks = 0;
+          libros.forEach(item => {
+            if (!existingIds.has(item.id)) {
+              graphData.nodes.push({
+                ...item,
+                isCategory: item.group === 'Escuela' || item.group === 'Epoca',
+                dek: item.desc || (item.book_hash ? `Libro (${item.anio_publicacion || 's/f'}) · hash: ${item.book_hash}` : item.group),
+              });
+              existingIds.add(item.id);
+              if (item.group === 'Libro') addedBooks++;
+            }
+          });
+          (biblioData.links || []).forEach(l => {
+            if (existingIds.has(l.source) && existingIds.has(l.target)) {
+              const key = `${l.source}__${l.target}`;
+              if (!existingLinkKeys.has(key)) {
+                graphData.links.push({ source: l.source, target: l.target, rel: l.rel });
+                existingLinkKeys.add(key);
+              }
+            }
+          });
+          if (Graph) {
+            Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
+            setTimeout(() => Graph.zoomToFit(600, 30), 400);
+          }
+          updateUI();
+          if (statusText) statusText.textContent = `Biblioteca TGP montada: ${addedBooks} libros sumados (${graphData.nodes.length} nodos activos en el grafo).`;
+          if (btn) { btn.textContent = `✅ 1.514 Libros Activos (${graphData.nodes.length})`; }
+        } catch (err) {
+          console.error('[TGP Grapher] Error cargando 1.514 libros:', err);
+          if (btn) { btn.disabled = false; btn.textContent = '📚 Cargar 1.514 Libros'; }
+        }
+      };
+
+      document.getElementById('btn-load-1514')?.addEventListener('click', () => {
+        window.__tgpLoadAllBooks();
+      });
 
       window.__tgpExpandBiblioHub = function(hubId) {
         if (!biblioData || expandedHubs.has(hubId)) return;
@@ -862,7 +928,7 @@ if (!isDev) {
         });
         if (added > 0 && Graph) {
           Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
-          if (typeof updateCounters === 'function') updateCounters();
+          updateUI();
         }
       };
 
@@ -1008,17 +1074,17 @@ if (!isDev) {
     btnExtract.addEventListener('click', handleExtract);
     inputQuery.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleExtract(); });
 
-    // ── 3. BOTÓN PARA RESETEAR Y RE-SEMBRAR LOS 58 POSTEOS ──
+    // ── 3. BOTÓN PARA RESETEAR Y RE-SEMBRAR LOS 221 ORIGINALES + BIBLIOTECA TGP ──
     document.getElementById('btn-sync-hemeroteca').addEventListener('click', () => {
-      if (confirm('¿Sincronizar y recargar la Ontología Completa (+200 Nodos) en el grafo?')) {
+      if (confirm('¿Sincronizar y recargar la Ontología Completa (221 Nodos Base + Hubs de 1.514 Libros)?')) {
         graphData = JSON.parse(JSON.stringify(defaultGraph));
         cypherHistory = defaultGraph.cypherStatements || [];
         localStorage.setItem(STORAGE_KEY_GRAPH, JSON.stringify(graphData));
         localStorage.setItem(STORAGE_KEY_CYPHER, JSON.stringify(cypherHistory));
         if (Graph) Graph.graphData(graphData);
         updateUI();
-        statusText.textContent = '¡Grafo sincronizado con los +200 nodos de la Ontología Global!';
-        updateUI();
+        if (typeof window.__tgpReloadBiblioHubs === 'function') window.__tgpReloadBiblioHubs();
+        statusText.textContent = '¡Grafo sincronizado con la Ontología Global + Hubs de la Biblioteca TGP!';
       }
     });
 
