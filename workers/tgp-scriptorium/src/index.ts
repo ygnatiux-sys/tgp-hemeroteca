@@ -1,5 +1,6 @@
 interface Env {
   ASSETS: Fetcher;
+  PANLINGUA_DB?: D1Database;
   TURSO_DATABASE_URL: string;
   TURSO_AUTH_TOKEN: string;
   GEMINI_API_KEY: string;
@@ -32,6 +33,8 @@ interface TursoPipelineResponse {
 }
 
 type ModoSalida = 'informe' | 'guion_rss' | 'dossier_alternative' | 'ficha_libro';
+type LenteEpistemico = 'erudito_estricto' | 'unificado_recepcion';
+type CapaEpistemica = 'primaria_filologica' | 'academica_secundaria' | 'recepcion_heterodoxa';
 
 const ALLOWED_EMAILS = new Set([
   'ygnatiux@gmail.com',
@@ -48,51 +51,109 @@ const SPANISH_STOPWORDS = new Set([
   'mas', 'menos', 'muy', 'tambien', 'pero', 'sino', 'aunque', 'solo', 'todo', 'toda',
   'todos', 'todas', 'otro', 'otra', 'otros', 'otras', 'mismo', 'misma', 'cada',
   'dime', 'contame', 'hablame', 'explica', 'explicame', 'analiza', 'redacta', 'hacer',
-  'informe', 'sobre', 'acerca', 'relacion', 'existe', 'dice', 'dicen', 'autores', 'libros',
+  'informe', 'acerca', 'relacion', 'existe', 'dice', 'dicen', 'autores', 'libros',
   'fuente', 'fuentes', 'cita', 'citas', 'profundiza', 'contrasta', 'resumen', 'sintesis',
+  'comparacion', 'compara', 'cruce', 'diferencia', 'diferencias',
 ]);
 
-// Mapeo de las 5 capas epistémicas sobre disciplina_escuela de la tabla libros (1.514 obras)
-const EPISTEMIC_LAYER_PATTERNS: Record<string, { label: string; likes: string[] }> = {
-  fuentes_primarias: {
-    label: 'Fuentes primarias',
-    likes: ['%Clásic%', '%Fuente%', '%Códice%', '%Antig%', '%Medieval%', '%Filolog%', '%Papiro%', '%Cuneiforme%', '%Crónic%', '%Textos%'],
-  },
-  historiografia_ciencia: {
-    label: 'Historiografía y ciencia',
-    likes: ['%Histori%', '%Arqueo%', '%Antropolog%', '%Ciencia%', '%Astronom%', '%Geolog%', '%Físic%', '%Biolog%', '%Neuro%', '%Lingüíst%'],
-  },
-  filosofia_critica: {
-    label: 'Filosofía y teoría crítica',
-    likes: ['%Filosof%', '%Semiótic%', '%Sociolog%', '%Psicolog%', '%Epistem%', '%Estétic%', '%Polític%', '%Hermenéut%', '%Crític%'],
-  },
-  teorias_alternativas: {
-    label: 'Teorías alternativas',
-    likes: ['%Alternativ%', '%Esoteri%', '%Ocultis%', '%Hermet%', '%Alquimi%', '%Astrolog%', '%Gnostic%', '%Teosof%', '%Mistic%', '%Heterodox%', '%Parapsic%'],
-  },
-  mitologia_simbolismo: {
-    label: 'Mitología comparada',
-    likes: ['%Mitolog%', '%Religi%', '%Simbol%', '%Símbol%', '%Teolog%', '%Sagrado%', '%Folclor%', '%Oriental%', '%Ritual%'],
-  },
+// Puente léxico español -> glosa comparativa inglesa / raíz clásica para tgp-panlingua (Concept está en inglés e IPA)
+const PANLINGUA_BRIDGE: Record<string, string[]> = {
+  mundo: ['world', 'kosmos'],
+  cosmos: ['kosmos', 'world', 'ornament'],
+  tierra: ['earth', 'land', 'soil', 'khthon'],
+  alma: ['soul', 'spirit', 'breath', 'anima'],
+  espiritu: ['spirit', 'breath', 'wind'],
+  mente: ['mind', 'think', 'thought'],
+  palabra: ['word', 'speech', 'speak', 'logos'],
+  logos: ['word', 'speech', 'logos'],
+  fuego: ['fire', 'burn'],
+  agua: ['water', 'river', 'sea', 'ocean'],
+  cielo: ['sky', 'heaven'],
+  sol: ['sun', 'light'],
+  luna: ['moon', 'month'],
+  dios: ['god', 'deity'],
+  sagrado: ['sacred', 'holy'],
+  ley: ['law', 'custom', 'dharma', 'nomos'],
+  dharma: ['dharma', 'law', 'truth'],
+  verdad: ['truth', 'true'],
+  tiempo: ['time', 'year', 'age'],
+  muerte: ['death', 'die'],
+  vida: ['life', 'live'],
+  piedra: ['stone', 'rock'],
+  sangre: ['blood'],
+  sombra: ['shadow', 'shade'],
+  nombre: ['name'],
+  rey: ['king', 'chief', 'ruler'],
 };
 
-function classifyEpistemicLayer(disciplinaRaw: string | null | undefined): string {
-  const d = (disciplinaRaw || '').toLowerCase();
-  if (!d || d === 'desconocido') return 'Historiografía y ciencia';
-  if (/esoteri|ocult|hermet|alquimi|astrolog|gnostic|teosof|alternativ|heterodox|mistic/.test(d)) {
-    return 'Teorías alternativas';
-  }
-  if (/mitolog|religi|simbol|símbol|teolog|sagrad|folclor|oriental|ritual/.test(d)) {
-    return 'Mitología comparada';
-  }
-  if (/clásic|clasic|fuente|códice|codice|filolog|papiro|cuneiforme|crónic|cronic/.test(d)) {
-    return 'Fuentes primarias';
-  }
-  if (/filosof|semiótic|semiotic|sociolog|psicolog|epistem|estétic|estetic|hermenéut/.test(d)) {
-    return 'Filosofía y teoría crítica';
-  }
-  return 'Historiografía y ciencia';
-}
+/**
+ * Mapeo exhaustivo y mutuamente excluyente sobre las columnas reales de `libros` en Turso
+ * (1.514 libros auditados -> 114 primaria_filologica | 981 academica_secundaria | 419 recepcion_heterodoxa).
+ * Incluye ELSE 'academica_secundaria' explícito para que ningún libro sin categoría quede oculto.
+ */
+const STRATUM_CASE_SQL = `
+CASE
+  WHEN l.disciplina_escuela IS NULL OR TRIM(l.disciplina_escuela) = '' OR LOWER(TRIM(l.disciplina_escuela)) = 'desconocido'
+    THEN 'academica_secundaria'
+  WHEN LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*filolog*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*historiografía grecorromana*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*historiografía clásica*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*geografía clásica*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*literatura clásica*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*literatura griega*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*literatura latina*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*literatura sánscrita*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*literatura medieval*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*filosofía antigua*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*patrística*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*papirolog*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*epigraf*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'')) GLOB '*fuentes primarias*'
+    OR LOWER(COALESCE(l.archivo_origen,'')) GLOB '*04_canonicos_religiosos*'
+    OR LOWER(COALESCE(l.editorial,'')) GLOB '*gredos*'
+    OR LOWER(COALESCE(l.editorial,'')) GLOB '*loeb*'
+    OR LOWER(COALESCE(l.editorial,'')) GLOB '*belles lettres*'
+    OR LOWER(COALESCE(l.anio_publicacion,'')) GLOB '*a.c.*'
+    OR LOWER(COALESCE(l.anio_publicacion,'')) GLOB '*a. c.*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*sutra *'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*dhammapada*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*upanishad*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*bhagavad*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*evangelio*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*apócrifo*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*códice*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*enéadas*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*anábasis*'
+    OR LOWER(COALESCE(l.titulo_canonico,'')) GLOB '*corpus hermeticum*'
+    THEN 'primaria_filologica'
+  WHEN LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*pseudoarqueolog*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*alternativ*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*ocultism*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*teosof*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*esoteri*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*new age*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*canalizaci*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*autoayuda*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*magia*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*masoner*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*francmason*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*rosacruz*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*astrolog*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*parapsicolog*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*ufolog*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*paleocontacto*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*tradicionalismo*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*perenn*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*neotantra*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*cuarto camino*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*hermetism*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*alquimi*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*revisionismo*'
+    OR LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*difusionismo*'
+    THEN 'recepcion_heterodoxa'
+  ELSE 'academica_secundaria'
+END
+`;
 
 function jsonRes(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -106,11 +167,6 @@ function jsonRes(data: unknown, status = 200): Response {
   });
 }
 
-/**
- * Validación de acceso estricto para /api/*:
- * 1. Header de Cloudflare Zero Trust Access (Cf-Access-Authenticated-User-Email) en lista blanca.
- * 2. O cabecera secreta interna X-TGP-INTERNAL-KEY / X-TGP-API-KEY contra Cloudflare Secrets.
- */
 function authorizeApi(request: Request, env: Env): { ok: boolean; status: number; user?: string } {
   const cfEmail = (request.headers.get('Cf-Access-Authenticated-User-Email') || '').trim().toLowerCase();
   if (cfEmail) {
@@ -139,63 +195,126 @@ function authorizeApi(request: Request, env: Env): { ok: boolean; status: number
   return { ok: false, status: 401 };
 }
 
-function sanitizeFtsQuery(raw: string): string {
-  const tokens = raw
-    .trim()
-    .slice(0, 220)
-    .replace(/["'`*():^~{}[\]\\/¿?¡!,.;:]+/g, ' ')
-    .split(/\s+/)
-    .filter((t) => t.length > 0)
-    .slice(0, 12);
-  if (tokens.length === 0) return '';
-  return tokens.map((t) => `"${t}"`).join(' ');
+/**
+ * Normaliza macrones/diacríticos (ej. Mahāyāna -> Mahayana), preserva compuestos con guion
+ * como frases ("Nag-Hammadi" -> `"Nag Hammadi"`) y elimina todo carácter especial que rompa FTS5.
+ */
+function stripDiacritics(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[ʰʼˈˌːʔ]/g, '');
 }
 
-function buildSmartChatFtsQueries(raw: string): { strictQ: string; broadQ: string } {
-  const normalized = raw
-    .trim()
-    .slice(0, 400)
-    .replace(/["'`*():^~{}[\]\\/¿?¡!,.;:—\-]+/g, ' ');
-  const rawTokens = normalized
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length >= 3);
+function buildSafeFtsQueries(raw: string): { strictAndQ: string; safeOrQ: string; cleanTerms: string[] } {
+  const base = stripDiacritics(raw.trim().slice(0, 420));
 
-  const keywords = rawTokens.filter((t) => {
-    const clean = t
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-    return !SPANISH_STOPWORDS.has(clean);
+  // 1. Detectar compuestos unidos por guion (ej. Nag-Hammadi -> frase "Nag Hammadi")
+  const hyphenPhrases: string[] = [];
+  const withoutHyphens = base.replace(/\b([A-Za-z0-9]{2,})(?:[-–—]([A-Za-z0-9]{2,}))+\b/g, (full) => {
+    const parts = full
+      .split(/[-–—]+/)
+      .map((p) => p.replace(/[^A-Za-z0-9]/g, ''))
+      .filter((p) => p.length >= 2);
+    if (parts.length >= 2) {
+      hyphenPhrases.push(`"${parts.join(' ')}"`);
+    }
+    return ' ';
   });
 
+  // 2. Sanitizar cualquier carácter que rompa la gramática FTS5 de SQLite (-, ', ", :, *, paréntesis, etc.)
+  const cleaned = withoutHyphens.replace(/[^A-Za-z0-9\s]/g, ' ');
+  const rawTokens = cleaned
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2);
+
+  const keywords = rawTokens.filter((t) => t.length >= 3 && !SPANISH_STOPWORDS.has(t.toLowerCase()));
   const chosen = (keywords.length > 0 ? keywords : rawTokens).slice(0, 9);
-  if (chosen.length === 0) return { strictQ: '', broadQ: '' };
-  const strictQ = chosen.slice(0, 5).map((t) => `"${t}"`).join(' ');
-  const broadQ = chosen.map((t) => `"${t}"`).join(' OR ');
-  return { strictQ, broadQ };
+
+  const quotedTokens = chosen.map((t) => `"${t}"`);
+  const allClauses = [...new Set([...hyphenPhrases, ...quotedTokens])].slice(0, 10);
+
+  if (allClauses.length === 0) {
+    return { strictAndQ: '', safeOrQ: '', cleanTerms: [] };
+  }
+
+  const strictAndQ = allClauses.slice(0, 5).join(' ');
+  const safeOrQ = allClauses.join(' OR ');
+  return { strictAndQ, safeOrQ, cleanTerms: chosen };
 }
 
-function appendLayerFilter(
-  capas: string[] | undefined,
-  wheres: string[],
-  args: TursoArg[]
-): void {
-  if (!Array.isArray(capas) || capas.length === 0) return;
-  const validKeys = capas.filter((k) => Boolean(EPISTEMIC_LAYER_PATTERNS[k]));
-  if (validKeys.length === 0 || validKeys.length >= Object.keys(EPISTEMIC_LAYER_PATTERNS).length) {
-    return;
+async function queryPanlinguaD1(
+  db: D1Database | undefined,
+  rawInput: string
+): Promise<{ entries: Array<Record<string, unknown>>; rows_read: number; fts_query: string; ms: number }> {
+  const t0 = Date.now();
+  if (!db) {
+    return { entries: [], rows_read: 0, fts_query: '', ms: 0 };
   }
-  const subClauses: string[] = [];
-  for (const key of validKeys) {
-    for (const pat of EPISTEMIC_LAYER_PATTERNS[key].likes) {
-      subClauses.push('l.disciplina_escuela LIKE ?');
-      args.push({ type: 'text', value: pat });
+  const { cleanTerms } = buildSafeFtsQueries(rawInput);
+  if (cleanTerms.length === 0) {
+    return { entries: [], rows_read: 0, fts_query: '', ms: 0 };
+  }
+
+  const directTerms = cleanTerms
+    .slice(0, 6)
+    .map((w) => w.toLowerCase().replace(/[^a-z0-9]/gi, ''))
+    .filter((w) => w.length >= 2);
+
+  const bridgeOnly = new Set<string>();
+  for (const term of directTerms) {
+    const bridged = PANLINGUA_BRIDGE[term];
+    if (bridged) {
+      for (const b of bridged) {
+        const cleanB = b.toLowerCase().replace(/[^a-z0-9]/gi, '');
+        if (cleanB && !directTerms.includes(cleanB)) bridgeOnly.add(cleanB);
+      }
     }
   }
-  if (subClauses.length > 0) {
-    wheres.push(`(${subClauses.join(' OR ')})`);
+
+  if (directTerms.length === 0 && bridgeOnly.size === 0) {
+    return { entries: [], rows_read: 0, fts_query: '', ms: 0 };
   }
+
+  const sql = `
+    SELECT DISTINCT Language, Macroarea, Concept, Tribal_Word
+    FROM lexico_periferico
+    WHERE rowid IN (
+      SELECT rowid FROM panlingua_fts WHERE panlingua_fts MATCH ?1 LIMIT 18
+    )
+    ORDER BY CASE
+      WHEN Language IN ('Ancient Greek', 'Latin', 'Sanskrit', 'Old High German', 'Old English', 'Proto Polynesian', 'Guaraní') THEN 0
+      ELSE 1
+    END
+    LIMIT 5
+  `;
+
+  let entries: Array<Record<string, unknown>> = [];
+  let totalRowsRead = 0;
+  let usedQuery = '';
+
+  if (directTerms.length > 0) {
+    usedQuery = directTerms.map((t) => `"${t}"`).join(' OR ');
+    const r1 = await db.prepare(sql).bind(usedQuery).all();
+    entries = (r1.results || []) as Array<Record<string, unknown>>;
+    totalRowsRead += Number(r1.meta?.rows_read ?? 0);
+  }
+
+  if (entries.length === 0 && bridgeOnly.size > 0) {
+    const bridgeQ = Array.from(bridgeOnly).slice(0, 8).map((t) => `"${t}"`).join(' OR ');
+    usedQuery = bridgeQ;
+    const r2 = await db.prepare(sql).bind(bridgeQ).all();
+    entries = (r2.results || []) as Array<Record<string, unknown>>;
+    totalRowsRead += Number(r2.meta?.rows_read ?? 0);
+  }
+
+  return {
+    entries,
+    rows_read: totalRowsRead,
+    fts_query: usedQuery,
+    ms: Date.now() - t0,
+  };
 }
 
 async function tursoQuery(
@@ -255,13 +374,12 @@ function getModoSalidaDirective(modo: ModoSalida): string {
     case 'dossier_alternative':
       return (
         `MODO DE SALIDA ACTIVO: DOSSIER DE CONTRASTE RIGUROSO (TGP ALTERNATIVE — ARQUITECTO ANTIESCOLÁSTICO).\n` +
-        `- Presentá con máxima seriedad técnica el choque entre la explicación académica/escolástica y las lecturas alternativas o anomalías materiales presentes en los fragmentos, SIN tono de debunking condescendiente ni credulidad acrítica.\n` +
-        `- Explicitá: 1) Evidencia material y datos duros verificables, 2) Explicación del consenso historiográfico y sus puntos ciegos, 3) Hipótesis alternativa/heterodoxa y sus límites empíricos, 4) Síntesis de fricción epistémica.`
+        `- Presentá con máxima seriedad técnica el contraste entre el estrato erudito/académico y las lecturas de recepción heterodoxa, SIN tono de debunking condescendiente ni credulidad acrítica.`
       );
     case 'ficha_libro':
       return (
         `MODO DE SALIDA ACTIVO: FICHA CONCEPTUAL Y BIBLIOGRÁFICA PARA CAPÍTULO DE LIBRO / BÓVEDA OBSIDIAN.\n` +
-        `- Estructurá con precisión quirúrgica: 1) Tesis nuclear que emerge de los pasajes, 2) Mapa de conceptos y términos clave, 3) Cruce comparativo de autores recuperados con citas exactas (Autor, Título, pág. X), 4) Citas textuales breves de alto valor probatorio, 5) Líneas abiertas para investigación ulterior.`
+        `- Estructurá con precisión quirúrgica: 1) Tesis nuclear que emerge de los pasajes, 2) Mapa de conceptos y raíces clave, 3) Cruce comparativo de autores recuperados con citas exactas (Autor, Título, pág. X) indicando su estrato, 4) Citas textuales breves de alto valor probatorio, 5) Líneas abiertas.`
       );
     case 'informe':
     default:
@@ -277,7 +395,6 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
-    // ── Rutas protegidas /api/* ─────────────────────────────────────────────
     if (path.startsWith('/api/')) {
       const auth = authorizeApi(request, env);
       if (!auth.ok) {
@@ -300,7 +417,7 @@ export default {
           const res = await tursoQuery(env, [
             { sql: 'SELECT COUNT(*) FROM libros' },
             { sql: 'SELECT COUNT(*) FROM fragmentos' },
-            { sql: "SELECT COUNT(*) FROM libros WHERE titulo_canonico IS NOT NULL AND titulo_canonico != ''" },
+            { sql: `SELECT (${STRATUM_CASE_SQL}) AS estrato, COUNT(*) AS cnt FROM libros l GROUP BY estrato` },
           ]);
           let totalSemillas = 0;
           try {
@@ -309,19 +426,44 @@ export default {
           } catch {
             totalSemillas = 0;
           }
+          const estratos: Record<string, number> = {};
+          for (const r of rowsToObjects(res[2].response?.result)) {
+            if (r.estrato) estratos[r.estrato] = Number(r.cnt || 0);
+          }
           return jsonRes({
             ok: true,
             user: auth.user,
             model: 'gemini-3.8-flash',
+            panlingua_bound: Boolean(env.PANLINGUA_DB),
             total_libros: Number(res[0].response?.result?.rows?.[0]?.[0]?.value ?? 0),
             total_fragmentos: Number(res[1].response?.result?.rows?.[0]?.[0]?.value ?? 0),
-            libros_catalogados: Number(res[2].response?.result?.rows?.[0]?.[0]?.value ?? 0),
+            estratos_libros: estratos,
             total_semillas_tgp: totalSemillas,
             ms: Date.now() - t0,
           });
         }
 
-        // 2. GET /api/filters
+        // 2. GET /api/panlingua?q=... (Lupa Léxica Rápida $0 IA sobre Cloudflare D1 tgp-panlingua)
+        if (path === '/api/panlingua') {
+          const rawQ = (url.searchParams.get('q') || '').trim();
+          if (!rawQ) {
+            return jsonRes({ ok: false, error: 'Ingresá un término o raíz para buscar en Panlingua.' }, 400);
+          }
+          if (!env.PANLINGUA_DB) {
+            return jsonRes({ ok: false, error: 'Binding PANLINGUA_DB no disponible en este entorno.' }, 503);
+          }
+          const lex = await queryPanlinguaD1(env.PANLINGUA_DB, rawQ);
+          return jsonRes({
+            ok: true,
+            query: rawQ,
+            fts_query: lex.fts_query,
+            rows_read: lex.rows_read,
+            ms: lex.ms,
+            entries: lex.entries,
+          });
+        }
+
+        // 3. GET /api/filters
         if (path === '/api/filters') {
           const res = await tursoQuery(env, [
             { sql: "SELECT DISTINCT disciplina_escuela AS v FROM libros WHERE disciplina_escuela IS NOT NULL AND disciplina_escuela != '' AND disciplina_escuela != 'Desconocido' ORDER BY v LIMIT 120" },
@@ -344,12 +486,13 @@ export default {
           });
         }
 
-        // 3. GET /api/search (Modo "Solo Buscador ($0 IA)")
+        // 4. GET /api/search (Modo "Solo Buscador ($0 IA)")
         if (path === '/api/search') {
           const rawQ = url.searchParams.get('q') || '';
-          const ftsQ = sanitizeFtsQuery(rawQ);
+          const { strictAndQ, safeOrQ } = buildSafeFtsQueries(rawQ);
+          const ftsQ = strictAndQ || safeOrQ;
           if (!ftsQ) {
-            return jsonRes({ ok: false, error: 'Ingresá al menos una palabra de búsqueda.' }, 400);
+            return jsonRes({ ok: false, error: 'Ingresá al menos una palabra válida de búsqueda.' }, 400);
           }
 
           const limit = Math.max(1, Math.min(30, Number(url.searchParams.get('limit') || 15)));
@@ -358,13 +501,24 @@ export default {
           const idioma = (url.searchParams.get('idioma') || '').trim();
           const autor = (url.searchParams.get('autor') || '').trim();
           const ola = (url.searchParams.get('ola') || '').trim();
-          const capasParam = (url.searchParams.get('capas') || '').trim();
-          const capas = capasParam ? capasParam.split(',').map((s) => s.trim()).filter(Boolean) : [];
+          const lente = (url.searchParams.get('lente') || '').trim() as LenteEpistemico;
+          const estratosParam = (url.searchParams.get('estratos') || '').trim();
+          const estratos = estratosParam
+            ? estratosParam.split(',').map((s) => s.trim()).filter((s): s is CapaEpistemica =>
+                s === 'primaria_filologica' || s === 'academica_secundaria' || s === 'recepcion_heterodoxa'
+              )
+            : [];
 
           const wheres: string[] = ['fragmentos_fts MATCH ?'];
           const args: TursoArg[] = [{ type: 'text', value: ftsQ }];
 
-          appendLayerFilter(capas, wheres, args);
+          if (lente === 'erudito_estricto') {
+            wheres.push(`(${STRATUM_CASE_SQL}) IN ('primaria_filologica', 'academica_secundaria')`);
+          } else if (estratos.length > 0 && estratos.length < 3) {
+            const ph = estratos.map(() => '?').join(',');
+            wheres.push(`(${STRATUM_CASE_SQL}) IN (${ph})`);
+            for (const e of estratos) args.push({ type: 'text', value: e });
+          }
 
           if (disciplina) {
             wheres.push('l.disciplina_escuela = ?');
@@ -398,6 +552,7 @@ export default {
               f.pagina_inicio,
               f.pagina_fin,
               f.indice_fragmento,
+              f.texto AS texto_crudo,
               l.titulo_canonico,
               l.autor,
               l.anio_publicacion,
@@ -408,6 +563,7 @@ export default {
               l.temas_clave,
               l.resumen_2_lineas,
               l.ola,
+              (${STRATUM_CASE_SQL}) AS capa_epistemica,
               snippet(fragmentos_fts, 0, '<mark>', '</mark>', '...', 34) AS extracto
             FROM fragmentos_fts
             JOIN fragmentos f ON f.id = fragmentos_fts.rowid
@@ -418,11 +574,14 @@ export default {
           `;
 
           const t0 = Date.now();
-          const res = await tursoQuery(env, [{ sql, args }]);
-          const items = rowsToObjects(res[0].response?.result).map((r) => ({
-            ...r,
-            categoria_epistemica: classifyEpistemicLayer(r.disciplina_escuela),
-          }));
+          let res = await tursoQuery(env, [{ sql, args }]);
+          let items = rowsToObjects(res[0].response?.result);
+          if (items.length === 0 && safeOrQ && safeOrQ !== ftsQ) {
+            const fallbackArgs = [...args];
+            fallbackArgs[0] = { type: 'text', value: safeOrQ };
+            res = await tursoQuery(env, [{ sql, args: fallbackArgs }]);
+            items = rowsToObjects(res[0].response?.result);
+          }
 
           return jsonRes({
             ok: true,
@@ -433,7 +592,7 @@ export default {
           });
         }
 
-        // 4. GET /api/context?book_hash=...&idx=...
+        // 5. GET /api/context?book_hash=...&idx=...
         if (path === '/api/context') {
           const bookHash = (url.searchParams.get('book_hash') || '').trim();
           const idx = Number(url.searchParams.get('idx') || 0);
@@ -444,7 +603,7 @@ export default {
           const t0 = Date.now();
           const res = await tursoQuery(env, [
             {
-              sql: 'SELECT * FROM libros WHERE book_hash = ? LIMIT 1',
+              sql: `SELECT l.*, (${STRATUM_CASE_SQL}) AS capa_epistemica FROM libros l WHERE l.book_hash = ? LIMIT 1`,
               args: [{ type: 'text', value: bookHash }],
             },
             {
@@ -478,7 +637,7 @@ export default {
           });
         }
 
-        // 5. POST /api/chat (Doble Carril: Top 10 Libros Citable + Top 3 Semillas TGP No-Citable + gemini-3.8-flash)
+        // 6. POST /api/chat (Cuotas por Estrato: Erudito Top 10 vs Unificado 6+4 + Panlingua D1 opcional + Semillas TGP)
         if ((path === '/api/chat' || path === '/chat') && request.method === 'POST') {
           if (!env.GEMINI_API_KEY) {
             return jsonRes({ ok: false, error: 'GEMINI_API_KEY no configurada en el Worker.' }, 500);
@@ -486,7 +645,8 @@ export default {
           const body = (await request.json().catch(() => ({}))) as {
             question?: string;
             history?: Array<{ role?: string; text?: string }>;
-            capas_epistemicas?: string[];
+            lente_epistemico?: string;
+            cruzar_panlingua?: boolean;
             disciplina?: string;
             epoca?: string;
             idioma?: string;
@@ -506,6 +666,10 @@ export default {
             ? (body.modo_salida as ModoSalida)
             : 'informe';
 
+          const lente: LenteEpistemico =
+            body.lente_epistemico === 'erudito_estricto' ? 'erudito_estricto' : 'unificado_recepcion';
+          const cruzarPanlingua = Boolean(body.cruzar_panlingua);
+
           const history = Array.isArray(body.history)
             ? body.history
                 .filter((m) => (m?.role === 'user' || m?.role === 'model') && typeof m?.text === 'string' && m.text.trim())
@@ -521,19 +685,19 @@ export default {
             : [];
 
           const t0 = Date.now();
-
-          // Construcción de consulta FTS5 (combina pregunta actual o pregunta raíz del hilo si es repregunta corta)
           const searchSeedText =
             history.length > 0 && question.split(/\s+/).length <= 7
               ? `${history[0].text} ${question}`
               : question;
-          const { strictQ, broadQ } = buildSmartChatFtsQueries(searchSeedText);
+          const { strictAndQ, safeOrQ } = buildSafeFtsQueries(searchSeedText);
 
-          const buildBookSearchStmt = (ftsMatch: string) => {
-            const wheres: string[] = ['fragmentos_fts MATCH ?'];
+          const buildStratumStmt = (
+            ftsMatch: string,
+            stratumCondition: string,
+            limitNum: number
+          ) => {
+            const wheres: string[] = ['fragmentos_fts MATCH ?', stratumCondition];
             const args: TursoArg[] = [{ type: 'text', value: ftsMatch }];
-
-            appendLayerFilter(body.capas_epistemicas, wheres, args);
 
             const disciplina = String(body.disciplina || '').trim();
             const epoca = String(body.epoca || '').trim();
@@ -561,7 +725,7 @@ export default {
               wheres.push('l.ola = ?');
               args.push({ type: 'text', value: ola });
             }
-            args.push({ type: 'integer', value: '10' });
+            args.push({ type: 'integer', value: String(limitNum) });
 
             const sql = `
               SELECT
@@ -582,6 +746,7 @@ export default {
                 l.epoca_estudiada,
                 l.temas_clave,
                 l.ola,
+                (${STRATUM_CASE_SQL}) AS capa_epistemica,
                 snippet(fragmentos_fts, 0, '<mark>', '</mark>', '...', 32) AS extracto
               FROM fragmentos_fts
               JOIN fragmentos f ON f.id = fragmentos_fts.rowid
@@ -593,25 +758,64 @@ export default {
             return { sql, args };
           };
 
-          // ── CARRIL 1: Top 10 fragmentos literales de los 1.514 libros ──
+          const COND_ERUDITO = `(${STRATUM_CASE_SQL}) IN ('primaria_filologica', 'academica_secundaria')`;
+          const COND_RECEPCION = `(${STRATUM_CASE_SQL}) = 'recepcion_heterodoxa'`;
+
           let passages: Array<Record<string, string | null>> = [];
-          if (strictQ) {
-            const resStrict = await tursoQuery(env, [buildBookSearchStmt(strictQ)]);
-            passages = rowsToObjects(resStrict[0].response?.result);
-          }
-          if (passages.length < 4 && broadQ && broadQ !== strictQ) {
-            const resBroad = await tursoQuery(env, [buildBookSearchStmt(broadQ)]);
-            const more = rowsToObjects(resBroad[0].response?.result);
-            const seen = new Set(passages.map((p) => p.chunk_id));
-            for (const m of more) {
-              if (!seen.has(m.chunk_id)) {
-                passages.push(m);
-                seen.add(m.chunk_id);
-                if (passages.length >= 10) break;
+
+          // ── CARRIL 1: Búsqueda por Cuotas según Lente Epistémico ──
+          if (lente === 'erudito_estricto') {
+            if (strictAndQ) {
+              const rStrict = await tursoQuery(env, [buildStratumStmt(strictAndQ, COND_ERUDITO, 10)]);
+              passages = rowsToObjects(rStrict[0].response?.result);
+            }
+            if (passages.length < 5 && safeOrQ && safeOrQ !== strictAndQ) {
+              const rOr = await tursoQuery(env, [buildStratumStmt(safeOrQ, COND_ERUDITO, 10)]);
+              const seen = new Set(passages.map((p) => p.chunk_id));
+              for (const row of rowsToObjects(rOr[0].response?.result)) {
+                if (!seen.has(row.chunk_id)) {
+                  passages.push(row);
+                  seen.add(row.chunk_id);
+                  if (passages.length >= 10) break;
+                }
               }
             }
+          } else {
+            // Modo Unificado (Cruce Cultural): Cuotas en paralelo -> Top 6 Erudito + Top 4 Recepción Heterodoxa
+            let eruditoRows: Array<Record<string, string | null>> = [];
+            let recepcionRows: Array<Record<string, string | null>> = [];
+
+            if (strictAndQ) {
+              const rBoth = await tursoQuery(env, [
+                buildStratumStmt(strictAndQ, COND_ERUDITO, 6),
+                buildStratumStmt(strictAndQ, COND_RECEPCION, 4),
+              ]);
+              eruditoRows = rowsToObjects(rBoth[0].response?.result);
+              recepcionRows = rowsToObjects(rBoth[1].response?.result);
+            }
+            if ((eruditoRows.length < 6 || recepcionRows.length < 4) && safeOrQ && safeOrQ !== strictAndQ) {
+              const rBothOr = await tursoQuery(env, [
+                buildStratumStmt(safeOrQ, COND_ERUDITO, 6),
+                buildStratumStmt(safeOrQ, COND_RECEPCION, 4),
+              ]);
+              const seenE = new Set(eruditoRows.map((p) => p.chunk_id));
+              for (const row of rowsToObjects(rBothOr[0].response?.result)) {
+                if (!seenE.has(row.chunk_id) && eruditoRows.length < 6) {
+                  eruditoRows.push(row);
+                  seenE.add(row.chunk_id);
+                }
+              }
+              const seenR = new Set(recepcionRows.map((p) => p.chunk_id));
+              for (const row of rowsToObjects(rBothOr[1].response?.result)) {
+                if (!seenR.has(row.chunk_id) && recepcionRows.length < 4) {
+                  recepcionRows.push(row);
+                  seenR.add(row.chunk_id);
+                }
+              }
+            }
+            passages = [...eruditoRows, ...recepcionRows];
           }
-          // Si es repregunta sobre fragmentos fijados y la búsqueda nueva dio vacío, reutilizar los fragmentos activos del hilo
+
           if (passages.length === 0 && pinnedChunkIds.length > 0) {
             const ph = pinnedChunkIds.map(() => '?').join(',');
             const resPin = await tursoQuery(env, [
@@ -621,7 +825,8 @@ export default {
                     f.chunk_id, f.book_hash, f.archivo_origen, f.capitulo_toc,
                     f.pagina_inicio, f.pagina_fin, f.indice_fragmento, f.texto,
                     l.titulo_canonico, l.autor, l.anio_publicacion, l.editorial,
-                    l.idioma, l.disciplina_escuela, l.epoca_estudiada, l.temas_clave, l.ola
+                    l.idioma, l.disciplina_escuela, l.epoca_estudiada, l.temas_clave, l.ola,
+                    (${STRATUM_CASE_SQL}) AS capa_epistemica
                   FROM fragmentos f
                   LEFT JOIN libros l ON l.book_hash = f.book_hash
                   WHERE f.chunk_id IN (${ph})
@@ -632,32 +837,34 @@ export default {
             passages = rowsToObjects(resPin[0].response?.result);
           }
 
+          // ── APOYO LÉXICO OPCIONAL (Cloudflare D1 tgp-panlingua en solo lectura) ──
+          const panlinguaResult = cruzarPanlingua
+            ? await queryPanlinguaD1(env.PANLINGUA_DB, searchSeedText).catch(() => ({
+                entries: [],
+                rows_read: 0,
+                fts_query: '',
+                ms: 0,
+              }))
+            : { entries: [], rows_read: 0, fts_query: '', ms: 0 };
+
           // ── CARRIL 2 (AISLADO): Top 3 semillas propias de semillas_tgp (si existe la tabla) ──
           let sugerenciasTgp: Array<Record<string, unknown>> = [];
-          if (broadQ || strictQ) {
+          const seedQ = safeOrQ || strictAndQ;
+          if (seedQ) {
             try {
-              const seedQuery = broadQ || strictQ;
               const sRes = await tursoQuery(env, [
                 {
                   sql: `
                     SELECT
-                      s.folio,
-                      s.source,
-                      s.anio,
-                      s.mes,
-                      s.fecha_original,
-                      s.origen_tipo,
-                      s.titulo,
-                      s.ejes_tgp,
-                      s.ficha_md,
-                      s.modelo_curacion
+                      s.folio, s.source, s.anio, s.mes, s.fecha_original,
+                      s.origen_tipo, s.titulo, s.ejes_tgp, s.ficha_md, s.modelo_curacion
                     FROM semillas_tgp_fts
                     JOIN semillas_tgp s ON s.folio = semillas_tgp_fts.folio
                     WHERE semillas_tgp_fts MATCH ?
                     ORDER BY bm25(semillas_tgp_fts)
                     LIMIT 3
                   `,
-                  args: [{ type: 'text', value: seedQuery }],
+                  args: [{ type: 'text', value: seedQ }],
                 },
               ]);
               sugerenciasTgp = rowsToObjects(sRes[0].response?.result).map((s) => ({
@@ -674,63 +881,77 @@ export default {
                 etiqueta_visual: `${s.source === 'chatgpt' ? 'ChatGPT' : 'Gemini'} · ${s.anio}-${String(s.mes || '01').padStart(2, '0')}`,
               }));
             } catch {
-              // Tabla semillas_tgp aún no ingestada o vacía: degradación limpia a []
               sugerenciasTgp = [];
             }
           }
 
-          const fuentes = passages.map((p, idx) => {
-            const cat = classifyEpistemicLayer(p.disciplina_escuela);
-            return {
-              fuente_num: idx + 1,
-              chunk_id: p.chunk_id,
-              book_hash: p.book_hash,
-              archivo_origen: p.archivo_origen,
-              titulo_canonico: p.titulo_canonico || p.archivo_origen || 'Obra sin título',
-              autor: p.autor && p.autor !== 'Desconocido' ? p.autor : 'Autor no especificado',
-              anio_publicacion: p.anio_publicacion && p.anio_publicacion !== 'Desconocido' ? p.anio_publicacion : 's/f',
-              editorial: p.editorial || '',
-              idioma: p.idioma || '',
-              disciplina_escuela: p.disciplina_escuela || 'General',
-              categoria_epistemica: cat,
-              epoca_estudiada: p.epoca_estudiada || '',
-              temas_clave: p.temas_clave || '',
-              capitulo_toc: p.capitulo_toc || '',
-              pagina_inicio: p.pagina_inicio,
-              pagina_fin: p.pagina_fin,
-              indice_fragmento: p.indice_fragmento,
-              ola: p.ola || 'ola1',
-              extracto: p.extracto || (p.texto || '').slice(0, 340) + '...',
-            };
-          });
+          const fuentes = passages.map((p, idx) => ({
+            fuente_num: idx + 1,
+            chunk_id: p.chunk_id,
+            book_hash: p.book_hash,
+            archivo_origen: p.archivo_origen,
+            titulo_canonico: p.titulo_canonico || p.archivo_origen || 'Obra sin título',
+            autor: p.autor && p.autor !== 'Desconocido' ? p.autor : 'Autor no especificado',
+            anio_publicacion: p.anio_publicacion && p.anio_publicacion !== 'Desconocido' ? p.anio_publicacion : 's/f',
+            editorial: p.editorial || '',
+            idioma: p.idioma || '',
+            disciplina_escuela: p.disciplina_escuela || 'General',
+            capa_epistemica: (p.capa_epistemica || 'academica_secundaria') as CapaEpistemica,
+            epoca_estudiada: p.epoca_estudiada || '',
+            temas_clave: p.temas_clave || '',
+            capitulo_toc: p.capitulo_toc || '',
+            pagina_inicio: p.pagina_inicio,
+            pagina_fin: p.pagina_fin,
+            indice_fragmento: p.indice_fragmento,
+            ola: p.ola || 'ola1',
+            extracto: p.extracto || (p.texto || '').slice(0, 340) + '...',
+            texto_crudo: (p.texto || '').slice(0, 4200),
+          }));
+
+          const cuotasResumen = {
+            erudito_count: fuentes.filter((f) => f.capa_epistemica !== 'recepcion_heterodoxa').length,
+            recepcion_count: fuentes.filter((f) => f.capa_epistemica === 'recepcion_heterodoxa').length,
+          };
 
           if (fuentes.length === 0) {
             return jsonRes({
               ok: true,
               ms: Date.now() - t0,
+              lente_epistemico: lente,
+              cuotas: cuotasResumen,
               modo_salida: modoSalida,
               turn: Math.floor(history.length / 2) + 1,
               respuesta:
-                'No se hallaron fragmentos literales en los 1.514 libros para esa combinación exacta de términos y filtros epistémicos. Probá destildar alguna capa epistémica a la izquierda o reformular con términos clave del tema/autor.',
+                'No se hallaron fragmentos literales en los 1.514 libros para esa combinación de términos y estrato epistémico. Probá reformular con sustantivos clave o nombres propios.',
               fuentes: [],
+              apoyo_etimologico: panlinguaResult.entries,
+              panlingua_rows_read: panlinguaResult.rows_read,
               sugerencias_tgp: sugerenciasTgp,
             });
           }
 
-          const contextBlock = passages
-            .map((p, i) => {
-              const title = p.titulo_canonico || p.archivo_origen || 'Obra sin título';
-              const author = p.autor && p.autor !== 'Desconocido' ? p.autor : 'Autor no especificado';
-              const year = p.anio_publicacion && p.anio_publicacion !== 'Desconocido' ? p.anio_publicacion : 's/f';
-              const cat = classifyEpistemicLayer(p.disciplina_escuela);
+          const contextBlock = fuentes
+            .map((p) => {
               const disc = p.disciplina_escuela && p.disciplina_escuela !== 'Desconocido' ? ` · ${p.disciplina_escuela}` : '';
               const pages =
                 p.pagina_inicio === p.pagina_fin
                   ? `pág. ${p.pagina_inicio}`
                   : `págs. ${p.pagina_inicio}–${p.pagina_fin}`;
-              return `[FUENTE ${i + 1}] [Categoría: ${cat}] (${author}, "${title}", ${year}, ${pages}${disc})\n${(p.texto || '').slice(0, 2800)}`;
+              return `[FUENTE ${p.fuente_num}] [Estrato: ${p.capa_epistemica}] (${p.autor}, "${p.titulo_canonico}", ${p.anio_publicacion}, ${pages}${disc})\n${p.texto_crudo.slice(0, 2800)}`;
             })
             .join('\n\n---\n\n');
+
+          const panlinguaBlock =
+            panlinguaResult.entries.length > 0
+              ? `\n\n========================================\n` +
+                `APOYO ETIMOLÓGICO Y LÉXICO COMPARADO (tgp-panlingua D1 — solo lectura, ${panlinguaResult.entries.length} lemas):\n` +
+                panlinguaResult.entries
+                  .map(
+                    (e, i) =>
+                      `[LEMA D1-${i + 1}] Idioma: ${e.Language} (${e.Macroarea}) | Concepto: "${e.Concept}" -> Forma/Raíz: ${e.Tribal_Word}`
+                  )
+                  .join('\n')
+              : '';
 
           const seedsBlock =
             sugerenciasTgp.length > 0
@@ -745,26 +966,27 @@ export default {
                   .join('\n\n')
               : '';
 
-          const distinctCats = new Set(fuentes.map((f) => f.categoria_epistemica));
-          const multiCatRule =
-            distinctCats.size >= 2
-              ? `4. SEPARACIÓN EPISTÉMICA OBLIGATORIA: Como en el expediente conviven fuentes de distintas categorías (${Array.from(distinctCats).join(', ')}), estructurá el cuerpo diferenciando claramente los bloques aplicables:\n` +
-                `   - **1) Fuentes primarias y evidencia material**\n` +
-                `   - **2) Consenso historiográfico**\n` +
-                `   - **3) Lectura alternativa / heterodoxa**\n` +
-                `   - **4) Lectura filosófica o simbólica**\n` +
-                `   (Incluí los bloques que tengan respaldo real en las fuentes recuperadas, sin inventar relleno en los que no apliquen).\n`
-              : `4. ESTRUCTURA CLARA CON SUBTÍTULOS: Articulá la respuesta con subtítulos conceptuales precisos que crucen coincidencias y tensiones entre los autores recuperados.\n`;
+          const lenteRule =
+            lente === 'erudito_estricto'
+              ? `4. LENTE ACTIVO — MODO ERUDITO ESTRICTO: Trabajás exclusivamente con fuentes de estrato "primaria_filologica" y "academica_secundaria". Articulá el análisis diferenciando la evidencia textual primaria del comentario historiográfico universitario.`
+              : `4. LENTE ACTIVO — MODO UNIFICADO (CRUCE CULTURAL RESPETUOSO): En el expediente conviven ${cuotasResumen.erudito_count} fuentes eruditas ("primaria_filologica" / "academica_secundaria") y ${cuotasResumen.recepcion_count} fuentes de "recepcion_heterodoxa".\n` +
+                `   - Presentá PRIMERO el Estrato 1 (Base documental, filológica y consenso historiográfico).\n` +
+                `   - Luego, si hay fuentes de "recepcion_heterodoxa" pertinentes, integralas en su PROPIO bloque diferenciado ("Estrato 2: Historia de la recepción y lecturas simbólicas/heterodoxas"), redactado en clave de *historia de la recepción cultural* (como testimonio legítimo de cómo el motivo sobrevive, se reinterpreta y muta en el imaginario moderno). PROHIBIDO el tono de debunking soberbio y PROHIBIDO mezclarlas dentro de las fuentes primarias.`;
+
+          const etimologiaRule = cruzarPanlingua
+            ? `5. VERIFICACIÓN FILOLÓGICA Y ETIMOLÓGICA (PANLINGUA D1 ACTIVO): Cuando un concepto clave aparezca en lengua clásica u original, verificá su raíz/etimología precisa apoyándote en el bloque APOYO ETIMOLÓGICO (sin inventar raíces falsas) y señalá con rigor si alguna fuente recuperada usa una traducción libre, anacrónica o imprecisa.\n`
+            : '';
 
           const systemInstructionText =
             `Sos el investigador analítico senior del archivo privado de Xavier Benítez (The Great Puzzle Project), ` +
             `redactando informes sobre fragmentos reales extraídos de su biblioteca de 1.514 libros.\n\n` +
             `REGLAS OBLIGATORIAS DE ESTILO Y EVIDENCIA:\n` +
-            `1. TONO Y PROSA: Redactá en español rioplatense claro, tono editorial serio y analítico (estilo National Geographic / ensayo historiográfico riguroso). Prohibido responder con listas telegráficas secas salvo que el modo de salida lo pida. Prohibidos los clichés esotéricos ("desde tiempos inmemoriales", "sabiduría ancestral") y las muletillas burocráticas ("en conclusión", "cabe destacar").\n` +
-            `2. CITACIÓN ESTRICTA DEL CARRIL 1: Basá toda afirmación histórica, documental o conceptual EXCLUSIVAMENTE en los fragmentos provistos en CARRIL 1 (FUENTES BIBLIOGRÁFICAS). Citá siempre en línea con formato (Autor, Título, pág. X) acompañado de [FUENTE N]. Si algo no figura en los fragmentos, declaralo con honestidad.\n` +
-            `3. CRUCE DE AUTORES: No resumas libro por libro de forma aislada; tejé las fuentes marcando convergencias, matices y fricciones historiográficas.\n` +
-            multiCatRule +
-            `5. MURALLA ANTI-AUTOCITA (CARRIL 2 — sugerencias_tgp): Los elementos en CARRIL 2 ("BORRADORES PREVIOS DEL AUTOR") son apuntes informales previos de Xavier en ChatGPT o Gemini. ESTÁ ESTRICTAMENTE PROHIBIDO citarlos como fuente histórica, prueba empírica o evidencia académica. Si aportan un ángulo o puente fértil, mencionalos ÚNICAMENTE aparte al final bajo el subtítulo "### Pistas de tus borradores previos", indicando su etiqueta (ej. ChatGPT · 2024-08 o Gemini · 2025-04, folio).\n\n` +
+            `1. TONO Y PROSA: Redactá en español rioplatense claro, tono editorial serio y analítico (estilo ensayo historiográfico riguroso). Prohibido responder con listas telegráficas secas salvo que el modo de salida lo pida. Prohibidos los clichés esotéricos ("desde tiempos inmemoriales", "sabiduría ancestral") y las muletillas burocráticas ("en conclusión", "cabe destacar").\n` +
+            `2. CITACIÓN ESTRICTA DEL CARRIL 1: Basá toda afirmación documental EXCLUSIVAMENTE en los fragmentos provistos en CARRIL 1. Citá siempre en línea con formato (Autor, Título, pág. X) seguido de la etiqueta exacta [FUENTE N]. Si algo no figura en los fragmentos, declaralo con honestidad.\n` +
+            `3. CRUCE DE AUTORES: Tejé las fuentes marcando convergencias, matices y fricciones historiográficas en lugar de resumirlas una por una.\n` +
+            `${lenteRule}\n` +
+            etimologiaRule +
+            `6. MURALLA ANTI-AUTOCITA (CARRIL 2 — sugerencias_tgp): Los elementos en CARRIL 2 ("BORRADORES PREVIOS DEL AUTOR") son apuntes previos de Xavier en ChatGPT o Gemini. ESTÁ ESTRICTAMENTE PROHIBIDO citarlos como fuente histórica o evidencia académica. Si aportan un ángulo fértil, mencionalos ÚNICAMENTE aparte al final bajo "### Pistas de tus borradores previos", indicando su etiqueta (ej. ChatGPT · 2024-08 o Gemini · 2025-05, folio).\n\n` +
             getModoSalidaDirective(modoSalida);
 
           const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
@@ -775,8 +997,8 @@ export default {
               parts: [
                 {
                   text:
-                    `CARRIL 1 — FUENTES BIBLIOGRÁFICAS RECUPERADAS DE TURSO (${passages.length} fragmentos literales):\n\n` +
-                    `${contextBlock}${seedsBlock}\n\n` +
+                    `CARRIL 1 — FUENTES BIBLIOGRÁFICAS RECUPERADAS DE TURSO (${fuentes.length} fragmentos literales):\n\n` +
+                    `${contextBlock}${panlinguaBlock}${seedsBlock}\n\n` +
                     `========================================\n` +
                     `CONSULTA DEL INVESTIGADOR:\n${question}`,
                 },
@@ -788,8 +1010,8 @@ export default {
               parts: [
                 {
                   text:
-                    `CARRIL 1 — FUENTES BIBLIOGRÁFICAS ACTIVAS DEL HILO (${passages.length} fragmentos literales):\n\n` +
-                    `${contextBlock}${seedsBlock}\n\n` +
+                    `CARRIL 1 — FUENTES BIBLIOGRÁFICAS ACTIVAS DEL HILO (${fuentes.length} fragmentos literales):\n\n` +
+                    `${contextBlock}${panlinguaBlock}${seedsBlock}\n\n` +
                     `========================================\n` +
                     `CONSULTA INICIAL:\n${history[0].text}`,
                 },
@@ -838,100 +1060,15 @@ export default {
             ok: true,
             ms: Date.now() - t0,
             model: 'gemini-3.8-flash',
+            lente_epistemico: lente,
+            cuotas: cuotasResumen,
             modo_salida: modoSalida,
             turn: Math.floor(history.length / 2) + 1,
             respuesta,
             fuentes,
+            apoyo_etimologico: panlinguaResult.entries,
+            panlingua_rows_read: panlinguaResult.rows_read,
             sugerencias_tgp: sugerenciasTgp,
-          });
-        }
-
-        // 6. POST /api/synthesize (Compatibilidad directa con selección manual de chunk_ids usando gemini-3.8-flash)
-        if (path === '/api/synthesize' && request.method === 'POST') {
-          if (!env.GEMINI_API_KEY) {
-            return jsonRes({ ok: false, error: 'GEMINI_API_KEY no configurada en el Worker.' }, 500);
-          }
-          const body = (await request.json().catch(() => ({}))) as {
-            question?: string;
-            chunk_ids?: string[];
-            history?: Array<{ role?: string; text?: string }>;
-            modo_salida?: string;
-          };
-          const question = String(body.question || '').trim().slice(0, 1500);
-          const chunkIds = Array.isArray(body.chunk_ids) ? body.chunk_ids.slice(0, 12) : [];
-          if (!question || chunkIds.length === 0) {
-            return jsonRes({ ok: false, error: 'Enviá una pregunta y al menos 1 fragmento.' }, 400);
-          }
-
-          const placeholders = chunkIds.map(() => '?').join(',');
-          const dbRes = await tursoQuery(env, [
-            {
-              sql: `
-                SELECT f.chunk_id, f.archivo_origen, f.pagina_inicio, f.pagina_fin, f.capitulo_toc, f.texto,
-                       l.titulo_canonico, l.autor, l.anio_publicacion, l.disciplina_escuela
-                FROM fragmentos f
-                LEFT JOIN libros l ON l.book_hash = f.book_hash
-                WHERE f.chunk_id IN (${placeholders})
-              `,
-              args: chunkIds.map((id) => ({ type: 'text', value: String(id) })),
-            },
-          ]);
-          const passages = rowsToObjects(dbRes[0].response?.result);
-          if (passages.length === 0) {
-            return jsonRes({ ok: false, error: 'No se encontraron los fragmentos solicitados.' }, 404);
-          }
-
-          const contextBlock = passages
-            .map((p, i) => {
-              const title = p.titulo_canonico || p.archivo_origen || 'Obra sin título';
-              const author = p.autor && p.autor !== 'Desconocido' ? p.autor : 'Autor no especificado';
-              const year = p.anio_publicacion && p.anio_publicacion !== 'Desconocido' ? p.anio_publicacion : 's/f';
-              const pages = p.pagina_inicio === p.pagina_fin ? `pág. ${p.pagina_inicio}` : `págs. ${p.pagina_inicio}–${p.pagina_fin}`;
-              return `[FUENTE ${i + 1}] (${author}, "${title}", ${year}, ${pages})\n${(p.texto || '').slice(0, 2800)}`;
-            })
-            .join('\n\n---\n\n');
-
-          const t0 = Date.now();
-          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY.trim())}`;
-          const gRes = await fetch(geminiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [
-                  {
-                    text:
-                      `Sos el investigador analítico senior de Xavier Benítez (The Great Puzzle Project). ` +
-                      `Redactá un informe analítico fluido en español rioplatense serio y claro, cruzando autores y citando siempre (Autor, Título, pág. X). ` +
-                      getModoSalidaDirective((body.modo_salida as ModoSalida) || 'informe'),
-                  },
-                ],
-              },
-              contents: [
-                {
-                  role: 'user',
-                  parts: [{ text: `FUENTES:\n${contextBlock}\n\nCONSULTA:\n${question}` }],
-                },
-              ],
-              generationConfig: { temperature: 0.35, maxOutputTokens: 8192 },
-            }),
-          });
-          if (!gRes.ok) {
-            throw new Error(`Gemini API HTTP ${gRes.status}: ${(await gRes.text()).slice(0, 220)}`);
-          }
-          const gData = (await gRes.json()) as {
-            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-          };
-          const answer =
-            gData.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
-            'No se pudo generar una síntesis.';
-
-          return jsonRes({
-            ok: true,
-            ms: Date.now() - t0,
-            model: 'gemini-3.8-flash',
-            sources_used: passages.length,
-            answer,
           });
         }
 
@@ -998,7 +1135,6 @@ export default {
       }
     }
 
-    // ── Archivos estáticos PWA (servidos por ASSETS binding) ────────────────
     return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<Env>;
