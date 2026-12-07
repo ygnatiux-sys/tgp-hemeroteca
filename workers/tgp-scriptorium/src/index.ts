@@ -1191,21 +1191,31 @@ export default {
           const stageTitle =
             String(body.stage_title || body.question || 'Informe TGP Scriptorium').trim().slice(0, 200);
           const rawFuentes = Array.isArray(body.fuentes) ? body.fuentes.slice(0, 12) : [];
-          const quotesPayload = rawFuentes.map((f, i) => ({
-            fuente_num: Number(f.fuente_num || i + 1),
-            chunk_id: String(f.chunk_id || ''),
-            book_hash: String(f.book_hash || ''),
-            autor: String(f.autor || 'Autor no especificado'),
-            titulo: String(f.titulo_canonico || f.archivo_origen || 'Obra'),
-            anio: String(f.anio_publicacion || 's/f'),
-            pagina:
+          const quotesPayload = rawFuentes.map((f, i) => {
+            const autor = String(f.autor || 'Autor no especificado');
+            const titulo = String(f.titulo_canonico || f.archivo_origen || 'Obra');
+            const anio = String(f.anio_publicacion || 's/f');
+            const pagina =
               f.pagina_inicio === f.pagina_fin
                 ? `pág. ${f.pagina_inicio || ''}`
-                : `págs. ${f.pagina_inicio || ''}–${f.pagina_fin || ''}`,
-            capa_epistemica: String(f.capa_epistemica || 'academica_secundaria'),
-            extracto: String(f.extracto || '').replace(/<\/?mark>/g, '').slice(0, 600),
-            texto_crudo: String(f.texto_crudo || '').slice(0, 2400),
-          }));
+                : `págs. ${f.pagina_inicio || ''}–${f.pagina_fin || ''}`;
+            const capa = String(f.capa_epistemica || 'academica_secundaria');
+            const extracto = String(f.extracto || '').replace(/<\/?mark>/g, '').slice(0, 600);
+            return {
+              // Campos nativos que renderiza atelierApp.ts en grafo.thegreatpuzzleproject.com/tgp-app/tesinas
+              author: autor,
+              work: `${titulo} (${pagina} · ${capa})`,
+              year: anio,
+              quote: extracto,
+              // Metadatos completos de trazabilidad para Cable 2 (Agente Crítico)
+              fuente_num: Number(f.fuente_num || i + 1),
+              chunk_id: String(f.chunk_id || ''),
+              book_hash: String(f.book_hash || ''),
+              pagina,
+              capa_epistemica: capa,
+              texto_crudo: String(f.texto_crudo || '').slice(0, 2400),
+            };
+          });
 
           const sortRow = await env.BENTO_DB.prepare(
             `SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_ord FROM ingestion_threads WHERE thesis_id = ?1`
