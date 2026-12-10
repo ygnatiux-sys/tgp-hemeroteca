@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IMAX 16:10 · Galería Minimalista (Visor Local TGP)</title>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 400 900;
+      font-display: swap;
+      src: url('/fonts/cinzel-latin-var.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('/fonts/inter-latin-var.woff2') format('woff2');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-imax: #131314;
+      --text-main: #f8fafc;
+      --text-muted: rgba(255, 255, 255, 0.6);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --accent-active: #ffffff;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #131314;
+      color-scheme: dark;
+      margin: 0;
+      padding: 0;
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    /* Contenedor Maestro IMAX */
+    .imax-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      height: 84dvh;
+      max-height: 84dvh;
+      aspect-ratio: 16 / 10;
+      margin: 0 auto;
+      background-color: #131314;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Imagen Principal con Transición Fade */
+    .imax-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 1;
+      transform: scale(1.001);
+      transition: opacity 0.8s cubic-bezier(0.2, 0, 0.2, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .imax-img.fading-out {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+
+    /* Sombra / Scrim Sutil Inferior para Legibilidad Absoluta */
+    .imax-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg, 
+        rgba(0, 0, 0, 0.2) 0%, 
+        transparent 30%, 
+        transparent 65%, 
+        rgba(0, 0, 0, 0.75) 90%, 
+        rgba(0, 0, 0, 0.9) 100%
+      );
+    }
+
+    /* Cartela Minimalista: Solo Colección y Título de Foto */
+    .imax-caption {
+      position: absolute;
+      bottom: 2rem;
+      left: 2.5rem;
+      right: 2.5rem;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .collection-name {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .photo-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.25rem, 2.5vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      letter-spacing: -0.01em;
+    }
+
+    /* Tira Inferior de Miniaturas (Autoplay Filmstrip) */
+    .filmstrip-bar {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      height: calc(14dvh);
+      min-height: 64px;
+      max-height: 90px;
+      background: #131314;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1.5rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none; /* Oculta scrollbar */
+    }
+    .filmstrip-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filmstrip-track {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0.5rem 0;
+    }
+
+    .thumb-card {
+      height: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #111;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+    .thumb-card:hover {
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+    }
+    .thumb-card.active {
+      border-color: var(--accent-active);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+      transform: scale(1.04);
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      transition: opacity 0.3s ease;
+      display: block;
+    }
+    .thumb-card:hover img,
+    .thumb-card.active img {
+      opacity: 1;
+    }
+
+    /* Barra de Progreso de Autoplay Sutil */
+    .autoplay-progress-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 20;
+    }
+    .autoplay-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.7);
+      transition: width 0.1s linear;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Escenario IMAX 16:10 dvh86 -->
+  <main class="imax-stage" id="imax-container">
+    <div class="autoplay-progress-container">
+      <div class="autoplay-progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- Foto Activa -->
+    <img 
+      id="main-photo" 
+      src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Teotihuacan_aerial_view_01.jpg/1280px-Teotihuacan_aerial_view_01.jpg" 
+      alt="Fotografía Canónica"
+      class="imax-img"
+      loading="eager"
+      decoding="async"
+    />
+
+    <!-- Sombra gradiente inferior sutil -->
+    <div class="imax-scrim"></div>
+
+    <!-- Cartela Minimalista: Solo Colección y Título -->
+    <div class="imax-caption">
+      <span class="collection-name" id="collection-label">Teotihuacán</span>
+      <h1 class="photo-title" id="photo-title-text">Perspectiva Aérea de Teotihuacán</h1>
+    </div>
+  </main>
+
+  <!-- Tira Inferior de Miniaturas en Auto -->
+  <footer class="filmstrip-bar" id="filmstrip-scroll">
+    <div class="filmstrip-track" id="thumbs-track">
+      <!-- Miniaturas inyectadas dinámicamente -->
+    </div>
+  </footer>
+
+  <script>
+    let currentBatch = [
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Teotihuacan_aerial_view_01.jpg/1280px-Teotihuacan_aerial_view_01.jpg",
+        title: "Perspectiva Aérea de Teotihuacán"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Pyramid_of_the_Sun_Teotihuacan_2013.jpg/1280px-Pyramid_of_the_Sun_Teotihuacan_2013.jpg",
+        title: "Pirámide del Sol (Amanecer Monumental)"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Pyramid_of_the_Moon_Teotihuacan.jpg/1280px-Pyramid_of_the_Moon_Teotihuacan.jpg",
+        title: "Pirámide de la Luna y Plaza Ceremonial"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Templo_de_Quetzalc%C3%B3atl_Teotihuac%C3%A1n.jpg/1280px-Templo_de_Quetzalc%C3%B3atl_Teotihuac%C3%A1n.jpg",
+        title: "Templo de la Serpiente Emplumada (Alto Relieve)"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Teotihuacan_Mural_Puma.jpg/1280px-Teotihuacan_Mural_Puma.jpg",
+        title: "Mural Arqueológico del Puma Lítico"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Ciudadela_Teotihuacan_Panoramica.jpg/1280px-Ciudadela_Teotihuacan_Panoramica.jpg",
+        title: "Cuadrángulo de La Ciudadela"
+      }
+    ];
+
+    let collectionTitle = "Teotihuacán";
+    let activeIndex = 0;
+    const AUTOPLAY_INTERVAL = 4500; // 4.5 segundos
+    let autoplayTimer = null;
+    let progressTimer = null;
+    let progressStartTime = 0;
+    let isHovered = false;
+
+    const mainPhoto = document.getElementById('main-photo');
+    const photoTitleText = document.getElementById('photo-title-text');
+    const collectionLabel = document.getElementById('collection-label');
+    const thumbsTrack = document.getElementById('thumbs-track');
+    const filmstripScroll = document.getElementById('filmstrip-scroll');
+    const progressBar = document.getElementById('progress-bar');
+    const imaxContainer = document.getElementById('imax-container');
+
+    function renderPhoto(index, isManual = false) {
+      if (!currentBatch[index]) return;
+      activeIndex = index;
+      const item = currentBatch[index];
+
+      // Animación suave de crossfade
+      mainPhoto.classList.add('fading-out');
+      setTimeout(() => {
+        mainPhoto.src = item.url || item.thumbUrl;
+        mainPhoto.alt = item.cleanTitle || item.title || 'Fotografía Canónica';
+        photoTitleText.textContent = item.cleanTitle || item.title || 'Lámina Histórica';
+        collectionLabel.textContent = collectionTitle;
+        mainPhoto.classList.remove('fading-out');
+      }, 300);
+
+      // Actualizar estado activo en la tira de miniaturas
+      const cards = thumbsTrack.querySelectorAll('.thumb-card');
+      cards.forEach((card, i) => {
+        card.classList.toggle('active', i === index);
+      });
+
+      // Centrar miniatura activa suavemente
+      const activeCard = cards[index];
+      if (activeCard && filmstripScroll) {
+        activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      resetProgress();
+    }
+
+    function buildThumbs() {
+      thumbsTrack.innerHTML = '';
+      currentBatch.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `thumb-card ${idx === activeIndex ? 'active' : ''}`;
+        btn.setAttribute('aria-label', `Ver foto ${idx + 1}`);
+        btn.innerHTML = `<img src="${item.thumbUrl || item.url}" alt="${item.title}" loading="lazy" decoding="async">`;
+        btn.addEventListener('click', () => {
+          renderPhoto(idx, true);
+        });
+        thumbsTrack.appendChild(btn);
+      });
+    }
+
+    function nextPhoto() {
+      if (isHovered) return;
+      const nextIdx = (activeIndex + 1) % currentBatch.length;
+      renderPhoto(nextIdx);
+    }
+
+    function resetProgress() {
+      progressStartTime = Date.now();
+      if (progressBar) progressBar.style.width = '0%';
+    }
+
+    function startAutoplay() {
+      clearInterval(autoplayTimer);
+      clearInterval(progressTimer);
+      resetProgress();
+
+      autoplayTimer = setInterval(() => {
+        if (!isHovered) {
+          nextPhoto();
+        }
+      }, AUTOPLAY_INTERVAL);
+
+      progressTimer = setInterval(() => {
+        if (isHovered) return;
+        const elapsed = Date.now() - progressStartTime;
+        const pct = Math.min(100, (elapsed / AUTOPLAY_INTERVAL) * 100);
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }, 50);
+    }
+
+    // Pausar en hover para contemplación
+    imaxContainer.addEventListener('mouseenter', () => { isHovered = true; });
+    imaxContainer.addEventListener('mouseleave', () => { 
+      isHovered = false; 
+      resetProgress(); 
+    });
+
+    // Inicializar
+    buildThumbs();
+    renderPhoto(0);
+    startAutoplay();
+
+    // Sincronización postMessage desde la mesa de curaduría
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'tgp:update-images') {
+        if (Array.isArray(e.data.images) && e.data.images.length > 0) {
+          currentBatch = e.data.images;
+          if (e.data.collectionTitle) {
+            collectionTitle = e.data.collectionTitle;
+          }
+          activeIndex = 0;
+          buildThumbs();
+          renderPhoto(0);
+          startAutoplay();
+        }
+      }
+    });
+
+    // Handshake con el padre
+    window.parent?.postMessage({ type: 'tgp:frame-ready', styleId: 'cinematic-factory' }, '*');
+  </script>
+</body>
+</html>

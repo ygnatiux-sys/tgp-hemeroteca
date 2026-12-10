@@ -5,6 +5,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 let flipInstance = null;
 let isLandscape = false;
+let isPerspective = true;
 let bezierReady = false;
 let bezierMesh = null;
 let bezierGeo = null;
@@ -12,61 +13,100 @@ let basePositions = null;
 let bezierTexLoader = null;
 let curlFactor = 0.35;
 
+function syncChassisState(pageIndex) {
+  const chassis = document.getElementById('tgp-book-chassis');
+  const indicator = document.getElementById('mag-page-indicator');
+  if (!chassis || !flipInstance) return;
+  const total = flipInstance.getPageCount();
+  const isCover = pageIndex === 0;
+  const isBack = pageIndex >= total - 1;
+  const rot = isPerspective ? 'rotateX(5.5deg) rotateY(-0.8deg)' : 'rotateX(0deg) rotateY(0deg)';
+  if (window.innerWidth < 840) {
+    chassis.style.transform = 'none';
+    chassis.setAttribute('data-state', 'spread');
+  } else if (isCover) {
+    chassis.style.transform = `translateX(-25%) ${rot}`;
+    chassis.setAttribute('data-state', 'cover');
+  } else if (isBack) {
+    chassis.style.transform = `translateX(25%) ${rot}`;
+    chassis.setAttribute('data-state', 'back-cover');
+  } else {
+    chassis.style.transform = `translateX(0%) ${rot}`;
+    chassis.setAttribute('data-state', 'spread');
+  }
+  if (indicator) {
+    indicator.textContent = isCover ? 'Portada' : isBack ? 'Contratapa' : `Pliego ${pageIndex}/${total - 1}`;
+  }
+}
+
 function mountPageFlip() {
   const host = document.getElementById('flipbook-host');
-  if (!host || !window.St?.PageFlip) return;
+  const chassis = document.getElementById('tgp-book-chassis');
+  if (!host || !chassis || !window.St?.PageFlip) return;
 
   const images = window.TGP_Revistero?.getSelectedImages() || [];
   const title = window.TGP_Revistero?.getQueryTitle() || 'Monografía Visual TGP';
   if (!images.length) {
-    host.innerHTML = `<div style="color:var(--muted);font-size:13px;">Seleccioná imágenes en Mesa de Luz primero.</div>`;
+    host.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:60px;">Seleccioná imágenes en Mesa de Luz primero.</div>`;
     return;
   }
+
+  const hdr = document.getElementById('mag-header-title');
+  if (hdr) hdr.textContent = title;
+  const badge = document.getElementById('mag-format-badge');
+  if (badge) badge.textContent = isLandscape ? 'A5 210×148 mm (Apaisado)' : 'A5 148×210 mm (Vertical)';
 
   if (flipInstance) {
     try { flipInstance.destroy(); } catch {}
     flipInstance = null;
   }
 
-  const w = isLandscape ? 430 : 330;
-  const h = isLandscape ? 304 : 468;
+  const isMobile = window.innerWidth < 840;
+  const vh = window.innerHeight || 860;
+  const h = isLandscape
+    ? (isMobile ? 254 : Math.max(340, Math.min(430, Math.round(vh * 0.48))))
+    : (isMobile ? 452 : Math.max(480, Math.min(620, Math.round(vh * 0.68))));
+  const w = isLandscape ? Math.round(h * 1.4189) : Math.round(h * 0.7047);
+
+  chassis.style.width = isMobile ? `${w}px` : `${w * 2}px`;
+  chassis.style.height = `${h}px`;
 
   const cover = images[0];
   const pagesHtml = [
-    `<div class="a5-page" data-density="hard">
-      <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--gold);">
-        <span>TGP IMPRENTA · VOL. 01</span><span>${isLandscape ? 'A5 APAISADO' : 'A5 VERTICAL'}</span>
+    `<div class="page-sheet page-right" data-density="hard">
+      <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold);border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:8px;">
+        <span>TGP SCRIPTORIUM · VOL. 01</span><span>${isLandscape ? 'A5 LANDSCAPE' : 'A5 EDITION'}</span>
       </div>
-      <img src="${cover.thumbUrl || cover.url}" alt="${title}" />
+      <img src="${cover.exportUrl || cover.thumbUrl || cover.url}" alt="${title}" />
       <div>
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--gold);text-transform:uppercase;">Fascículo Patrimonial</div>
-        <h2 style="font-family:'Gloock',serif;font-size:1.35rem;margin-top:3px;">${title}</h2>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--gold);text-transform:uppercase;letter-spacing:0.2em;">Monografía Visual · Fascículo 01</div>
+        <h2 style="font-family:'Gloock',serif;font-size:1.75rem;margin-top:5px;line-height:1.08;">${title}</h2>
       </div>
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);display:flex;justify-content:space-between;">
-        <span>${images.length} Láminas</span><span>TAPA</span>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.12);padding-top:8px;">
+        <span>${images.length} Láminas Curadas</span><span style="color:var(--gold);">TAPA FRONTAL</span>
       </div>
     </div>`,
     ...images.slice(0, 12).map(
       (img, i) => `
-      <div class="a5-page">
-        <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);">
+      <div class="page-sheet ${i % 2 === 0 ? 'page-left' : 'page-right'}">
+        <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:6px;">
           <span>LÁMINA #${String(i + 1).padStart(2, '0')}</span><span>${img.license || 'CC'}</span>
         </div>
-        <img src="${img.thumbUrl || img.url}" alt="${img.cleanTitle}" />
+        <img src="${img.exportUrl || img.thumbUrl || img.url}" alt="${img.cleanTitle}" />
         <div>
-          <strong style="font-size:13px;display:block;">${img.cleanTitle}</strong>
-          <p style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4;">${(img.description || 'Registro documental curado.').slice(0, 130)}</p>
+          <strong style="font-family:'Gloock',serif;font-size:1.15rem;display:block;">${img.cleanTitle}</strong>
+          <p style="font-size:11.5px;color:#b4bcc8;margin-top:5px;line-height:1.45;">${(img.description || 'Registro documental curado en TGP Imprenta.').slice(0, 150)}</p>
         </div>
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);">Foto: ${img.author}</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);">Foto: ${img.author}</div>
       </div>`
     ),
-    `<div class="a5-page" data-density="hard">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold);">COLOFÓN EDITORIAL</div>
+    `<div class="page-sheet page-left" data-density="hard">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold);border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:8px;">COLOFÓN EDITORIAL</div>
       <div style="margin:auto 0;">
-        <h3 style="font-family:'Gloock',serif;font-size:1.2rem;">The Great Puzzle Project</h3>
-        <p style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5;">Edición digital maquetada en TGP Imprenta & Revistero a $0/mes sobre Cloudflare R2 + D1.</p>
+        <h3 style="font-family:'Gloock',serif;font-size:1.55rem;">The Great Puzzle Project</h3>
+        <p style="font-size:12px;color:#b4bcc8;margin-top:10px;line-height:1.6;">Edición digital maquetada en TGP Imprenta &amp; Revistero a $0/mes sobre Cloudflare R2 + D1.</p>
       </div>
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);">CONTRATAPA</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);border-top:1px solid rgba(255,255,255,0.12);padding-top:8px;">CONTRATAPA</div>
     </div>`,
   ].join('');
 
@@ -76,11 +116,14 @@ function mountPageFlip() {
     width: w,
     height: h,
     size: 'fixed',
-    maxShadowOpacity: 0.5,
+    maxShadowOpacity: 0.48,
     showCover: true,
-    flippingTime: 680,
+    usePortrait: isMobile,
+    flippingTime: 700,
   });
-  flipInstance.loadFromHTML(bookEl.querySelectorAll('.a5-page'));
+  flipInstance.loadFromHTML(bookEl.querySelectorAll('.page-sheet'));
+  flipInstance.on('flip', (e) => syncChassisState(Number(e.data || 0)));
+  syncChassisState(0);
 
   updateBezierTexture(cover.exportUrl || cover.thumbUrl || cover.url);
 }
@@ -190,9 +233,16 @@ window.addEventListener('tgp:mount-flipbook', () => {
 
 document.getElementById('flip-prev')?.addEventListener('click', () => flipInstance?.flipPrev());
 document.getElementById('flip-next')?.addEventListener('click', () => flipInstance?.flipNext());
+document.getElementById('flip-persp')?.addEventListener('click', () => {
+  isPerspective = !isPerspective;
+  const chassis = document.getElementById('tgp-book-chassis');
+  chassis?.classList.toggle('view-flat', !isPerspective);
+  document.getElementById('flip-persp').textContent = isPerspective ? '📐 3D' : '🔍 Plano';
+  if (flipInstance) syncChassisState(flipInstance.getCurrentPageIndex());
+});
 document.getElementById('flip-orient')?.addEventListener('click', () => {
   isLandscape = !isLandscape;
-  document.getElementById('flip-orient').textContent = isLandscape ? '📄 Cambiar a A5 Vertical' : '🖼️ Cambiar a A5 Apaisado';
+  document.getElementById('flip-orient').textContent = isLandscape ? '📄 Vertical' : '🖼️ Apaisado';
   mountPageFlip();
 });
 document.getElementById('flip-print')?.addEventListener('click', () => window.print());

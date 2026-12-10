@@ -94,26 +94,72 @@
     });
   });
 
-  function updateHero(items) {
-    const list = items && items.length ? items : batch;
-    if (!list.length) return;
-    heroIndex = 0;
-    const renderSlide = (idx) => {
-      const img = list[idx % list.length];
-      if (!img) return;
-      el('hero-img').src = img.thumbUrl || img.url;
-      el('hero-title').textContent = img.cleanTitle || img.title;
-      el('hero-meta').textContent = `${img.author || 'Wikimedia'} · ${img.license || 'CC'} · ${img.width}×${img.height}px`;
-    };
-    renderSlide(0);
-    if (heroTimer) clearInterval(heroTimer);
-    if (list.length > 1) {
-      heroTimer = setInterval(() => {
-        heroIndex = (heroIndex + 1) % list.length;
-        renderSlide(heroIndex);
-      }, 4800);
+  let heroList = [...DEFAULT_BATCH];
+  let modalIndex = 0;
+  let modalAutoTimer = null;
+
+  function renderHeroSlide(idx) {
+    if (!heroList.length) return;
+    heroIndex = (idx + heroList.length) % heroList.length;
+    const img = heroList[heroIndex];
+    if (!img) return;
+    const imgEl = el('hero-img');
+    if (imgEl) {
+      imgEl.style.opacity = '0.25';
+      imgEl.src = img.exportUrl || img.thumbUrl || img.url;
+      imgEl.onload = () => { imgEl.style.opacity = '1'; };
+    }
+    const titleEl = el('hero-title');
+    if (titleEl) {
+      titleEl.className = `hero-title wow-font-${heroIndex % 5}`;
+      titleEl.textContent = img.cleanTitle || img.title;
+    }
+    const descEl = el('hero-desc');
+    if (descEl) {
+      descEl.textContent = img.description || 'Registro histórico y arqueológico preservado en el acervo digital de The Great Puzzle Project.';
+    }
+    const metaEl = el('hero-meta');
+    if (metaEl) {
+      metaEl.textContent = `${img.author || 'Wikimedia'} · ${img.license || 'CC'} · ${img.width}×${img.height}px`;
+    }
+    const ctrEl = el('hero-counter');
+    if (ctrEl) {
+      ctrEl.textContent = `${String(heroIndex + 1).padStart(2, '0')} / ${String(heroList.length).padStart(2, '0')}`;
+    }
+    const prog = el('hero-progress');
+    if (prog) {
+      prog.style.transition = 'none';
+      prog.style.width = '0%';
+      requestAnimationFrame(() => {
+        prog.style.transition = 'width 4.8s linear';
+        prog.style.width = '100%';
+      });
     }
   }
+
+  function updateHero(items) {
+    heroList = items && items.length ? items : batch;
+    if (!heroList.length) return;
+    renderHeroSlide(0);
+    if (heroTimer) clearInterval(heroTimer);
+    if (heroList.length > 1) {
+      heroTimer = setInterval(() => renderHeroSlide(heroIndex + 1), 4800);
+    }
+  }
+
+  el('hero-prev')?.addEventListener('click', () => renderHeroSlide(heroIndex - 1));
+  el('hero-next')?.addEventListener('click', () => renderHeroSlide(heroIndex + 1));
+
+  // Selector de 5 Estilos de Revista Originales
+  document.querySelectorAll('[data-estilo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-estilo]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const url = btn.dataset.estilo;
+      if (el('estilo-frame')) el('estilo-frame').src = url;
+      if (el('estilo-full-link')) el('estilo-full-link').href = url;
+    });
+  });
 
   function getFilteredBatch() {
     return batch.filter((img) => {
@@ -168,22 +214,63 @@
       });
     });
 
+    function renderModalAt(idx) {
+      const vis = getFilteredBatch();
+      if (!vis.length) return;
+      modalIndex = (idx + vis.length) % vis.length;
+      const item = vis[modalIndex];
+      const imgEl = el('md-img');
+      imgEl.style.opacity = '0.2';
+      imgEl.src = item.exportUrl || item.url;
+      imgEl.onload = () => { imgEl.style.opacity = '1'; };
+      el('md-title').textContent = item.cleanTitle;
+      el('md-author').textContent = `${item.author} · ${item.license} · ${item.width}×${item.height} px`;
+      el('md-desc').textContent = item.description || 'Registro patrimonial de Wikimedia Commons.';
+      if (el('md-counter')) {
+        el('md-counter').textContent = `${String(modalIndex + 1).padStart(2, '0')} / ${String(vis.length).padStart(2, '0')}`;
+      }
+    }
+
     grid.querySelectorAll('[data-inspect]').forEach((imgEl) => {
       imgEl.addEventListener('click', () => {
-        const item = batch.find((x) => x.id === imgEl.dataset.inspect);
-        if (!item) return;
-        el('md-img').src = item.exportUrl || item.url;
-        el('md-title').textContent = item.cleanTitle;
-        el('md-author').textContent = `${item.author} · ${item.license} · ${item.width}×${item.height} px`;
-        el('md-desc').textContent = item.description || 'Registro patrimonial de Wikimedia Commons.';
+        const vis = getFilteredBatch();
+        const found = vis.findIndex((x) => x.id === imgEl.dataset.inspect);
+        renderModalAt(found >= 0 ? found : 0);
         el('hd-modal').classList.add('open');
       });
     });
+
+    el('md-prev').onclick = () => renderModalAt(modalIndex - 1);
+    el('md-next').onclick = () => renderModalAt(modalIndex + 1);
+    el('md-autoplay').onclick = () => {
+      if (modalAutoTimer) {
+        clearInterval(modalAutoTimer);
+        modalAutoTimer = null;
+        el('md-autoplay').textContent = '▶ Auto (4.5s)';
+      } else {
+        modalAutoTimer = setInterval(() => renderModalAt(modalIndex + 1), 4500);
+        el('md-autoplay').textContent = '⏸ Pausar Auto';
+      }
+    };
   }
 
-  el('md-close')?.addEventListener('click', () => el('hd-modal').classList.remove('open'));
+  function closeHdModal() {
+    el('hd-modal')?.classList.remove('open');
+    if (modalAutoTimer) {
+      clearInterval(modalAutoTimer);
+      modalAutoTimer = null;
+      if (el('md-autoplay')) el('md-autoplay').textContent = '▶ Auto (4.5s)';
+    }
+  }
+  el('md-close')?.addEventListener('click', closeHdModal);
   el('hd-modal')?.addEventListener('click', (e) => {
-    if (e.target === el('hd-modal')) el('hd-modal').classList.remove('open');
+    if (e.target === el('hd-modal')) closeHdModal();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!el('hd-modal')?.classList.contains('open')) return;
+    if (e.key === 'Escape') closeHdModal();
+    if (e.key === 'ArrowLeft') el('md-prev')?.click();
+    if (e.key === 'ArrowRight') el('md-next')?.click();
   });
 
   // Buscar 40 en Wikimedia (pre-escaladas a 1600px)

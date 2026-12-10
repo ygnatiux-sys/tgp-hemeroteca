@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Códice Flotante Paleográfico (Visor Local TGP)</title>
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      font-style: normal;
+      font-weight: 400 900;
+      font-display: swap;
+      src: url('/fonts/cinzel-latin-var.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Newsreader';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('/fonts/newsreader-latin-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('/fonts/inter-latin-var.woff2') format('woff2');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-app: #131314;
+      --gold-primary: #c9a96e;
+      --gold-light: #e5cb98;
+      --gold-glow: rgba(201, 169, 110, 0.25);
+      --text-ink: #f0ebe1;
+      --text-muted: rgba(240, 235, 225, 0.55);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #131314;
+      color-scheme: dark;
+      margin: 0;
+      padding: 0;
+      color: var(--text-ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    /* Escenario Central del Códice Flotante */
+    .codex-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      height: 84dvh;
+      max-height: 84dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    /* Lámina Iluminada Flotando (Zero Bento Card) */
+    .plate-viewport {
+      position: relative;
+      width: 100%;
+      height: 72dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plate-img {
+      max-width: 92%;
+      max-height: 92%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 25px 35px rgba(0, 0, 0, 0.85));
+      mask-image: radial-gradient(ellipse at center, black 82%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 82%, transparent 100%);
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.8s cubic-bezier(0.2, 0, 0.2, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .plate-img.fading-out {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    .plate-viewport:hover .plate-img {
+      transform: scale(1.02);
+    }
+
+    /* Halo Áureo Sutil Flotando detrás de la Lámina */
+    .golden-halo {
+      position: absolute;
+      width: 60%;
+      height: 60%;
+      background: radial-gradient(circle at center, rgba(201, 169, 110, 0.08) 0%, transparent 70%);
+      filter: blur(40px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Cartela Flotante Minimalista */
+    .codex-caption {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 2rem;
+      right: 2rem;
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .codex-folio-tag {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      color: var(--gold-primary);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .codex-title-text {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.35rem, 2.5vw, 2.25rem);
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+      letter-spacing: -0.01em;
+    }
+
+    /* Tira Inferior de Folios (Filmstrip Flotante con Autoplay) */
+    .folio-strip-bar {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      height: calc(14dvh);
+      min-height: 64px;
+      max-height: 84px;
+      background: transparent;
+      border-top: 1px solid rgba(201, 169, 110, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1.5rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .folio-strip-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .folio-strip-track {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0.4rem 0;
+    }
+
+    .folio-card {
+      height: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 0.35rem;
+      border: 1px solid rgba(201, 169, 110, 0.2);
+      background: #090807;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+    .folio-card:hover {
+      border-color: var(--gold-light);
+      transform: translateY(-2px);
+    }
+    .folio-card.active {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 14px var(--gold-glow);
+      transform: scale(1.05);
+    }
+    .folio-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      transition: opacity 0.3s ease;
+      display: block;
+    }
+    .folio-card:hover img,
+    .folio-card.active img {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Escenario Códice Flotante en Main BG (Zero Bento Cards) -->
+  <main class="codex-stage" id="codex-container">
+    <div class="golden-halo"></div>
+
+    <div class="plate-viewport">
+      <img 
+        id="main-folio-img" 
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Teotihuacan_aerial_view_01.jpg/1280px-Teotihuacan_aerial_view_01.jpg" 
+        alt="Lámina Códice Canónica"
+        class="plate-img"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+
+    <!-- Cartela Minimalista: Solo Colección y Título -->
+    <div class="codex-caption">
+      <span class="codex-folio-tag" id="codex-folio-label">TEOTIHUACÁN · CÓDICE FOLIO I</span>
+      <h1 class="codex-title-text" id="codex-title-text">Perspectiva Aérea de Teotihuacán</h1>
+    </div>
+  </main>
+
+  <!-- Tira Inferior de Folios en Auto -->
+  <footer class="folio-strip-bar" id="folio-strip-scroll">
+    <div class="folio-strip-track" id="folio-track">
+      <!-- Inyectado dinámicamente -->
+    </div>
+  </footer>
+
+  <script>
+    let currentBatch = [
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Teotihuacan_aerial_view_01.jpg/1280px-Teotihuacan_aerial_view_01.jpg",
+        title: "Perspectiva Aérea de Teotihuacán"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Pyramid_of_the_Sun_Teotihuacan_2013.jpg/1280px-Pyramid_of_the_Sun_Teotihuacan_2013.jpg",
+        title: "Pirámide del Sol · Muro Poniente"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Pyramid_of_the_Moon_Teotihuacan.jpg/1280px-Pyramid_of_the_Moon_Teotihuacan.jpg",
+        title: "Pirámide de la Luna y Plaza Frontal"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Templo_de_Quetzalc%C3%B3atl_Teotihuac%C3%A1n.jpg/1280px-Templo_de_Quetzalc%C3%B3atl_Teotihuac%C3%A1n.jpg",
+        title: "Templo de la Serpiente Emplumada"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Teotihuacan_Mural_Puma.jpg/1280px-Teotihuacan_Mural_Puma.jpg",
+        title: "Mural Arqueológico del Puma Lítico"
+      },
+      {
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Ciudadela_Teotihuacan_Panoramica.jpg/1280px-Ciudadela_Teotihuacan_Panoramica.jpg",
+        title: "Cuadrángulo de La Ciudadela"
+      }
+    ];
+
+    let collectionTitle = "Teotihuacán";
+    let activeIndex = 0;
+    const AUTOPLAY_INTERVAL = 4500;
+    let autoplayTimer = null;
+    let isHovered = false;
+
+    const mainFolioImg = document.getElementById('main-folio-img');
+    const codexTitleText = document.getElementById('codex-title-text');
+    const codexFolioLabel = document.getElementById('codex-folio-label');
+    const folioTrack = document.getElementById('folio-track');
+    const folioStripScroll = document.getElementById('folio-strip-scroll');
+    const codexContainer = document.getElementById('codex-container');
+
+    const romanNums = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+
+    function renderFolio(index) {
+      if (!currentBatch[index]) return;
+      activeIndex = index;
+      const item = currentBatch[index];
+      const rNum = romanNums[index] || String(index + 1);
+
+      mainFolioImg.classList.add('fading-out');
+      setTimeout(() => {
+        mainFolioImg.src = item.url || item.thumbUrl;
+        mainFolioImg.alt = item.cleanTitle || item.title || 'Lámina Códice';
+        codexTitleText.textContent = item.cleanTitle || item.title || 'Lámina Histórica';
+        codexFolioLabel.textContent = `${collectionTitle.toUpperCase()} · CÓDICE FOLIO ${rNum}`;
+        mainFolioImg.classList.remove('fading-out');
+      }, 300);
+
+      const cards = folioTrack.querySelectorAll('.folio-card');
+      cards.forEach((card, i) => {
+        card.classList.toggle('active', i === index);
+      });
+
+      const activeCard = cards[index];
+      if (activeCard && folioStripScroll) {
+        activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    function buildFolioStrip() {
+      folioTrack.innerHTML = '';
+      currentBatch.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `folio-card ${idx === activeIndex ? 'active' : ''}`;
+        btn.setAttribute('aria-label', `Ver folio ${idx + 1}`);
+        btn.innerHTML = `<img src="${item.thumbUrl || item.url}" alt="${item.title}" loading="lazy" decoding="async">`;
+        btn.addEventListener('click', () => renderFolio(idx));
+        folioTrack.appendChild(btn);
+      });
+    }
+
+    function nextFolio() {
+      if (isHovered) return;
+      const nextIdx = (activeIndex + 1) % currentBatch.length;
+      renderFolio(nextIdx);
+    }
+
+    function startAutoplay() {
+      clearInterval(autoplayTimer);
+      autoplayTimer = setInterval(nextFolio, AUTOPLAY_INTERVAL);
+    }
+
+    codexContainer.addEventListener('mouseenter', () => { isHovered = true; });
+    codexContainer.addEventListener('mouseleave', () => { isHovered = false; });
+
+    buildFolioStrip();
+    renderFolio(0);
+    startAutoplay();
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'tgp:update-images') {
+        if (Array.isArray(e.data.images) && e.data.images.length > 0) {
+          currentBatch = e.data.images;
+          if (e.data.collectionTitle) collectionTitle = e.data.collectionTitle;
+          activeIndex = 0;
+          buildFolioStrip();
+          renderFolio(0);
+          startAutoplay();
+        }
+      }
+    });
+
+    window.parent?.postMessage({ type: 'tgp:frame-ready', styleId: 'dark-academia' }, '*');
+  </script>
+</body>
+</html>
