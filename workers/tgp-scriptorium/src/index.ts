@@ -1277,7 +1277,420 @@ export default {
             thesis_id: thesisId,
             r2_key: r2Key,
             r2_saved: r2Saved,
-            atelier_url: 'https://grafo.thegreatpuzzleproject.com/tgp-app/tesinas',
+            atelier_url: '/#atelier',
+          });
+        }
+
+        // 10. ETAPA 1: GET /api/atelier/estado (Cuadernos, hilos #ING, capítulos y nodos de tgp-bento-graph)
+        if (path === '/api/atelier/estado' && request.method === 'GET') {
+          if (!env.BENTO_DB) {
+            return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
+          }
+          const reqThesisId = (url.searchParams.get('thesis_id') || '').trim();
+          const [nbRes, allThRes, allChRes, nodesRes] = await Promise.all([
+            env.BENTO_DB.prepare(
+              `SELECT thesis_id, title, core_hypothesis, status, created_at FROM thesis_notebooks ORDER BY created_at ASC`
+            ).all(),
+            env.BENTO_DB.prepare(
+              `SELECT ing_id, thesis_id, source_ai, r2_raw_backup_key, stage_title, pulpa_markdown, extracted_quotes_json, verification_alerts_json, linked_nodes_json, sort_order, created_at
+               FROM ingestion_threads ORDER BY sort_order ASC, ing_id ASC`
+            ).all(),
+            env.BENTO_DB.prepare(
+              `SELECT chapter_id, thesis_id, chapter_number, title, source_ing_ids_json, created_at
+               FROM thesis_compiled_chapters ORDER BY chapter_number ASC, created_at DESC`
+            ).all(),
+            env.BENTO_DB.prepare(
+              `SELECT id, label, type, epoch, year_start, decade, city_name, summary
+               FROM bento_nodes ORDER BY COALESCE(year_start, 99999) ASC, label ASC LIMIT 200`
+            ).all(),
+          ]);
+
+          const notebooks = (nbRes.results || []) as Array<Record<string, unknown>>;
+          const allThreads = (allThRes.results || []) as Array<Record<string, unknown>>;
+          const allChapters = (allChRes.results || []) as Array<Record<string, unknown>>;
+          const nodes = (nodesRes.results || []) as Array<Record<string, unknown>>;
+
+          const activeThesisId =
+            reqThesisId && notebooks.some((n) => n.thesis_id === reqThesisId)
+              ? reqThesisId
+              : String(notebooks[0]?.thesis_id || '');
+
+          const enrichedNotebooks = notebooks.map((nb) => {
+            const tid = String(nb.thesis_id || '');
+            const nbThreads = allThreads.filter((t) => String(t.thesis_id || '') === tid);
+            const nbChapters = allChapters.filter((c) => String(c.thesis_id || '') === tid);
+            return {
+              ...nb,
+              thread_count: nbThreads.length,
+              chapter_count: nbChapters.length,
+            };
+          });
+
+          const parseJsonSafe = (raw: unknown, fallback: unknown[] = []) => {
+            try {
+              const v = JSON.parse(String(raw || '[]'));
+              return Array.isArray(v) ? v : fallback;
+            } catch {
+              return fallback;
+            }
+          };
+
+          const threads = allThreads
+            .filter((t) => String(t.thesis_id || '') === activeThesisId)
+            .map((t) => {
+              const idNum = Number(t.ing_id || 0);
+              return {
+                ing_id: idNum,
+                ing_code: `ING-${String(idNum).padStart(4, '0')}`,
+                thesis_id: String(t.thesis_id || ''),
+                source_ai: String(t.source_ai || 'SCRIPTORIUM'),
+                r2_raw_backup_key: String(t.r2_raw_backup_key || ''),
+                stage_title: String(t.stage_title || ''),
+                pulpa_markdown: String(t.pulpa_markdown || ''),
+                extracted_quotes: parseJsonSafe(t.extracted_quotes_json),
+                verification_alerts: parseJsonSafe(t.verification_alerts_json),
+                linked_nodes: parseJsonSafe(t.linked_nodes_json),
+                sort_order: Number(t.sort_order || 0),
+                created_at: String(t.created_at || ''),
+              };
+            });
+
+          const chapters = allChapters
+            .filter((c) => String(c.thesis_id || '') === activeThesisId)
+            .map((c) => ({
+              ...c,
+              source_ing_ids: parseJsonSafe(c.source_ing_ids_json),
+            }));
+
+          return jsonRes({
+            ok: true,
+            active_thesis_id: activeThesisId,
+            active_notebook: enrichedNotebooks.find((n) => n.thesis_id === activeThesisId) || null,
+            notebooks: enrichedNotebooks,
+            threads,
+            chapters,
+            nodes,
+          });
+        }
+
+        // 11. ETAPA 1: POST /api/atelier/actualizar (Crear tesina, editar pulpa o reordenar tramos #ING)
+        if (path === '/api/atelier/actualizar' && request.method === 'POST') {
+          if (!env.BENTO_DB) {
+            return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
+          }
+          const body = (await request.json().catch(() => ({}))) as {
+            action?: string;
+            thesis_id?: string;
+            title?: string;
+            core_hypothesis?: string;
+            ing_id?: number;
+            stage_title?: string;
+            pulpa_markdown?: string;
+            direction?: string;
+          };
+          const action = String(body.action || '').trim();
+
+          if (action === 'create-thesis') {
+            const title = String(body.title || '').trim().slice(0, 180);
+            if (!title) return jsonRes({ ok: false, error: 'Título requerido' }, 400);
+            const slug = title
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 34);
+            const thesisId = `tesis-${slug || 'nueva'}-${Date.now().toString(36).slice(-4)}`;
+            const hyp =
+              String(body.core_hypothesis || '').trim().slice(0, 500) ||
+              `Investigación editorial sobre ${title}.`;
+            await env.BENTO_DB.prepare(
+              `INSERT INTO thesis_notebooks (thesis_id, title, core_hypothesis, status) VALUES (?1, ?2, ?3, 'ACTIVE')`
+            )
+              .bind(thesisId, title, hyp)
+              .run();
+            return jsonRes({ ok: true, thesis_id: thesisId, title, core_hypothesis: hyp });
+          }
+
+          if (action === 'update-pulpa') {
+            const ingId = Number(body.ing_id || 0);
+            const pulpa = String(body.pulpa_markdown || '').trim().slice(0, 60000);
+            if (!ingId || !pulpa) return jsonRes({ ok: false, error: 'ing_id y pulpa_markdown requeridos' }, 400);
+            if (body.stage_title && body.stage_title.trim()) {
+              await env.BENTO_DB.prepare(
+                `UPDATE ingestion_threads SET pulpa_markdown = ?1, stage_title = ?2 WHERE ing_id = ?3`
+              )
+                .bind(pulpa, body.stage_title.trim().slice(0, 200), ingId)
+                .run();
+            } else {
+              await env.BENTO_DB.prepare(`UPDATE ingestion_threads SET pulpa_markdown = ?1 WHERE ing_id = ?2`)
+                .bind(pulpa, ingId)
+                .run();
+            }
+            return jsonRes({ ok: true, ing_id: ingId });
+          }
+
+          if (action === 'move') {
+            const ingId = Number(body.ing_id || 0);
+            const dir = body.direction === 'up' ? 'up' : 'down';
+            const curr = await env.BENTO_DB.prepare(
+              `SELECT ing_id, thesis_id, sort_order FROM ingestion_threads WHERE ing_id = ?1`
+            )
+              .bind(ingId)
+              .first<{ ing_id: number; thesis_id: string; sort_order: number }>();
+            if (!curr) return jsonRes({ ok: false, error: 'Hilo no encontrado' }, 404);
+            const allRes = await env.BENTO_DB.prepare(
+              `SELECT ing_id, sort_order FROM ingestion_threads WHERE thesis_id = ?1 ORDER BY sort_order ASC, ing_id ASC`
+            )
+              .bind(curr.thesis_id)
+              .all<{ ing_id: number; sort_order: number }>();
+            const list = allRes.results || [];
+            const idx = list.findIndex((x) => x.ing_id === ingId);
+            const swapIdx = dir === 'up' ? idx - 1 : idx + 1;
+            if (idx >= 0 && swapIdx >= 0 && swapIdx < list.length) {
+              const a = list[idx];
+              const b = list[swapIdx];
+              await env.BENTO_DB.batch([
+                env.BENTO_DB.prepare(`UPDATE ingestion_threads SET sort_order = ?1 WHERE ing_id = ?2`).bind(swapIdx + 1, a.ing_id),
+                env.BENTO_DB.prepare(`UPDATE ingestion_threads SET sort_order = ?1 WHERE ing_id = ?2`).bind(idx + 1, b.ing_id),
+              ]);
+            }
+            return jsonRes({ ok: true, ing_id: ingId });
+          }
+
+          return jsonRes({ ok: false, error: 'Acción no soportada' }, 400);
+        }
+
+        // 12. CABLE 2: POST /api/atelier/auditar (Agente Crítico 3 Lentes con gemini-3.8-flash, sin tocar pulpa_markdown)
+        if (path === '/api/atelier/auditar' && request.method === 'POST') {
+          if (!env.BENTO_DB) {
+            return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
+          }
+          if (!env.GEMINI_API_KEY) {
+            return jsonRes({ ok: false, error: 'GEMINI_API_KEY no configurada.' }, 503);
+          }
+
+          const body = (await request.json().catch(() => ({}))) as { ing_id?: number };
+          const ingId = Number(body.ing_id || 0);
+          if (!ingId) {
+            return jsonRes({ ok: false, error: 'ing_id requerido para auditar.' }, 400);
+          }
+
+          const thread = await env.BENTO_DB.prepare(
+            `SELECT ing_id, thesis_id, stage_title, source_ai, pulpa_markdown, extracted_quotes_json
+             FROM ingestion_threads WHERE ing_id = ?1`
+          )
+            .bind(ingId)
+            .first<{
+              ing_id: number;
+              thesis_id: string;
+              stage_title: string;
+              source_ai: string;
+              pulpa_markdown: string;
+              extracted_quotes_json: string;
+            }>();
+
+          if (!thread) {
+            return jsonRes({ ok: false, error: `Hilo #ING-${ingId} no encontrado.` }, 404);
+          }
+
+          // Solo id + title (máx. 100 nodos) de bento_nodes
+          const nodesRes = await env.BENTO_DB.prepare(
+            `SELECT id, label AS title FROM bento_nodes ORDER BY created_at DESC LIMIT 100`
+          ).all<{ id: string; title: string }>();
+          const bentoNodes = (nodesRes.results || []).map((n) => ({ id: n.id, title: n.title }));
+
+          let quotes: unknown[] = [];
+          try {
+            quotes = JSON.parse(thread.extracted_quotes_json || '[]');
+          } catch {
+            quotes = [];
+          }
+
+          const auditPrompt = `Sos el Agente Crítico de 3 Lentes del Atelier de Tesinas (The Great Puzzle Project).
+Auditá el borrador de un hilo (#ING) SIN reescribir ni censurar el texto del autor.
+Devolvé EXCLUSIVAMENTE un JSON válido con la clave "lenses" y exactamente 3 objetos en este orden:
+
+1. Lente 1 ("lens": "fidelidad_documental", "title": "Lente 1 · Fidelidad Documental"):
+   - Contrastá las afirmaciones de [PULPA_MARKDOWN] contra las citas crudas de [EXTRACTED_QUOTES].
+   - Señalá afirmaciones sin respaldo directo, posibles imprecisiones de fecha/autor o traducciones que convenga cotejar en fuente primaria.
+2. Lente 2 ("lens": "rigor_estratos_contrahipotesis", "title": "Lente 2 · Rigor de Estratos y Contra-hipótesis"):
+   - Verificá que se mantenga clara la frontera entre Estrato 1 (fuentes primarias/académicas) y Estrato 2 (recepción heterodoxa/simbólica en clave de historia de la recepción cultural; PROHIBIDO el tono de debunking o burla).
+   - Formulá 1 contra-hipótesis historiográfica seria que el autor deba contemplar para fortalecer su tesis.
+3. Lente 3 ("lens": "cohesion_bento_hubs", "title": "Lente 3 · Cohesión con Red Bento Hubs"):
+   - Cruzá el texto con [BENTO_NODES_CATALOG] (máx. 100 nodos) y sugerí de 2 a 5 nodos existentes (usando sus "id" y "title" exactos) relevantes para enlazar o contrastar.
+
+Esquema obligatorio por tarjeta:
+{
+  "lens": "fidelidad_documental" | "rigor_estratos_contrahipotesis" | "cohesion_bento_hubs",
+  "title": "string",
+  "severity": "ok" | "warning" | "critical",
+  "claim": "Diagnóstico preciso (1-3 oraciones, tono rioplatense culto).",
+  "resolution": "Recomendación concreta, contra-hipótesis o puentes de red (2-4 oraciones).",
+  "action": "Acción puntual sugerida (máx. 14 palabras).",
+  "suggested_nodes": [{"id": "node-...", "title": "..."}]
+}
+
+[STAGE_TITLE]: ${thread.stage_title || ''}
+[SOURCE_AI]: ${thread.source_ai || ''}
+[PULPA_MARKDOWN]:
+${String(thread.pulpa_markdown || '').slice(0, 14000)}
+
+[EXTRACTED_QUOTES]:
+${JSON.stringify(quotes).slice(0, 12000)}
+
+[BENTO_NODES_CATALOG]:
+${JSON.stringify(bentoNodes)}`;
+
+          let lenses: Array<Record<string, unknown>> = [];
+          let modelUsed = 'gemini-3.8-flash';
+          const modelsToTry = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+          let lastErr = '';
+
+          for (const modelName of modelsToTry) {
+            if (lenses.length > 0) break;
+            try {
+              const gRes = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    contents: [{ parts: [{ text: auditPrompt }] }],
+                    generationConfig: {
+                      responseMimeType: 'application/json',
+                      temperature: 0.25,
+                      maxOutputTokens: 2048,
+                    },
+                  }),
+                }
+              );
+              if (gRes.ok) {
+                const gData = (await gRes.json()) as {
+                  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+                };
+                const rawTxt = gData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+                const parsed = JSON.parse(rawTxt) as { lenses?: Array<Record<string, unknown>> };
+                if (Array.isArray(parsed.lenses) && parsed.lenses.length > 0) {
+                  lenses = parsed.lenses;
+                  modelUsed = modelName;
+                }
+              } else {
+                lastErr = `HTTP ${gRes.status} (${modelName})`;
+              }
+            } catch (e) {
+              lastErr = e instanceof Error ? e.message : String(e);
+            }
+          }
+
+          if (lenses.length === 0) {
+            return jsonRes(
+              { ok: false, error: `Agente Crítico sin respuesta JSON válida: ${lastErr}` },
+              502
+            );
+          }
+
+          const nowIso = new Date().toISOString();
+          const defaultLenses = [
+            'fidelidad_documental',
+            'rigor_estratos_contrahipotesis',
+            'cohesion_bento_hubs',
+          ];
+          const normalizedAlerts = lenses.slice(0, 3).map((item, idx) => ({
+            lens: String(item.lens || defaultLenses[idx]),
+            title: String(item.title || `Lente ${idx + 1}`),
+            severity: ['ok', 'warning', 'critical'].includes(String(item.severity))
+              ? String(item.severity)
+              : 'warning',
+            // Retrocompatibilidad 100% con el esquema de ING-0001..0003
+            status: 'AUDIT_LENS',
+            claim: String(item.claim || '').trim(),
+            resolution: String(item.resolution || '').trim(),
+            action: String(item.action || '').trim(),
+            suggested_nodes: Array.isArray(item.suggested_nodes)
+              ? item.suggested_nodes.slice(0, 6).map((n: any) => ({
+                  id: String(n?.id || ''),
+                  title: String(n?.title || ''),
+                }))
+              : [],
+            model_used: modelUsed,
+            audited_at: nowIso,
+          }));
+
+          // PROHIBIDO sobrescribir pulpa_markdown: solo actualiza verification_alerts_json
+          await env.BENTO_DB.prepare(
+            `UPDATE ingestion_threads SET verification_alerts_json = ?1 WHERE ing_id = ?2`
+          )
+            .bind(JSON.stringify(normalizedAlerts), ingId)
+            .run();
+
+          return jsonRes({
+            ok: true,
+            ing_id: ingId,
+            ing_code: `ING-${String(ingId).padStart(4, '0')}`,
+            model_used: modelUsed,
+            verification_alerts: normalizedAlerts,
+          });
+        }
+
+        // 13. ETAPA 1: GET /api/atelier/cronologia (Datos livianos para Línea de Tiempo + Árbol Jerárquico)
+        if (path === '/api/atelier/cronologia' && request.method === 'GET') {
+          if (!env.BENTO_DB) {
+            return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
+          }
+          const [nbRes, thRes, chRes, nodesRes] = await Promise.all([
+            env.BENTO_DB.prepare(
+              `SELECT thesis_id, title, core_hypothesis, status, created_at FROM thesis_notebooks ORDER BY created_at ASC`
+            ).all(),
+            env.BENTO_DB.prepare(
+              `SELECT ing_id, thesis_id, source_ai, stage_title, sort_order, extracted_quotes_json, verification_alerts_json, linked_nodes_json, created_at
+               FROM ingestion_threads ORDER BY thesis_id ASC, sort_order ASC, ing_id ASC`
+            ).all(),
+            env.BENTO_DB.prepare(
+              `SELECT chapter_id, thesis_id, chapter_number, title, source_ing_ids_json, created_at
+               FROM thesis_compiled_chapters ORDER BY chapter_number ASC`
+            ).all(),
+            env.BENTO_DB.prepare(
+              `SELECT id, label, type, epoch, year_start, year_end, decade, city_name, summary
+               FROM bento_nodes ORDER BY CASE WHEN year_start IS NULL THEN 1 ELSE 0 END, year_start ASC, label ASC LIMIT 200`
+            ).all(),
+          ]);
+
+          const safeCount = (raw: unknown) => {
+            try {
+              const arr = JSON.parse(String(raw || '[]'));
+              return Array.isArray(arr) ? arr.length : 0;
+            } catch {
+              return 0;
+            }
+          };
+
+          const threads = (thRes.results || []).map((t: any) => ({
+            ing_id: Number(t.ing_id),
+            ing_code: `ING-${String(t.ing_id).padStart(4, '0')}`,
+            thesis_id: String(t.thesis_id || ''),
+            source_ai: String(t.source_ai || 'SCRIPTORIUM'),
+            stage_title: String(t.stage_title || ''),
+            sort_order: Number(t.sort_order || 0),
+            quotes_count: safeCount(t.extracted_quotes_json),
+            alerts_count: safeCount(t.verification_alerts_json),
+            linked_nodes: (() => {
+              try {
+                const a = JSON.parse(String(t.linked_nodes_json || '[]'));
+                return Array.isArray(a) ? a : [];
+              } catch {
+                return [];
+              }
+            })(),
+            created_at: String(t.created_at || ''),
+          }));
+
+          return jsonRes({
+            ok: true,
+            notebooks: nbRes.results || [],
+            threads,
+            chapters: chRes.results || [],
+            timeline_nodes: nodesRes.results || [],
           });
         }
 

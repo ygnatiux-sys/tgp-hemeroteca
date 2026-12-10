@@ -49,19 +49,89 @@
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(200,157,84,0.38); }
 
+    /* ── Barra de Navegación Superior (3 Talleres Nativos) ── */
+    .top-suite-bar {
+      height: 44px;
+      background: #141716;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+      position: relative;
+      z-index: 40;
+    }
+    .suite-brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f3f1eb;
+      white-space: nowrap;
+    }
+    .suite-brand-pill span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-sage);
+      box-shadow: 0 0 8px rgba(127, 166, 147, 0.7);
+    }
+    .suite-nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+    }
+    .suite-tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .suite-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+    .suite-tab-btn.active {
+      background: var(--accent-copper-soft);
+      border-color: var(--border-strong);
+      color: #f4dfb6;
+      font-weight: 600;
+    }
+    .suite-meta-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    @media (max-width: 760px) {
+      .suite-meta-badge, .suite-brand-pill span.label { display: none; }
+    }
+
     .workspace-grid {
       display: grid;
       grid-template-columns: 300px minmax(0, 1fr) 380px;
-      height: 100dvh;
+      height: calc(100dvh - 44px);
       width: 100vw;
     }
+    .workspace-grid.view-hidden, .sub-view.view-hidden { display: none !important; }
 
     .col-left {
       background: var(--bg-surface);
       border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      height: calc(100dvh - 44px);
       overflow: hidden;
     }
 
@@ -69,7 +139,7 @@
       background: var(--bg-base);
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      height: calc(100dvh - 44px);
       overflow: hidden;
       position: relative;
     }
@@ -79,8 +149,218 @@
       border-left: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      height: calc(100dvh - 44px);
       overflow: hidden;
+    }
+
+    /* ── Vista 2: Atelier de Tesinas (#ING) + Agente Crítico 3 Lentes ── */
+    .sub-view {
+      height: calc(100dvh - 44px);
+      width: 100vw;
+      background: var(--bg-base);
+      overflow: hidden;
+    }
+    .atelier-grid {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      height: 100%;
+    }
+    @media (max-width: 900px) {
+      .atelier-grid { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+    .atelier-sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .atelier-main {
+      padding: 18px 22px 40px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .nb-card {
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nb-card:hover { border-color: rgba(200,157,84,0.3); color: var(--text-primary); }
+    .nb-card.active {
+      background: var(--accent-copper-soft);
+      border-color: var(--border-strong);
+      color: #f4e2bb;
+    }
+    .ing-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .ing-head {
+      padding: 12px 15px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ing-code-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(127, 166, 147, 0.16);
+      border: 1px solid rgba(127, 166, 147, 0.4);
+      color: #9dd4ba;
+    }
+    .ing-body {
+      padding: 15px 18px;
+      font-family: 'Literata', Georgia, serif;
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: #dfe4e0;
+      white-space: pre-wrap;
+    }
+    .ing-quotes {
+      padding: 12px 16px;
+      background: #151817;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ing-quote-item {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border-left: 2px solid var(--accent-copper);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .ing-alerts {
+      padding: 12px 16px;
+      background: #131c1b;
+      border-top: 1px solid rgba(127, 166, 147, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .lens-card {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #18201f;
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 12.2px;
+      line-height: 1.5;
+    }
+    .sev-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+    .sev-ok { color: #86efac; border-color: rgba(134,239,172,0.35); background: rgba(20,83,45,0.28); }
+    .sev-warning { color: #fcd34d; border-color: rgba(252,211,77,0.35); background: rgba(120,53,15,0.28); }
+    .sev-critical { color: #fca5a5; border-color: rgba(252,165,165,0.4); background: rgba(127,29,29,0.28); }
+
+    /* ── Vista 3: Cronología y Jerarquía (HTML/CSS/SVG puro) ── */
+    .crono-wrap {
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px 24px 48px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .crono-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+    .timeline-rail {
+      position: relative;
+      padding-left: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .timeline-rail::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-copper), rgba(127,166,147,0.35));
+    }
+    .tl-node {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 11px 14px;
+    }
+    .tl-node::before {
+      content: '';
+      position: absolute;
+      left: -28px;
+      top: 15px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 2px solid var(--accent-copper);
+    }
+    .tree-root {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .tree-children {
+      margin-top: 12px;
+      margin-left: 16px;
+      padding-left: 18px;
+      border-left: 1px dashed rgba(200, 157, 84, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tree-leaf {
+      position: relative;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 10px 13px;
+    }
+    .tree-leaf::before {
+      content: '';
+      position: absolute;
+      left: -18px;
+      top: 18px;
+      width: 18px;
+      height: 1px;
+      background: rgba(200, 157, 84, 0.45);
     }
 
     /* ── Columna Izquierda ── */
@@ -674,21 +954,36 @@
 
     .mobile-tabs { display: none; }
     @media (max-width: 1060px) {
-      .workspace-grid { display: block; height: calc(100dvh - 54px); }
-      .col-left, .col-center, .col-right { display: none; width: 100%; height: calc(100dvh - 54px); border: none; }
+      .workspace-grid { display: block; height: calc(100dvh - 98px); }
+      .col-left, .col-center, .col-right { display: none; width: 100%; height: calc(100dvh - 98px); border: none; }
       .col-left.mob-active, .col-center.mob-active, .col-right.mob-active { display: flex; }
       .mobile-tabs {
         position: fixed; bottom: 0; left: 0; right: 0; height: 54px;
         background: #171a19; border-top: 1px solid var(--border-subtle);
         display: grid; grid-template-columns: repeat(3, 1fr); z-index: 60;
       }
+      .mobile-tabs.view-hidden { display: none !important; }
       .mob-tab-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 12px; font-weight: 500; cursor: pointer; }
       .mob-tab-btn.active { color: #f5e2ba; background: rgba(200, 157, 84, 0.1); border-top: 2px solid var(--accent-copper); }
     }
   </style>
 </head>
 <body>
-  <div class="workspace-grid">
+  <!-- BARRA SUPERIOR UNIFICADA DE TGP SCRIPTORIUM (3 VISTAS NATIVAS) -->
+  <header class="top-suite-bar">
+    <div class="suite-brand-pill">
+      <span class="dot"></span>
+      <span class="label">TGP Scriptorium</span>
+    </div>
+    <nav class="suite-nav-tabs" aria-label="Vistas del Taller de Escritura">
+      <button type="button" class="suite-tab-btn active" data-main-view="rag">🔍 Buscador RAG</button>
+      <button type="button" class="suite-tab-btn" data-main-view="atelier">📖 Atelier (#ING)</button>
+      <button type="button" class="suite-tab-btn" data-main-view="cronologia">⏳ Cronología y Jerarquía</button>
+    </nav>
+    <div class="suite-meta-badge">Zero Trust · D1 + Turso + R2</div>
+  </header>
+
+  <div class="workspace-grid" id="view-rag">
     <!-- ==================== COLUMNA 1: LENTES EPISTÉMICOS, PANLINGUA D1 E HILOS ==================== -->
     <aside class="col-left" id="col-left">
       <div class="brand-box">
@@ -845,11 +1140,55 @@
     </aside>
   </div>
 
-  <nav class="mobile-tabs">
+  <nav class="mobile-tabs" id="mobile-tabs-bar">
     <button type="button" class="mob-tab-btn" data-mobcol="col-left">☰ Lentes y D1</button>
     <button type="button" class="mob-tab-btn active" data-mobcol="col-center">✦ Chat Archivo</button>
     <button type="button" class="mob-tab-btn" data-mobcol="col-right" id="mob-sources-tab">📚 Fuentes (0)</button>
   </nav>
+
+  <!-- ==================== VISTA 2: ATELIER DE TESINAS (#ING) + AGENTE CRÍTICO ==================== -->
+  <section id="view-atelier" class="sub-view view-hidden" aria-label="Atelier de Tesinas">
+    <div class="atelier-grid">
+      <aside class="atelier-sidebar">
+        <div class="panel-label">
+          <span>Cuadernos de Tesina (D1)</span>
+          <button type="button" class="btn-small" id="at-view-refresh" title="Recargar D1">↻</button>
+        </div>
+        <button type="button" class="new-session-btn" id="at-btn-new-thesis">+ Nueva Tesina / Cuaderno</button>
+        <div id="at-new-thesis-form" style="display:none;background:var(--bg-input);padding:10px;border-radius:9px;border:1px solid var(--border-subtle);gap:7px;flex-direction:column;">
+          <input type="text" id="at-create-title" class="lupa-input" placeholder="Título de la tesina..." />
+          <textarea id="at-create-hyp" class="lupa-input" rows="2" placeholder="Hipótesis rectora (opcional)..."></textarea>
+          <button type="button" class="btn-copper" id="at-create-save" style="padding:6px 10px;font-size:11.5px;">Crear en D1</button>
+        </div>
+        <div id="at-notebooks-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </aside>
+      <main class="atelier-main" id="at-main-stream">
+        <div style="color:var(--text-muted);font-family:'IBM Plex Mono',monospace;font-size:12px;">Cargando cuadernos y tramos #ING desde tgp-bento-graph...</div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ==================== VISTA 3: CRONOLOGÍA Y JERARQUÍA (HTML/CSS/SVG PURO) ==================== -->
+  <section id="view-cronologia" class="sub-view view-hidden" aria-label="Cronología y Jerarquía">
+    <div class="crono-wrap">
+      <div class="crono-toolbar">
+        <div>
+          <div class="eyebrow">Vista Liviana · HTML / CSS / SVG Puro</div>
+          <h2 style="font-family:'Cinzel',serif;font-size:1.15rem;margin-top:2px;">Cronología Histórica y Árbol Jerárquico de Tesinas</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="mode-switch" style="width:auto;display:flex;">
+            <button type="button" class="mode-tab active" id="btn-crono-tree">🌳 Árbol Jerárquico</button>
+            <button type="button" class="mode-tab" id="btn-crono-timeline">⏳ Línea de Tiempo</button>
+          </div>
+          <button type="button" class="btn-small" id="btn-crono-reload">↻ Actualizar</button>
+        </div>
+      </div>
+      <div id="crono-stage">
+        <div style="color:var(--text-muted);font-family:'IBM Plex Mono',monospace;font-size:12px;">Cargando cronología y jerarquía desde D1...</div>
+      </div>
+    </div>
+  </section>
 
   <!-- Modal Cable 1: Enviar informe a Atelier de Tesinas (#ING) -->
   <div id="atelier-modal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1706,8 +2045,15 @@
         if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
         el('at-feedback').style.display = 'block';
         el('at-feedback').style.color = '#86efac';
-        el('at-feedback').innerHTML = `✓ Guardado como <strong>#${escapeHtml(data.ing_code)}</strong> en D1 + R2 (${escapeHtml(data.r2_key)}). <a href="${data.atelier_url}" target="_blank" style="color:#f5e2ba;text-decoration:underline;">Abrir Atelier ↗</a>`;
+        el('at-feedback').innerHTML = `✓ Guardado como <strong>#${escapeHtml(data.ing_code)}</strong> en D1 + R2 (${escapeHtml(data.r2_key)}). <button type="button" id="at-jump-native" class="btn-small" style="margin-left:6px;color:#f5e2ba;border-color:var(--border-strong);">Abrir en Atelier (#ING) →</button>`;
         el('at-submit').textContent = `✓ ${data.ing_code} listo`;
+        const jumpBtn = document.getElementById('at-jump-native');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            el('atelier-modal').classList.remove('open');
+            switchMainView('atelier', data.thesis_id);
+          });
+        }
       } catch (err) {
         el('at-feedback').style.display = 'block';
         el('at-feedback').style.color = '#fca5a5';
@@ -1716,6 +2062,353 @@
         el('at-submit').textContent = '📖 Guardar como #ING en D1 + R2';
       }
     });
+
+    // ==================== NAVEGACIÓN DE 3 VISTAS NATIVAS (RAG · ATELIER · CRONOLOGÍA) ====================
+    const atelierState = { activeThesisId: '', data: null };
+    const cronoState = { mode: 'tree', data: null };
+
+    function switchMainView(viewName, focusThesisId = '') {
+      document.querySelectorAll('.suite-tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mainView === viewName);
+      });
+      el('view-rag').classList.toggle('view-hidden', viewName !== 'rag');
+      el('mobile-tabs-bar').classList.toggle('view-hidden', viewName !== 'rag');
+      el('view-atelier').classList.toggle('view-hidden', viewName !== 'atelier');
+      el('view-cronologia').classList.toggle('view-hidden', viewName !== 'cronologia');
+      if (viewName === 'atelier') {
+        loadAtelierView(focusThesisId || atelierState.activeThesisId);
+      } else if (viewName === 'cronologia') {
+        loadCronologiaView();
+      }
+    }
+
+    document.querySelectorAll('.suite-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchMainView(btn.dataset.mainView));
+    });
+
+    // ── VISTA 2: ATELIER DE TESINAS (#ING) + CABLE 2 (AGENTE CRÍTICO 3 LENTES) ──
+    async function loadAtelierView(thesisId = '') {
+      const stream = el('at-main-stream');
+      try {
+        const qs = thesisId ? `?thesis_id=${encodeURIComponent(thesisId)}` : '';
+        const res = await fetch(`/api/atelier/estado${qs}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        atelierState.data = data;
+        atelierState.activeThesisId = data.active_thesis_id || '';
+        renderAtelierNotebooks();
+        renderAtelierThreads();
+      } catch (err) {
+        stream.innerHTML = `<div style="color:#fca5a5;font-family:'IBM Plex Mono',monospace;font-size:12px;">Error cargando Atelier: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderAtelierNotebooks() {
+      const box = el('at-notebooks-list');
+      const nbs = atelierState.data?.notebooks || [];
+      if (!nbs.length) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">Sin cuadernos todavía.</div>';
+        return;
+      }
+      box.innerHTML = nbs.map((nb) => `
+        <button type="button" class="nb-card ${nb.thesis_id === atelierState.activeThesisId ? 'active' : ''}" data-nb-id="${escapeHtml(nb.thesis_id)}">
+          <div style="font-size:12.5px;font-weight:600;line-height:1.35;">${escapeHtml(nb.title)}</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-muted);margin-top:4px;">
+            ${nb.thread_count || 0} tramos #ING · ${nb.chapter_count || 0} caps
+          </div>
+        </button>
+      `).join('');
+      box.querySelectorAll('[data-nb-id]').forEach((btn) => {
+        btn.addEventListener('click', () => loadAtelierView(btn.dataset.nbId));
+      });
+    }
+
+    function renderAlertsBlock(alerts) {
+      if (!Array.isArray(alerts) || !alerts.length) return '';
+      const hasLenses = alerts.some((a) => a.lens);
+      return `
+        <div class="ing-alerts">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;color:#9dd4ba;">
+            <span>${hasLenses ? '🔬 Agente Crítico (3 Lentes) · Auditoría no destructiva' : '🛡️ Verificación Grounding D1/R2'}</span>
+            ${alerts[0]?.model_used ? `<span style="color:var(--text-muted);">${escapeHtml(alerts[0].model_used)}</span>` : ''}
+          </div>
+          ${alerts.map((al) => {
+            if (al.lens) {
+              const sev = ['ok', 'warning', 'critical'].includes(al.severity) ? al.severity : 'warning';
+              const nodesHtml = Array.isArray(al.suggested_nodes) && al.suggested_nodes.length
+                ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${al.suggested_nodes.map((n) => `<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,0.06);color:#c8d8f0;">[[${escapeHtml(n.id || '')}]] ${escapeHtml(n.title || '')}</span>`).join('')}</div>`
+                : '';
+              return `
+                <div class="lens-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+                    <strong style="color:#f4dfb6;font-family:'IBM Plex Mono',monospace;font-size:11px;">${escapeHtml(al.title || al.lens)}</strong>
+                    <span class="sev-pill sev-${sev}">${escapeHtml(sev)}</span>
+                  </div>
+                  <div style="color:#dfe4e0;">${escapeHtml(al.claim || '')}</div>
+                  <div style="color:#9dd4ba;margin-top:4px;"><strong>Sugerencia:</strong> ${escapeHtml(al.resolution || '')}</div>
+                  ${al.action ? `<div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#c89d54;margin-top:4px;">→ ${escapeHtml(al.action)}</div>` : ''}
+                  ${nodesHtml}
+                </div>
+              `;
+            }
+            return `
+              <div style="font-size:12px;line-height:1.5;">
+                <div style="color:var(--text-secondary);">⚠️ <strong>Duda:</strong> ${escapeHtml(al.claim || '')}</div>
+                <div style="color:#9dd4ba;">✅ <strong>Resolución D1/R2:</strong> ${escapeHtml(al.resolution || 'Verificado')}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderAtelierThreads() {
+      const stream = el('at-main-stream');
+      const nb = atelierState.data?.active_notebook;
+      const threads = atelierState.data?.threads || [];
+      if (!nb) {
+        stream.innerHTML = '<div style="color:var(--text-muted);">Seleccioná o creá una tesina a la izquierda.</div>';
+        return;
+      }
+
+      const headerHtml = `
+        <div style="padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+          <div class="eyebrow">Cuaderno Activo · ${escapeHtml(nb.thesis_id)}</div>
+          <h2 style="font-family:'Cinzel',serif;font-size:1.25rem;margin-top:3px;color:#f4f0e8;">${escapeHtml(nb.title)}</h2>
+          <p style="font-size:12.5px;color:var(--text-secondary);margin-top:5px;line-height:1.5;">${escapeHtml(nb.core_hypothesis || '')}</p>
+        </div>
+      `;
+
+      if (!threads.length) {
+        stream.innerHTML = headerHtml + '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">Este cuaderno aún no tiene tramos #ING. Enviá cualquier informe desde <strong>Buscador RAG</strong> con el botón <em>Enviar a Atelier (#ING)</em>.</div>';
+        return;
+      }
+
+      const cardsHtml = threads.map((t, idx) => {
+        const quotes = Array.isArray(t.extracted_quotes) ? t.extracted_quotes : [];
+        const alerts = Array.isArray(t.verification_alerts) ? t.verification_alerts : [];
+        return `
+          <article class="ing-card" data-ing-card="${t.ing_id}">
+            <div class="ing-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="ing-code-pill">#${escapeHtml(t.ing_code)}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,0.07);color:var(--text-secondary);">${escapeHtml(t.source_ai)}</span>
+                <strong style="font-size:13.5px;color:#f3f1eb;">${escapeHtml(t.stage_title)}</strong>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${idx > 0 ? `<button type="button" class="btn-small" data-at-move="up" data-ing-id="${t.ing_id}" title="Subir">↑</button>` : ''}
+                ${idx < threads.length - 1 ? `<button type="button" class="btn-small" data-at-move="down" data-ing-id="${t.ing_id}" title="Bajar">↓</button>` : ''}
+                <button type="button" class="btn-small" data-at-audit="${t.ing_id}" style="color:#9dd4ba;border-color:rgba(127,166,147,0.4);">🔬 Auditar borrador (3 lentes)</button>
+                <button type="button" class="btn-small" data-at-edit="${t.ing_id}">✏️ Editar</button>
+              </div>
+            </div>
+            <div class="ing-body" id="at-body-${t.ing_id}">${escapeHtml(t.pulpa_markdown)}</div>
+            <div id="at-editor-${t.ing_id}" style="display:none;padding:12px 16px;background:var(--bg-input);border-top:1px solid var(--border-subtle);">
+              <textarea id="at-ta-${t.ing_id}" rows="7" style="width:100%;background:var(--bg-base);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:8px;padding:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;">${escapeHtml(t.pulpa_markdown)}</textarea>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+                <button type="button" class="btn-copper" data-at-save="${t.ing_id}" style="padding:6px 12px;font-size:11.5px;">💾 Guardar en D1</button>
+              </div>
+            </div>
+            ${quotes.length ? `
+              <div class="ing-quotes">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;color:var(--accent-copper);">📖 Citas crudas respaldadas (${quotes.length})</div>
+                ${quotes.map((q) => `
+                  <div class="ing-quote-item">
+                    <div style="color:#f4dfb6;font-weight:600;margin-bottom:3px;">${escapeHtml(q.author || '')} — <em>${escapeHtml(q.work || '')}</em> <span style="font-family:'IBM Plex Mono',monospace;color:var(--text-muted);">(${escapeHtml(String(q.year || ''))})</span></div>
+                    <div style="font-style:italic;color:#d6dcd8;">"${escapeHtml(q.quote || q.claim || '')}"</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${renderAlertsBlock(alerts)}
+          </article>
+        `;
+      }).join('');
+
+      stream.innerHTML = headerHtml + cardsHtml;
+
+      stream.querySelectorAll('[data-at-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.atEdit;
+          const ed = document.getElementById(`at-editor-${id}`);
+          if (ed) ed.style.display = ed.style.display === 'none' ? 'block' : 'none';
+        });
+      });
+
+      stream.querySelectorAll('[data-at-save]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const ingId = Number(btn.dataset.atSave);
+          const ta = document.getElementById(`at-ta-${ingId}`);
+          if (!ta) return;
+          btn.disabled = true;
+          btn.textContent = 'Guardando...';
+          await fetch('/api/atelier/actualizar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'update-pulpa', ing_id: ingId, pulpa_markdown: ta.value }),
+          });
+          loadAtelierView(atelierState.activeThesisId);
+        });
+      });
+
+      stream.querySelectorAll('[data-at-move]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await fetch('/api/atelier/actualizar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'move', ing_id: Number(btn.dataset.ingId), direction: btn.dataset.atMove }),
+          });
+          loadAtelierView(atelierState.activeThesisId);
+        });
+      });
+
+      stream.querySelectorAll('[data-at-audit]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const ingId = Number(btn.dataset.atAudit);
+          const orig = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = '⏳ Auditando 3 lentes...';
+          try {
+            const res = await fetch('/api/atelier/auditar', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ing_id: ingId }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+            await loadAtelierView(atelierState.activeThesisId);
+          } catch (err) {
+            alert(`Error en Agente Crítico: ${err.message}`);
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        });
+      });
+    }
+
+    el('at-view-refresh').addEventListener('click', () => loadAtelierView(atelierState.activeThesisId));
+    el('at-btn-new-thesis').addEventListener('click', () => {
+      const f = el('at-new-thesis-form');
+      f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+    });
+    el('at-create-save').addEventListener('click', async () => {
+      const title = el('at-create-title').value.trim();
+      if (!title) return;
+      const res = await fetch('/api/atelier/actualizar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'create-thesis', title, core_hypothesis: el('at-create-hyp').value.trim() }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        el('at-create-title').value = '';
+        el('at-create-hyp').value = '';
+        el('at-new-thesis-form').style.display = 'none';
+        loadAtelierView(data.thesis_id);
+      }
+    });
+
+    // ── VISTA 3: CRONOLOGÍA Y JERARQUÍA (HTML/CSS/SVG PURO) ──
+    async function loadCronologiaView() {
+      const stage = el('crono-stage');
+      try {
+        const res = await fetch('/api/atelier/cronologia');
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        cronoState.data = data;
+        renderCronologia();
+      } catch (err) {
+        stage.innerHTML = `<div style="color:#fca5a5;font-family:'IBM Plex Mono',monospace;font-size:12px;">Error cargando cronología: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderCronologia() {
+      const stage = el('crono-stage');
+      const data = cronoState.data;
+      if (!data) return;
+
+      if (cronoState.mode === 'tree') {
+        const nbs = data.notebooks || [];
+        const threads = data.threads || [];
+        const chapters = data.chapters || [];
+        stage.innerHTML = nbs.map((nb) => {
+          const nbThreads = threads.filter((t) => t.thesis_id === nb.thesis_id);
+          const nbChaps = chapters.filter((c) => c.thesis_id === nb.thesis_id);
+          return `
+            <div class="tree-root">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <div class="eyebrow">Tesina · ${escapeHtml(nb.thesis_id)}</div>
+                  <div style="font-family:'Cinzel',serif;font-size:1.05rem;color:#f4f0e8;margin-top:2px;">${escapeHtml(nb.title)}</div>
+                </div>
+                <button type="button" class="btn-small" data-jump-thesis="${escapeHtml(nb.thesis_id)}" style="color:#f4dfb6;">Abrir en Atelier →</button>
+              </div>
+              <div class="tree-children">
+                ${nbThreads.length ? nbThreads.map((t) => `
+                  <div class="tree-leaf">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="ing-code-pill">#${escapeHtml(t.ing_code)}</span>
+                      <strong style="font-size:12.8px;color:#eceee9;">${escapeHtml(t.stage_title)}</strong>
+                    </div>
+                    <div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-muted);margin-top:5px;">
+                      Fuente: ${escapeHtml(t.source_ai)} · ${t.quotes_count} citas · ${t.alerts_count} alertas/lentes · ${t.linked_nodes.length} nodos
+                    </div>
+                  </div>
+                `).join('') : '<div style="font-size:12px;color:var(--text-muted);">Sin tramos #ING aún.</div>'}
+                ${nbChaps.map((c) => `
+                  <div class="tree-leaf" style="border-color:var(--border-strong);">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--accent-copper);">CAPÍTULO ${c.chapter_number}</span>
+                    <div style="font-size:12.5px;color:#f4dfb6;margin-top:2px;">${escapeHtml(c.title)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+        stage.querySelectorAll('[data-jump-thesis]').forEach((b) => {
+          b.addEventListener('click', () => switchMainView('atelier', b.dataset.jumpThesis));
+        });
+      } else {
+        const nodes = (data.timeline_nodes || []).filter((n) => n.year_start !== null && n.year_start !== undefined);
+        const undated = (data.timeline_nodes || []).filter((n) => n.year_start === null || n.year_start === undefined);
+        stage.innerHTML = `
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-muted);margin-bottom:12px;">
+            ${nodes.length} nodos fechados cronológicamente (D1 bento_nodes) · ${undated.length} conceptos atemporales
+          </div>
+          <div class="timeline-rail">
+            ${nodes.map((n) => `
+              <div class="tl-node">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;color:var(--accent-copper);">${escapeHtml(String(n.year_start))}</span>
+                    <strong style="font-size:13.5px;color:#f3f1eb;">${escapeHtml(n.label)}</strong>
+                  </div>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-muted);">${escapeHtml(n.type || 'nodo')} ${n.city_name ? '· ' + escapeHtml(n.city_name) : ''}</span>
+                </div>
+                ${n.summary ? `<p style="font-size:12.2px;color:var(--text-secondary);margin-top:5px;line-height:1.5;">${escapeHtml(String(n.summary).slice(0, 220))}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    el('btn-crono-tree').addEventListener('click', () => {
+      cronoState.mode = 'tree';
+      el('btn-crono-tree').classList.add('active');
+      el('btn-crono-timeline').classList.remove('active');
+      renderCronologia();
+    });
+    el('btn-crono-timeline').addEventListener('click', () => {
+      cronoState.mode = 'timeline';
+      el('btn-crono-timeline').classList.add('active');
+      el('btn-crono-tree').classList.remove('active');
+      renderCronologia();
+    });
+    el('btn-crono-reload').addEventListener('click', loadCronologiaView);
+
+    if (window.location.hash === '#atelier') switchMainView('atelier');
+    else if (window.location.hash === '#cronologia') switchMainView('cronologia');
 
     loadSessions();
     loadHealthAndFilters();
