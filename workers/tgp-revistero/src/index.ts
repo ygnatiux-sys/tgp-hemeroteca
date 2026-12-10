@@ -21,7 +21,7 @@ export interface Env {
 const WIKI_UA =
   'TGP-Revistero-Studio/2.0 (https://thegreatpuzzleproject.com; contact@thegreatpuzzleproject.com)';
 const R2_PUBLIC_BASE = 'https://storage.thegreatpuzzleproject.com';
-const ALLOWED_PROXY_HOSTS = new Set(['upload.wikimedia.org']);
+const ALLOWED_PROXY_HOSTS = new Set(['upload.wikimedia.org', 'thumb.wikimedia.org']);
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const EXCLUDE_TITLE_RE =
   /\b(flag|bandera|coat of arms|escudo|locator|location map|blank map|icon|icono|logo|symbol|diagram|seal of|floor plan|svg|pdf|djvu|tiff?)\b/i;
