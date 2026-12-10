@@ -1281,13 +1281,13 @@ export default {
           });
         }
 
-        // 10. ETAPA 1: GET /api/atelier/estado (Cuadernos, hilos #ING, capítulos y nodos de tgp-bento-graph)
+        // 10. ETAPA 1: GET /api/atelier/estado (Cuadernos, hilos #ING, capítulos compilados, grounding y puentes trans-tesis)
         if (path === '/api/atelier/estado' && request.method === 'GET') {
           if (!env.BENTO_DB) {
             return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
           }
           const reqThesisId = (url.searchParams.get('thesis_id') || '').trim();
-          const [nbRes, allThRes, allChRes, nodesRes] = await Promise.all([
+          const [nbRes, allThRes, allChRes, nodesRes, edgesRes, gndRes] = await Promise.all([
             env.BENTO_DB.prepare(
               `SELECT thesis_id, title, core_hypothesis, status, created_at FROM thesis_notebooks ORDER BY created_at ASC`
             ).all(),
@@ -1296,12 +1296,20 @@ export default {
                FROM ingestion_threads ORDER BY sort_order ASC, ing_id ASC`
             ).all(),
             env.BENTO_DB.prepare(
-              `SELECT chapter_id, thesis_id, chapter_number, title, source_ing_ids_json, created_at
+              `SELECT chapter_id, thesis_id, chapter_number, title, source_ing_ids_json, compiled_prose_markdown, footnotes_json, created_at
                FROM thesis_compiled_chapters ORDER BY chapter_number ASC, created_at DESC`
             ).all(),
             env.BENTO_DB.prepare(
               `SELECT id, label, type, epoch, year_start, decade, city_name, summary
-               FROM bento_nodes ORDER BY COALESCE(year_start, 99999) ASC, label ASC LIMIT 200`
+               FROM bento_nodes ORDER BY COALESCE(year_start, 99999) ASC, label ASC LIMIT 250`
+            ).all(),
+            env.BENTO_DB.prepare(
+              `SELECT id, source_id, target_id, category, relation_type, relation_label, weight, book_or_source_title, evidence_book, evidence_note
+               FROM bento_edges ORDER BY weight DESC LIMIT 300`
+            ).all(),
+            env.BENTO_DB.prepare(
+              `SELECT grounding_id, node_id, source_type, r2_bucket_path, verified_excerpt, bibliographic_ref
+               FROM node_grounding_corpus LIMIT 250`
             ).all(),
           ]);
 
@@ -1309,6 +1317,20 @@ export default {
           const allThreads = (allThRes.results || []) as Array<Record<string, unknown>>;
           const allChapters = (allChRes.results || []) as Array<Record<string, unknown>>;
           const nodes = (nodesRes.results || []) as Array<Record<string, unknown>>;
+          const allEdges = (edgesRes.results || []) as Array<Record<string, unknown>>;
+          const allGrounding = (gndRes.results || []) as Array<Record<string, unknown>>;
+
+          const normNodeSlug = (raw: unknown) => {
+            const s = String(raw || '')
+              .trim()
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9-]+/g, '-')
+              .replace(/^-+|-+$/g, '');
+            if (!s) return '';
+            return s.startsWith('node-') ? s : `node-${s}`;
+          };
 
           const activeThesisId =
             reqThesisId && notebooks.some((n) => n.thesis_id === reqThesisId)
@@ -1339,6 +1361,7 @@ export default {
             .filter((t) => String(t.thesis_id || '') === activeThesisId)
             .map((t) => {
               const idNum = Number(t.ing_id || 0);
+              const linked = parseJsonSafe(t.linked_nodes_json).map(normNodeSlug).filter(Boolean);
               return {
                 ing_id: idNum,
                 ing_code: `ING-${String(idNum).padStart(4, '0')}`,
@@ -1349,7 +1372,7 @@ export default {
                 pulpa_markdown: String(t.pulpa_markdown || ''),
                 extracted_quotes: parseJsonSafe(t.extracted_quotes_json),
                 verification_alerts: parseJsonSafe(t.verification_alerts_json),
-                linked_nodes: parseJsonSafe(t.linked_nodes_json),
+                linked_nodes: linked,
                 sort_order: Number(t.sort_order || 0),
                 created_at: String(t.created_at || ''),
               };
@@ -1360,7 +1383,95 @@ export default {
             .map((c) => ({
               ...c,
               source_ing_ids: parseJsonSafe(c.source_ing_ids_json),
+              footnotes: parseJsonSafe(c.footnotes_json),
             }));
+
+          // Puentes Trans-Tesis y Cruces IA (paridad 100% con computeCrossThesisBridges)
+          const nbTitleMap = new Map(notebooks.map((n) => [String(n.thesis_id || ''), String(n.title || '')]));
+          const nodeMap = new Map(nodes.map((n) => [String(n.id || ''), n]));
+          const nodeToTheses = new Map<string, Set<string>>();
+          for (const t of allThreads) {
+            const tid = String(t.thesis_id || '');
+            for (const rawId of parseJsonSafe(t.linked_nodes_json)) {
+              const nid = normNodeSlug(rawId);
+              if (!nid) continue;
+              const set = nodeToTheses.get(nid) || new Set<string>();
+              set.add(tid);
+              nodeToTheses.set(nid, set);
+            }
+          }
+          const activeNodeSet = new Set<string>();
+          for (const [nid, tSet] of nodeToTheses.entries()) {
+            if (tSet.has(activeThesisId)) activeNodeSet.add(nid);
+          }
+
+          const crossThesisBridges: Array<Record<string, unknown>> = [];
+          const seenBridge = new Set<string>();
+
+          for (const nid of activeNodeSet) {
+            const tSet = nodeToTheses.get(nid);
+            if (!tSet) continue;
+            for (const otherTid of tSet) {
+              if (otherTid === activeThesisId) continue;
+              const key = `shared-${nid}-${otherTid}`;
+              if (seenBridge.has(key)) continue;
+              seenBridge.add(key);
+              const nObj = nodeMap.get(nid);
+              const label = String(nObj?.label || nid);
+              crossThesisBridges.push({
+                id: key,
+                type: 'SHARED_NODE',
+                source_node_id: nid,
+                source_label: label,
+                target_node_id: nid,
+                target_label: label,
+                other_thesis_id: otherTid,
+                other_thesis_title: nbTitleMap.get(otherTid) || otherTid,
+                category: 'CRUCE_IA',
+                relation_type: 'Nodo Puente Compartido',
+                explanation: `${label} actúa como bisagra directa entre esta Tesina y "${nbTitleMap.get(otherTid) || otherTid}".`,
+              });
+            }
+          }
+
+          for (const edge of allEdges) {
+            const srcId = String(edge.source_id || '');
+            const tgtId = String(edge.target_id || '');
+            const srcInActive = activeNodeSet.has(srcId);
+            const tgtInActive = activeNodeSet.has(tgtId);
+            if (!srcInActive && !tgtInActive) continue;
+            const srcTheses = Array.from(nodeToTheses.get(srcId) || []);
+            const tgtTheses = Array.from(nodeToTheses.get(tgtId) || []);
+            const otherTid =
+              srcTheses.find((tid) => tid !== activeThesisId) ||
+              tgtTheses.find((tid) => tid !== activeThesisId) ||
+              (String(edge.category || '') === 'CRUCE_IA' ? activeThesisId : '');
+            if (!otherTid) continue;
+            const key = `edge-${String(edge.id || '')}`;
+            if (seenBridge.has(key)) continue;
+            seenBridge.add(key);
+            const srcNode = nodeMap.get(srcId);
+            const tgtNode = nodeMap.get(tgtId);
+            crossThesisBridges.push({
+              id: key,
+              type: otherTid !== activeThesisId ? 'CROSS_THESIS_EDGE' : 'INTERNAL_AI_CROSS',
+              source_node_id: srcId,
+              source_label: String(srcNode?.label || srcId),
+              target_node_id: tgtId,
+              target_label: String(tgtNode?.label || tgtId),
+              other_thesis_id: otherTid,
+              other_thesis_title:
+                otherTid !== activeThesisId
+                  ? nbTitleMap.get(otherTid) || otherTid
+                  : 'Cruce Transversal en esta Tesina',
+              category: String(edge.category || 'CRUCE_IA'),
+              relation_type: String(edge.relation_type || 'Se cruza con (Puente IA)'),
+              book_title: String(edge.book_or_source_title || edge.evidence_book || ''),
+              explanation: String(edge.relation_label || edge.evidence_note || ''),
+            });
+          }
+
+          const grounding = allGrounding.filter((g) => activeNodeSet.has(normNodeSlug(g.node_id)));
 
           return jsonRes({
             ok: true,
@@ -1369,6 +1480,8 @@ export default {
             notebooks: enrichedNotebooks,
             threads,
             chapters,
+            cross_thesis_bridges: crossThesisBridges,
+            grounding,
             nodes,
           });
         }
@@ -1691,6 +1804,323 @@ ${JSON.stringify(bentoNodes)}`;
             threads,
             chapters: chRes.results || [],
             timeline_nodes: nodesRes.results || [],
+          });
+        }
+
+        // 14. PARIDAD ATELIER: POST /api/atelier/compilar-capitulo (Compilador Grounded con notas al pie [^1] en thesis_compiled_chapters)
+        if (path === '/api/atelier/compilar-capitulo' && request.method === 'POST') {
+          if (!env.BENTO_DB) {
+            return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
+          }
+          const body = (await request.json().catch(() => ({}))) as {
+            thesis_id?: string;
+            ing_ids?: number[];
+            chapter_title?: string;
+          };
+          const thesisId = String(body.thesis_id || '').trim();
+          if (!thesisId) {
+            return jsonRes({ ok: false, error: 'thesis_id requerido para compilar capítulo.' }, 400);
+          }
+
+          const notebook = await env.BENTO_DB.prepare(
+            `SELECT thesis_id, title, core_hypothesis FROM thesis_notebooks WHERE thesis_id = ?1`
+          )
+            .bind(thesisId)
+            .first<{ thesis_id: string; title: string; core_hypothesis: string }>();
+          if (!notebook) {
+            return jsonRes({ ok: false, error: 'Tesina no encontrada.' }, 404);
+          }
+
+          const threadsRes = await env.BENTO_DB.prepare(
+            `SELECT ing_id, source_ai, stage_title, pulpa_markdown, extracted_quotes_json, verification_alerts_json, linked_nodes_json
+             FROM ingestion_threads WHERE thesis_id = ?1 ORDER BY sort_order ASC, ing_id ASC`
+          )
+            .bind(thesisId)
+            .all<Record<string, unknown>>();
+          let threads = threadsRes.results || [];
+          const selIds = Array.isArray(body.ing_ids) ? body.ing_ids.map(Number).filter(Boolean) : [];
+          if (selIds.length > 0) {
+            threads = threads.filter((t) => selIds.includes(Number(t.ing_id)));
+          }
+          if (threads.length === 0) {
+            return jsonRes({ ok: false, error: 'No hay tramos #ING en esta tesina para compilar.' }, 400);
+          }
+
+          const normSlug = (raw: unknown) => {
+            const s = String(raw || '')
+              .trim()
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9-]+/g, '-')
+              .replace(/^-+|-+$/g, '');
+            return !s ? '' : s.startsWith('node-') ? s : `node-${s}`;
+          };
+
+          const nodeIdSet = new Set<string>();
+          for (const t of threads) {
+            try {
+              const arr = JSON.parse(String(t.linked_nodes_json || '[]'));
+              if (Array.isArray(arr)) arr.forEach((x) => nodeIdSet.add(normSlug(x)));
+            } catch {}
+          }
+
+          const [nodesR, edgesR, gndR] = await Promise.all([
+            env.BENTO_DB.prepare(`SELECT id, label FROM bento_nodes LIMIT 300`).all<{ id: string; label: string }>(),
+            env.BENTO_DB.prepare(
+              `SELECT source_id, target_id, category, relation_type, relation_label, weight, book_or_source_title, evidence_book, evidence_note
+               FROM bento_edges ORDER BY weight DESC LIMIT 300`
+            ).all<Record<string, unknown>>(),
+            env.BENTO_DB.prepare(
+              `SELECT node_id, source_type, r2_bucket_path, verified_excerpt, bibliographic_ref FROM node_grounding_corpus LIMIT 250`
+            ).all<Record<string, unknown>>(),
+          ]);
+
+          const nodeMap = new Map((nodesR.results || []).map((n) => [n.id, n.label]));
+          const relevantGrounding = (gndR.results || []).filter((g) => nodeIdSet.has(normSlug(g.node_id)));
+          const relevantEdges = (edgesR.results || []).filter(
+            (e) => nodeIdSet.has(String(e.source_id || '')) || nodeIdSet.has(String(e.target_id || ''))
+          );
+
+          const fmtIng = (id: unknown) => `ING-${String(Number(id || 0)).padStart(4, '0')}`;
+
+          const compilerSystemPrompt = `Sos el Redactor Jefe y Compilador Historiográfico de The Great Puzzle Project.
+Tu misión es transformar una serie de tramos de investigación numerados (#ING_THREADS) en un capítulo de libro/tesis de alto rigor académico, ensayístico y narrativo.
+
+REGLAS DE COMPILACIÓN Y GROUNDING ESTRICTO:
+1. PRIORIDAD AL GROUNDING Y CITAS CRUDAS: Contrastá los desarrollos de [INGESTED_THREADS] con sus citas extraídas y con [PRIVATE_GROUNDING_D1_R2]. Si un dato sigue sin poder verificarse, indicá una nota editorial \`[Verificar en fuente primaria: ...]\`.
+2. ARQUITECTURA DIALÉCTICA: Prohibidas las listas cronológicas escolares. Escribí prosa ensayística fluida estructurada en torno a tensiones historiográficas, trasbordos intelectuales y contextos materiales.
+3. APARATO CRÍTICO Y NOTAS AL PIE: Incorporá citas en el cuerpo y cerrá con un bloque formal de Notas al Pie (\`[^1]\`, \`[^2]\`) respaldado por las citas de los tramos #ING y el Grounding D1/R2.
+4. TRAZABILIDAD: Mantené anclajes \`[[node-id]]\` cuando aparezcan en los insumos e indicá al margen de cada sección qué tramos la nutrieron (ej. \`[Fuente: #ING-0001, #ING-0004]\`).`;
+
+          const block1 = `[THESIS_HYPOTHESIS]:\nTítulo: ${notebook.title}\nPremisa Rectora: ${notebook.core_hypothesis}`;
+          const block2 = `[INGESTED_THREADS]:\n${threads
+            .map(
+              (t) =>
+                `--- HILO #${fmtIng(t.ing_id)} (Fuente: ${t.source_ai} | Etapa: ${t.stage_title}) ---\n` +
+                `Desarrollo:\n${String(t.pulpa_markdown || '').slice(0, 10000)}\n` +
+                `Citas Extraídas: ${String(t.extracted_quotes_json || '[]').slice(0, 6000)}\n` +
+                `Alertas / Lentes Críticos: ${String(t.verification_alerts_json || '[]').slice(0, 3000)}`
+            )
+            .join('\n\n')}`;
+          const block3 = `[PRIVATE_GROUNDING_D1_R2]:\n${relevantGrounding
+            .map(
+              (g) =>
+                `- Nodo [[${normSlug(g.node_id)}]] | ${g.source_type} (${g.r2_bucket_path})\n  Extracto: ${g.verified_excerpt}\n  Cita: ${g.bibliographic_ref}`
+            )
+            .join('\n')}`;
+          const block4 = `[GRAPH_EDGES]:\n${relevantEdges
+            .map((e) => {
+              const s = nodeMap.get(String(e.source_id || '')) || String(e.source_id || '');
+              const tg = nodeMap.get(String(e.target_id || '')) || String(e.target_id || '');
+              return `- [[${e.source_id}]] (${s}) --[${e.category}: ${e.relation_type} | Peso ${e.weight}/10]--> [[${e.target_id}]] (${tg}) | Obra: ${e.book_or_source_title || e.evidence_book || ''}`;
+            })
+            .join('\n')}`;
+
+          const fullPrompt = `${compilerSystemPrompt}\n\n${block1}\n\n${block2}\n\n${block3}\n\n${block4}`;
+
+          let compiledMarkdown = '';
+          let modelUsed = 'fallback-local';
+          if (env.GEMINI_API_KEY) {
+            for (const modelName of ['gemini-2.5-pro', 'gemini-3.8-flash', 'gemini-2.5-flash']) {
+              if (compiledMarkdown) break;
+              try {
+                const gRes = await fetch(
+                  `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+                  {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      contents: [{ parts: [{ text: fullPrompt }] }],
+                      generationConfig: { temperature: 0.25, maxOutputTokens: 8192 },
+                    }),
+                  }
+                );
+                if (gRes.ok) {
+                  const gData = (await gRes.json()) as {
+                    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+                  };
+                  const txt = (gData.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+                  if (txt) {
+                    compiledMarkdown = txt;
+                    modelUsed = modelName;
+                  }
+                }
+              } catch {}
+            }
+          }
+
+          if (!compiledMarkdown) {
+            const ingCodes = threads.map((t) => `#${fmtIng(t.ing_id)}`).join(', ');
+            compiledMarkdown = [
+              `# Capítulo Compilado: ${notebook.title}`,
+              `> Síntesis documental generada sobre ${ingCodes}`,
+              '',
+              `## I. Planteamiento`,
+              notebook.core_hypothesis,
+              '',
+              `## II. Desarrollo por Tramos [${ingCodes}]`,
+              ...threads.map((t) => `### #${fmtIng(t.ing_id)} · ${t.stage_title}\n\n${t.pulpa_markdown}`),
+            ].join('\n');
+          }
+
+          const cntRow = await env.BENTO_DB.prepare(
+            `SELECT COUNT(*) AS cnt FROM thesis_compiled_chapters WHERE thesis_id = ?1`
+          )
+            .bind(thesisId)
+            .first<{ cnt: number }>();
+          const chapNum = Number(cntRow?.cnt ?? 0) + 1;
+          const chapterId = `chap-${thesisId.slice(0, 18)}-${chapNum}-${Date.now().toString(36).slice(-4)}`;
+          const chapterTitle =
+            (body.chapter_title || '').trim() ||
+            `Capítulo ${chapNum}: ${notebook.title} (${threads.map((t) => fmtIng(t.ing_id)).join(' + ')})`;
+
+          const footnotesArray = relevantGrounding.map((g, idx) => ({
+            ref: `[^${idx + 1}]`,
+            node_id: normSlug(g.node_id),
+            bibliographic_ref: String(g.bibliographic_ref || ''),
+            r2_bucket_path: String(g.r2_bucket_path || ''),
+          }));
+
+          await env.BENTO_DB.prepare(
+            `INSERT INTO thesis_compiled_chapters (chapter_id, thesis_id, chapter_number, title, source_ing_ids_json, compiled_prose_markdown, footnotes_json)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
+          )
+            .bind(
+              chapterId,
+              thesisId,
+              chapNum,
+              chapterTitle,
+              JSON.stringify(threads.map((t) => Number(t.ing_id))),
+              compiledMarkdown,
+              JSON.stringify(footnotesArray)
+            )
+            .run();
+
+          return jsonRes({
+            ok: true,
+            model_used: modelUsed,
+            chapter: {
+              chapter_id: chapterId,
+              thesis_id: thesisId,
+              chapter_number: chapNum,
+              title: chapterTitle,
+              source_ing_ids: threads.map((t) => Number(t.ing_id)),
+              compiled_prose_markdown: compiledMarkdown,
+              footnotes: footnotesArray,
+              created_at: new Date().toISOString(),
+            },
+          });
+        }
+
+        // 15. EXPORTACIÓN .MD OBSIDIAN + RESPALDO R2 + PUNTERO LIVIANO EN D1 (scriptorium_docs)
+        if (path === '/api/exportar-md' && (request.method === 'POST' || request.method === 'GET')) {
+          if (!env.BENTO_DB) {
+            return jsonRes({ ok: false, error: 'Binding BENTO_DB no configurado.' }, 503);
+          }
+          await env.BENTO_DB.prepare(
+            `CREATE TABLE IF NOT EXISTS scriptorium_docs (
+              id TEXT PRIMARY KEY,
+              r2_key TEXT NOT NULL,
+              r2_url TEXT,
+              titulo TEXT NOT NULL,
+              source_type TEXT NOT NULL,
+              tags TEXT DEFAULT '[]',
+              turso_refs_json TEXT DEFAULT '[]',
+              thesis_id TEXT,
+              size_bytes INTEGER DEFAULT 0,
+              created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )`
+          ).run();
+
+          if (request.method === 'GET') {
+            const list = await env.BENTO_DB.prepare(
+              `SELECT id, r2_key, r2_url, titulo, source_type, tags, thesis_id, size_bytes, created_at
+               FROM scriptorium_docs ORDER BY created_at DESC LIMIT 40`
+            ).all();
+            return jsonRes({ ok: true, docs: list.results || [] });
+          }
+
+          const body = (await request.json().catch(() => ({}))) as {
+            titulo?: string;
+            markdown_final?: string;
+            source_type?: string;
+            tags?: string[];
+            turso_refs?: Array<Record<string, unknown>>;
+            thesis_id?: string;
+          };
+
+          const titulo = String(body.titulo || 'Nota TGP Scriptorium').trim().slice(0, 180);
+          const mdContent = String(body.markdown_final || '').trim();
+          if (!mdContent) {
+            return jsonRes({ ok: false, error: 'markdown_final requerido.' }, 400);
+          }
+
+          const slug =
+            titulo
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 64) || 'nota-scriptorium';
+
+          const ts = Date.now();
+          const docId = `sdoc-${ts.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+          const r2Key = `scriptorium-md/${ts}-${slug}.md`;
+          const r2Url = `r2://tgp-storage/${r2Key}`;
+          const encoded = new TextEncoder().encode(mdContent);
+
+          let r2Saved = false;
+          if (env.TGP_STORAGE) {
+            await env.TGP_STORAGE.put(r2Key, encoded, {
+              httpMetadata: { contentType: 'text/markdown; charset=utf-8' },
+              customMetadata: {
+                titulo,
+                source_type: String(body.source_type || 'informe_rag'),
+              },
+            });
+            r2Saved = true;
+          }
+
+          const tagsJson = JSON.stringify(Array.isArray(body.tags) ? body.tags.slice(0, 16) : []);
+          // Solo punteros livianos a Turso (book_hash, chunk_id, folio), JAMÁS espejar fragmentos en D1
+          const refsJson = JSON.stringify(
+            Array.isArray(body.turso_refs)
+              ? body.turso_refs.slice(0, 20).map((r) => ({
+                  book_hash: String(r.book_hash || ''),
+                  chunk_id: String(r.chunk_id || ''),
+                  folio: String(r.folio || ''),
+                  cita_breve: String(r.cita_breve || '').slice(0, 180),
+                }))
+              : []
+          );
+
+          await env.BENTO_DB.prepare(
+            `INSERT INTO scriptorium_docs (id, r2_key, r2_url, titulo, source_type, tags, turso_refs_json, thesis_id, size_bytes)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`
+          )
+            .bind(
+              docId,
+              r2Key,
+              r2Url,
+              titulo,
+              String(body.source_type || 'informe_rag').slice(0, 40),
+              tagsJson,
+              refsJson,
+              body.thesis_id ? String(body.thesis_id).slice(0, 80) : null,
+              encoded.byteLength
+            )
+            .run();
+
+          return jsonRes({
+            ok: true,
+            id: docId,
+            r2_key: r2Key,
+            r2_url: r2Url,
+            r2_saved: r2Saved,
+            filename: `${slug}.md`,
+            size_bytes: encoded.byteLength,
           });
         }
 

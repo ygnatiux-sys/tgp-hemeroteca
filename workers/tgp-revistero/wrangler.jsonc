@@ -1,0 +1,33 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "tgp-revistero",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-22",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "revistero.thegreatpuzzleproject.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "BENTO_DB",
+      "database_name": "tgp-bento-graph",
+      "database_id": "aa01ee43-5c7a-4039-9c44-aa131e240b78"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "TGP_STORAGE",
+      "bucket_name": "tgp-storage"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
