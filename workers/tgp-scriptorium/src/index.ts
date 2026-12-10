@@ -859,7 +859,7 @@ export default {
                   sql: `
                     SELECT
                       s.folio, s.source, s.anio, s.mes, s.fecha_original,
-                      s.origen_tipo, s.titulo, s.ejes_tgp, s.ficha_md, s.modelo_curacion
+                      s.origen_tipo, s.categoria_previa, s.titulo, s.ejes_tgp, s.ficha_md, s.modelo_curacion
                     FROM semillas_tgp_fts
                     JOIN semillas_tgp s ON s.folio = semillas_tgp_fts.folio
                     WHERE semillas_tgp_fts MATCH ?
@@ -869,19 +869,25 @@ export default {
                   args: [{ type: 'text', value: seedQ }],
                 },
               ]);
-              sugerenciasTgp = rowsToObjects(sRes[0].response?.result).map((s) => ({
-                folio: s.folio,
-                source: s.source,
-                anio: Number(s.anio || 0),
-                mes: Number(s.mes || 0),
-                fecha_original: s.fecha_original,
-                origen_tipo: s.origen_tipo,
-                titulo: s.titulo,
-                ejes_tgp: s.ejes_tgp,
-                ficha_md: s.ficha_md,
-                modelo_curacion: s.modelo_curacion,
-                etiqueta_visual: `${s.source === 'chatgpt' ? 'ChatGPT' : 'Gemini'} · ${s.anio}-${String(s.mes || '01').padStart(2, '0')}`,
-              }));
+              sugerenciasTgp = rowsToObjects(sRes[0].response?.result).map((s) => {
+                const srcUpper = s.source === 'chatgpt' ? 'CHATGPT' : 'GEMINI';
+                const tipoCap = s.origen_tipo === 'rescatada' ? 'Rescatada' : 'Pura';
+                const ym = `${s.anio}-${String(s.mes || '01').padStart(2, '0')}`;
+                return {
+                  folio: s.folio,
+                  source: s.source,
+                  anio: Number(s.anio || 0),
+                  mes: Number(s.mes || 0),
+                  fecha_original: s.fecha_original,
+                  origen_tipo: s.origen_tipo,
+                  categoria_previa: s.categoria_previa || '',
+                  titulo: s.titulo,
+                  ejes_tgp: s.ejes_tgp,
+                  ficha_md: s.ficha_md,
+                  modelo_curacion: s.modelo_curacion,
+                  etiqueta_visual: `${srcUpper} · ${ym} · ${tipoCap}`,
+                };
+              });
             } catch {
               sugerenciasTgp = [];
             }

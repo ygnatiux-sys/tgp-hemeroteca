@@ -1375,17 +1375,41 @@
       list.innerHTML = currentSeeds.map((s, idx) => {
         const isCgp = s.source === 'chatgpt';
         const ym = `${s.anio || 's/f'}-${String(s.mes || '01').padStart(2, '0')}`;
-        const label = s.etiqueta_visual || `${isCgp ? 'ChatGPT' : 'Gemini'} · ${ym}`;
+        const tipoCap = s.origen_tipo === 'rescatada' ? 'Rescatada' : 'Pura';
+        const label = s.etiqueta_visual || `${isCgp ? 'CHATGPT' : 'GEMINI'} · ${ym} · ${tipoCap}`;
         return `
           <div class="seed-card" data-seed-idx="${idx}">
             <div class="seed-origin-row">
               <span class="${isCgp ? 'seed-badge-chatgpt' : 'seed-badge-gemini'}">${escapeHtml(label)}</span>
-              <span class="seed-folio">${escapeHtml(s.folio || '')} · ${escapeHtml(s.origen_tipo || '')}</span>
+              <span class="seed-folio">${escapeHtml(s.folio || '')}</span>
             </div>
             <div class="seed-title">${escapeHtml(s.titulo || 'Semilla TGP')}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px;">
+              <span style="font-size:10px;color:var(--text-muted);">${s.categoria_previa ? escapeHtml('Prev: ' + s.categoria_previa) : escapeHtml(s.fecha_original || '')}</span>
+              <button type="button" class="btn-small" data-seed-atelier="${idx}" style="font-size:9.5px;border-color:rgba(127,166,147,0.4);color:#b4decb;">📖 Atelier (#ING)</button>
+            </div>
           </div>
         `;
       }).join('');
+
+      list.querySelectorAll('[data-seed-atelier]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const s = currentSeeds[Number(btn.dataset.seedAtelier)];
+          if (!s) return;
+          const srcUpper = s.source === 'chatgpt' ? 'CHATGPT' : 'GEMINI';
+          const banner =
+            `> **[SEMILLA IA PREVIA — NO CITAR COMO FUENTE PRIMARIA]**\n` +
+            `> **Origen:** \`${srcUpper}\` | **Fecha original:** \`${s.fecha_original || (s.anio + '-' + s.mes)}\` | **Folio:** \`${s.folio}\` | **Tipo:** \`${s.origen_tipo || 'pura'}\`${s.categoria_previa ? ` (de \`${s.categoria_previa}\`)` : ''}\n\n`;
+          openAtelierModal(
+            { text: banner + (s.ficha_md || ''), modo: 'semilla_previa' },
+            `[SEMILLA ${srcUpper} · ${s.fecha_original || s.anio}] ${s.titulo || s.folio}`
+          );
+          if (pendingAtelierPayload) {
+            pendingAtelierPayload.fuentes = [];
+          }
+        });
+      });
 
       list.querySelectorAll('.seed-card').forEach((card) => {
         card.addEventListener('click', () => {
@@ -1393,7 +1417,7 @@
           if (!s) return;
           el('rm-meta').textContent = `BORRADOR PREVIO (${s.etiqueta_visual || s.source}) · ${s.folio} · NO CITABLE COMO EVIDENCIA`;
           el('rm-title').textContent = s.titulo || s.folio;
-          el('rm-author').textContent = `Origen: ${s.origen_tipo || 'curada'} · Fecha sesión: ${s.fecha_original || ''}`;
+          el('rm-author').textContent = `Origen: ${s.origen_tipo || 'pura'}${s.categoria_previa ? ' (' + s.categoria_previa + ')' : ''} · Fecha sesión: ${s.fecha_original || ''} · Modelo: ${s.modelo_curacion || 'gemini-3.1-pro-preview'}`;
           el('rm-text').textContent = s.ficha_md || '';
           el('rm-biblio').innerHTML = `<strong>Ejes TGP:</strong> ${escapeHtml(s.ejes_tgp || '—')}`;
           el('rm-nav').style.display = 'none';
