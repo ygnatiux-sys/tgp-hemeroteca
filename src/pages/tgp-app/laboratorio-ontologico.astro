@@ -508,6 +508,9 @@ if (!isDev) {
       <button id="btn-sync-hemeroteca" class="btn btn-gold" title="Recargar la Ontología Global (221 Nodos Base + Biblioteca TGP)">
         ⚡ Sincronizar Cosmos (+1.700 Nodos)
       </button>
+      <button id="btn-toggle-orphans" class="btn btn-dark" style="border-color: rgba(45, 212, 191, 0.55); color: #5eead4;" title="Oculta el anillo exterior de nodos sin conexiones para mostrar solo el núcleo conectado">
+        🔗 Solo conectados
+      </button>
       <button id="btn-recenter" class="btn btn-dark" title="Centrar todos los nodos en la pantalla">
         ⊙ Centrar
       </button>
@@ -680,6 +683,33 @@ if (!isDev) {
     let Graph = null;
     let hoverNode = null;
     let resize = null;
+    let hideOrphans = true;
+
+    function getRenderableGraphData() {
+      if (!hideOrphans) {
+        return { nodes: [...graphData.nodes], links: [...graphData.links] };
+      }
+      const connectedIds = new Set();
+      graphData.links.forEach(l => {
+        const s = typeof l.source === 'object' ? l.source?.id : l.source;
+        const t = typeof l.target === 'object' ? l.target?.id : l.target;
+        if (s) connectedIds.add(s);
+        if (t) connectedIds.add(t);
+      });
+      return {
+        nodes: graphData.nodes.filter(n => connectedIds.has(n.id)),
+        links: [...graphData.links],
+      };
+    }
+
+    function refreshGraphCanvas(autoFit = false) {
+      if (!Graph) return;
+      Graph.graphData(getRenderableGraphData());
+      updateUI();
+      if (autoFit) {
+        setTimeout(() => Graph && Graph.zoomToFit(500, 30), 350);
+      }
+    }
 
     const workspaceEl = document.getElementById('workspace');
     const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
@@ -720,7 +750,7 @@ if (!isDev) {
       console.log('[TGP Grapher] Inicializando grafo con', graphData.nodes.length, 'nodos');
 
       Graph = ForceGraph()(container)
-        .graphData(graphData)
+        .graphData(getRenderableGraphData())
         .nodeId('id')
         .nodeVal(node => node.val || (node.isCategory ? 16 : 8))
         .linkDirectionalParticles(2)
@@ -803,6 +833,16 @@ if (!isDev) {
         if (Graph) Graph.zoomToFit(400, 30);
       });
 
+      // Toggle Solo conectados vs Todos (oculta el anillo exterior de huérfanos sin borrar datos)
+      const btnToggleOrphans = document.getElementById('btn-toggle-orphans');
+      btnToggleOrphans?.addEventListener('click', () => {
+        hideOrphans = !hideOrphans;
+        btnToggleOrphans.textContent = hideOrphans ? '🔗 Solo conectados' : '👁️ Ver todos (con sueltos)';
+        btnToggleOrphans.style.borderColor = hideOrphans ? 'rgba(45, 212, 191, 0.55)' : 'rgba(201, 169, 110, 0.55)';
+        btnToggleOrphans.style.color = hideOrphans ? '#5eead4' : '#f3e4c3';
+        refreshGraphCanvas(true);
+      });
+
       setTimeout(() => {
         resize();
         if (Graph) Graph.zoomToFit(500, 30);
@@ -846,8 +886,7 @@ if (!isDev) {
               }
             });
           }
-          if (Graph) Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
-          updateUI();
+          refreshGraphCanvas(false);
           console.log('[TGP Grapher] Capa Biblioteca lista:', topHubs.length, 'hubs iniciales cargados de', biblioData.meta?.total_nodes, 'nodos totales.');
         } catch (e) {
           console.warn('[TGP Grapher] Capa Biblioteca no cargada:', e);
@@ -894,11 +933,7 @@ if (!isDev) {
               }
             }
           });
-          if (Graph) {
-            Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
-            setTimeout(() => Graph.zoomToFit(600, 30), 400);
-          }
-          updateUI();
+          refreshGraphCanvas(true);
           if (statusText) statusText.textContent = `Biblioteca TGP montada: ${addedBooks} libros sumados (${graphData.nodes.length} nodos activos en el grafo).`;
           if (btn) { btn.textContent = `✅ 1.514 Libros Activos (${graphData.nodes.length})`; }
         } catch (err) {
@@ -932,8 +967,7 @@ if (!isDev) {
           graphData.links.push({ source: l.source, target: l.target, rel: l.rel });
         });
         if (added > 0 && Graph) {
-          Graph.graphData({ nodes: [...graphData.nodes], links: [...graphData.links] });
-          updateUI();
+          refreshGraphCanvas(false);
         }
       };
 
@@ -1014,7 +1048,12 @@ if (!isDev) {
     }
 
     function updateUI() {
-      if (nodeCountEl) nodeCountEl.textContent = graphData.nodes.length;
+      const visibleCount = getRenderableGraphData().nodes.length;
+      if (nodeCountEl) {
+        nodeCountEl.textContent = hideOrphans && visibleCount !== graphData.nodes.length
+          ? `${visibleCount} / ${graphData.nodes.length}`
+          : String(graphData.nodes.length);
+      }
       if (linkCountEl) linkCountEl.textContent = graphData.links.length;
       if (cypherOutput) {
         cypherOutput.value = cypherHistory.join('\n\n');
