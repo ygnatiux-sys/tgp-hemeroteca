@@ -57,14 +57,14 @@ def load_config(require_turso: bool = True) -> tuple[str, str, str]:
     return turso_url.strip(), turso_token.strip(), gemini_key.strip()
 
 
-def turso_pipeline(url: str, token: str, statements: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def turso_pipeline(url: str, token: str, statements: list[dict[str, Any]], timeout_s: int = 90) -> list[dict[str, Any]]:
     endpoint = url.replace("libsql://", "https://").rstrip("/") + "/v2/pipeline"
     reqs = [{"type": "execute", "stmt": s} for s in statements] + [{"type": "close"}]
     r = requests.post(
         endpoint,
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         json={"requests": reqs},
-        timeout=90,
+        timeout=timeout_s,
     )
     r.raise_for_status()
     data = r.json()
@@ -247,15 +247,21 @@ def main() -> None:
         print(f"  [semillas emb] {min(start + args.batch_size, len(seeds))}/{len(seeds)} OK")
         time.sleep(0.25)
 
+    print("[APPLY] Creando/verificando índice idx_libros_emb...", flush=True)
     turso_pipeline(
         url,
         token,
-        [
-            {"sql": "CREATE INDEX IF NOT EXISTS idx_libros_emb ON libros(libsql_vector_idx(emb))"},
-            {"sql": "CREATE INDEX IF NOT EXISTS idx_semillas_emb ON semillas_tgp(libsql_vector_idx(emb))"},
-        ],
+        [{"sql": "CREATE INDEX IF NOT EXISTS idx_libros_emb ON libros(libsql_vector_idx(emb))"}],
+        timeout_s=300,
     )
-    print("[APPLY] Índices vectoriales idx_libros_emb e idx_semillas_emb listos.")
+    print("[APPLY] idx_libros_emb OK. Creando/verificando idx_semillas_emb...", flush=True)
+    turso_pipeline(
+        url,
+        token,
+        [{"sql": "CREATE INDEX IF NOT EXISTS idx_semillas_emb ON semillas_tgp(libsql_vector_idx(emb))"}],
+        timeout_s=300,
+    )
+    print("[APPLY] Índices vectoriales idx_libros_emb e idx_semillas_emb listos.", flush=True)
 
 
 if __name__ == "__main__":
