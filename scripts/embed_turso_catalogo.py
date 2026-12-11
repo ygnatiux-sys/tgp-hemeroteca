@@ -127,14 +127,63 @@ def ensure_vector_column(url: str, token: str, table: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="Prueba 1 vector 768d sin escribir en Turso")
-    ap.add_argument("--apply", action="store_true", help="Vectoriza pendientes en libros y semillas_tgp y crea índices")
+    ap.add_argument("--apply", action="store_true", help="Vectoriza pendientes en libros y semillas_tgp")
+    ap.add_argument("--verify", action="store_true", help="Verifica conteos reales y prueba búsqueda coseno 768d")
     ap.add_argument("--batch-size", type=int, default=100)
     args = ap.parse_args()
 
-    if not args.dry_run and not args.apply:
+    if not args.dry_run and not args.apply and not args.verify:
         args.dry_run = True
 
-    url, token, gemini_key = load_config(require_turso=bool(args.apply))
+    url, token, gemini_key = load_config(require_turso=bool(args.apply or args.verify))
+
+    if args.verify:
+        res = turso_pipeline(
+            url,
+            token,
+            [
+                {"sql": "SELECT COUNT(*) AS cnt FROM libros"},
+                {"sql": "SELECT COUNT(*) AS cnt FROM libros WHERE emb IS NOT NULL"},
+                {"sql": "SELECT COUNT(*) AS cnt FROM libros WHERE rubros_json IS NOT NULL AND TRIM(rubros_json) != ''"},
+                {"sql": "SELECT COUNT(*) AS cnt FROM semillas_tgp"},
+                {"sql": "SELECT COUNT(*) AS cnt FROM semillas_tgp WHERE emb IS NOT NULL"},
+                {"sql": "SELECT COUNT(*) AS cnt FROM semillas_tgp WHERE rubros_json IS NOT NULL AND TRIM(rubros_json) != ''"},
+                {"sql": "SELECT COUNT(*) AS cnt FROM fragmentos"},
+            ],
+        )
+        counts = [int(rows_to_dicts(r)[0]["cnt"]) for r in res[:7]]
+        print(
+            f"=== VERIFICACIÓN TURSO ===\n"
+            f"libros:       total={counts[0]} | emb_768d={counts[1]} | facetas={counts[2]}\n"
+            f"semillas_tgp: total={counts[3]} | emb_768d={counts[4]} | facetas={counts[5]}\n"
+            f"fragmentos:   total={counts[6]} (INTACTO)"
+        )
+        q_text = "eterno retorno tiempo ciclico cosmologia"
+        vec = batch_embed(gemini_key, [q_text])[0]
+        t0 = time.time()
+        r_vec = turso_pipeline(
+            url,
+            token,
+            [
+                {
+                    "sql": "SELECT folio, titulo, ROUND(vector_distance_cos(emb, vector32(?)), 4) AS dist FROM semillas_tgp WHERE emb IS NOT NULL ORDER BY dist ASC LIMIT 4",
+                    "args": [{"type": "text", "value": json.dumps(vec)}],
+                },
+                {
+                    "sql": "SELECT book_hash, titulo_canonico, autor, ROUND(vector_distance_cos(emb, vector32(?)), 4) AS dist FROM libros WHERE emb IS NOT NULL ORDER BY dist ASC LIMIT 4",
+                    "args": [{"type": "text", "value": json.dumps(vec)}],
+                },
+            ],
+        )
+        ms = int((time.time() - t0) * 1000)
+        print(f"\n=== PRUEBA VECTOR COSENO EXACTO ({ms} ms) para '{q_text}' ===")
+        print("--- Top 4 Semillas ---")
+        for row in rows_to_dicts(r_vec[0]):
+            print(f"  dist={row['dist']} | {row['folio']} | {row['titulo'][:65]}")
+        print("--- Top 4 Libros ---")
+        for row in rows_to_dicts(r_vec[1]):
+            print(f"  dist={row['dist']} | {row['autor']} — {row['titulo_canonico'][:55]}")
+        return
 
     if args.dry_run:
         if url and token:

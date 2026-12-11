@@ -910,16 +910,19 @@ export default {
           let librosSemantica: Array<Record<string, unknown>> = [];
           if (queryVec768) {
             try {
-              const vecBookWhere = hasRubroFilter ? "WHERE COALESCE(l.rubros_json, '') LIKE ?" : '';
-              const vecBookArgs: TursoArg[] = [{ type: 'text', value: queryVec768 }];
+              const vecBookWhere = hasRubroFilter
+                ? "WHERE l.emb IS NOT NULL AND COALESCE(l.rubros_json, '') LIKE ?"
+                : 'WHERE l.emb IS NOT NULL';
+              const vecBookArgs: TursoArg[] = [];
               if (hasRubroFilter) vecBookArgs.push({ type: 'text', value: `%"${activeRubro}"%` });
+              vecBookArgs.push({ type: 'text', value: queryVec768 });
               const vbRes = await tursoQuery(env, [
                 {
                   sql: `
                     SELECT l.book_hash, l.titulo_canonico, l.autor, l.anio_publicacion, l.corpus_estatuto, l.rubros_json
-                    FROM vector_top_k('idx_libros_emb', vector32(?), 8) v
-                    JOIN libros l ON l.rowid = v.id
+                    FROM libros l
                     ${vecBookWhere}
+                    ORDER BY vector_distance_cos(l.emb, vector32(?)) ASC
                     LIMIT 5
                   `,
                   args: vecBookArgs,
@@ -996,18 +999,21 @@ export default {
               }
 
               if (queryVec768) {
-                const vecWhere = hasRubroFilter ? "WHERE COALESCE(s.rubros_json, '') LIKE ?" : '';
-                const vecArgs: TursoArg[] = [{ type: 'text', value: queryVec768 }];
+                const vecWhere = hasRubroFilter
+                  ? "WHERE s.emb IS NOT NULL AND COALESCE(s.rubros_json, '') LIKE ?"
+                  : 'WHERE s.emb IS NOT NULL';
+                const vecArgs: TursoArg[] = [];
                 if (hasRubroFilter) vecArgs.push({ type: 'text', value: `%"${activeRubro}"%` });
+                vecArgs.push({ type: 'text', value: queryVec768 });
                 stmts.push({
                   sql: `
                     SELECT
                       s.folio, s.source, s.anio, s.mes, s.fecha_original,
                       s.origen_tipo, s.categoria_previa, s.titulo, s.ejes_tgp, s.ficha_md, s.modelo_curacion,
                       s.rubros_json, s.corpus_estatuto
-                    FROM vector_top_k('idx_semillas_emb', vector32(?), 8) v
-                    JOIN semillas_tgp s ON s.rowid = v.id
+                    FROM semillas_tgp s
                     ${vecWhere}
+                    ORDER BY vector_distance_cos(s.emb, vector32(?)) ASC
                     LIMIT 6
                   `,
                   args: vecArgs,
