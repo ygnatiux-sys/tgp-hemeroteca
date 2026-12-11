@@ -366,10 +366,25 @@
     const selected = batch.filter((x) => selectedIds.has(x.id));
     if (!selected.length) return alert('Seleccioná al menos 1 imagen para comprimir y subir a R2.');
 
+    const thesisSelect = el('sel-thesis');
+    const thesisId = thesisSelect?.value || '';
+    const thesisLabel = thesisId
+      ? thesisSelect.options[thesisSelect.selectedIndex]?.text || thesisId
+      : 'Sin vincular a tesina';
+
+    const okConfirm = window.confirm(
+      `☁️ CONFIRMAR SUBIDA A LA NUBE (R2 + D1)\n\n` +
+        `• Imágenes seleccionadas: ${selected.length}\n` +
+        `• Destino: tgp-storage/vault-media/revistero/ (.WebP 1600px)\n` +
+        `• Vinculación: ${thesisLabel}\n` +
+        `• Costo IA: $0 (compresión 100% en tu navegador)\n\n` +
+        `¿Confirmás comprimir y subir estas ${selected.length} láminas a R2?`
+    );
+    if (!okConfirm) return;
+
     const panel = el('r2-panel');
     const status = el('r2-status');
     const log = el('r2-log');
-    const thesisId = el('sel-thesis')?.value || '';
 
     panel.classList.add('open');
     log.innerHTML = '';

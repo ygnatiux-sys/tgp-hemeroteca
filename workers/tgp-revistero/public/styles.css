@@ -475,3 +475,38 @@ html, body {
   .book-chassis { transform: none !important; }
   .book-hardcover-base, .book-pages-edge-left, .book-pages-edge-right, .book-pages-edge-bottom, .book-desk-shadow-plate { display: none !important; }
 }
+
+/* Globito de aviso anti-clics accidentales */
+.tgp-tip {
+  position: relative;
+}
+.tgp-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 9px);
+  right: 0;
+  width: max-content;
+  max-width: 280px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #14171f;
+  color: #f3e4c3;
+  border: 1px solid rgba(223, 190, 130, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 90;
+}
+.tgp-tip:hover::after,
+.tgp-tip:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
