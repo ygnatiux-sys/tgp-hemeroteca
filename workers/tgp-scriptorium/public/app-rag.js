@@ -503,6 +503,7 @@
               <span class="msg-telemetry">${escapeHtml(m.meta || 'gemini-3.8-flash')}</span>
               <div style="display:flex;gap:7px;flex-wrap:wrap;">
                 <button type="button" class="btn-small" data-copy-md="${idx}">Copiar Markdown</button>
+                <button type="button" class="btn-small" data-destilada-md="${idx}" style="border-color:rgba(192,132,252,0.5);color:#e9d5ff;" title="Guardar en R2 notas-investigacion/ e indexar en Turso semillas_tgp como nota_propia">💎 Guardar Nota Destilada (.md)</button>
                 <button type="button" class="btn-small" data-obsidian-md="${idx}" style="border-color:var(--border-strong);color:#f5e2ba;">📥 Obsidian (.md + R2)</button>
                 <button type="button" class="btn-small" data-atelier-md="${idx}" style="border-color:rgba(127,166,147,0.45);color:#b4decb;">📖 Enviar a Atelier (#ING)</button>
               </div>
@@ -531,6 +532,41 @@
         const old = btn.textContent;
         btn.textContent = '¡Copiado!';
         setTimeout(() => { btn.textContent = old; }, 1500);
+      });
+    });
+
+    stream.querySelectorAll('[data-destilada-md]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const idx = Number(btn.dataset.destiladaMd);
+        const msg = msgs[idx];
+        const prevUser = msgs.slice(0, idx).reverse().find((x) => x.role === 'user');
+        if (!msg) return;
+        const old = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ Guardando en R2 + Turso...';
+        try {
+          const activeDisc = el('f-disciplina')?.value || '';
+          const res = await fetch('/api/guardar-nota-destilada', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              titulo: prevUser ? prevUser.text.slice(0, 120) : ses?.title || 'Nota Destilada TGP',
+              contenido_md: msg.text,
+              rubros: activeDisc ? [activeDisc] : [],
+              ejes_tgp: [msg.modo || modoSalida],
+              fuentes: currentSources,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          btn.textContent = `✓ Destilada (${data.folio})`;
+        } catch (err) {
+          btn.textContent = `❌ ${err.message || 'Error'}`;
+        }
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = old;
+        }, 2800);
       });
     });
 

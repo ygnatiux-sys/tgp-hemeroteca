@@ -1262,6 +1262,147 @@ export default {
           });
         }
 
+        // 7B. POST /api/guardar-nota-destilada (Fase 3 / Bloque C: R2 notas-investigacion/<folio>.md + Turso semillas_tgp corpus_estatuto='nota_propia')
+        if (path === '/api/guardar-nota-destilada' && request.method === 'POST') {
+          if (!env.TGP_STORAGE) {
+            return jsonRes({ ok: false, error: 'Binding TGP_STORAGE (R2) no disponible.' }, 503);
+          }
+          const body = (await request.json().catch(() => ({}))) as {
+            titulo?: string;
+            contenido_md?: string;
+            rubros?: string[];
+            ejes_tgp?: string[];
+            fuentes?: Array<{
+              fuente_num?: number;
+              autor?: string;
+              titulo_canonico?: string;
+              pagina_inicio?: string | number;
+              pagina_fin?: string | number;
+              book_hash?: string;
+            }>;
+          };
+
+          const titulo = String(body.titulo || '').trim().slice(0, 180);
+          const contenidoMd = String(body.contenido_md || '').trim().slice(0, 32000);
+          if (!titulo || !contenidoMd) {
+            return jsonRes({ ok: false, error: 'Título y contenido Markdown requeridos.' }, 400);
+          }
+
+          const now = new Date();
+          const yyyy = now.getUTCFullYear();
+          const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+          const dd = String(now.getUTCDate()).padStart(2, '0');
+          const fechaIso = `${yyyy}-${mm}-${dd}`;
+          const randHex = Math.random().toString(16).slice(2, 6).toUpperCase();
+          const folio = `NOTA-${yyyy}-${mm}-${randHex}`;
+
+          const rubrosClean = (Array.isArray(body.rubros) ? body.rubros : [])
+            .map((r) => String(r).trim())
+            .filter((r) => RUBROS_SET.has(r))
+            .slice(0, 2);
+          const ejesClean = (Array.isArray(body.ejes_tgp) ? body.ejes_tgp : [])
+            .map((e) => String(e).trim())
+            .filter(Boolean)
+            .slice(0, 5);
+          const fuentes = Array.isArray(body.fuentes) ? body.fuentes.slice(0, 12) : [];
+
+          const fuentesMd = fuentes.length
+            ? `\n\n---\n## Fuentes Documentales Citadas\n` +
+              fuentes
+                .map(
+                  (f, i) =>
+                    `- **[FUENTE ${f.fuente_num || i + 1}]** ${f.autor || 'Autor'}, *${f.titulo_canonico || 'Obra'}* (págs. ${f.pagina_inicio || '?'}${f.pagina_fin && f.pagina_fin !== f.pagina_inicio ? `–${f.pagina_fin}` : ''}) \`book_hash:${f.book_hash || ''}\``
+                )
+                .join('\n')
+            : '';
+
+          const fullMd = [
+            '---',
+            `folio: "${folio}"`,
+            'origen: "nota_propia"',
+            `fecha_original: "${fechaIso}"`,
+            'origen_tipo: "pura"',
+            'corpus_estatuto: "nota_propia"',
+            `rubros: ${JSON.stringify(rubrosClean)}`,
+            `ejes_tgp: ${JSON.stringify(ejesClean)}`,
+            'modelo_curacion: "scriptorium-destilada"',
+            '---',
+            '',
+            `# ${titulo}`,
+            '',
+            contenidoMd,
+            fuentesMd,
+            '',
+          ].join('\n');
+
+          const r2Key = `notas-investigacion/${folio}.md`;
+          await env.TGP_STORAGE.put(r2Key, fullMd, {
+            httpMetadata: { contentType: 'text/markdown; charset=utf-8' },
+          });
+
+          const embJson = await embedQuery768(env, `${titulo} | ${ejesClean.join(', ')} | ${contenidoMd.slice(0, 900)}`);
+          const ejesStr = ejesClean.join(', ');
+          const rubrosJson = JSON.stringify(rubrosClean);
+          const ejesJson = JSON.stringify(ejesClean);
+
+          const stmts: Array<{ sql: string; args?: TursoArg[] }> = [
+            {
+              sql: `
+                INSERT INTO semillas_tgp (
+                  folio, source, anio, mes, fecha_original, origen_tipo, categoria_previa,
+                  titulo, ejes_tgp, ficha_md, modelo_curacion, rubros_json, corpus_estatuto, ejes_tgp_json
+                ) VALUES (?, 'gemini', ?, ?, ?, 'pura', 'nota_propia', ?, ?, ?, 'scriptorium-destilada', ?, 'nota_propia', ?)
+                ON CONFLICT(folio) DO UPDATE SET
+                  titulo = excluded.titulo,
+                  ficha_md = excluded.ficha_md,
+                  rubros_json = excluded.rubros_json,
+                  ejes_tgp_json = excluded.ejes_tgp_json
+              `,
+              args: [
+                { type: 'text', value: folio },
+                { type: 'integer', value: String(yyyy) },
+                { type: 'integer', value: String(Number(mm)) },
+                { type: 'text', value: fechaIso },
+                { type: 'text', value: titulo },
+                { type: 'text', value: ejesStr },
+                { type: 'text', value: fullMd },
+                { type: 'text', value: rubrosJson },
+                { type: 'text', value: ejesJson },
+              ],
+            },
+            {
+              sql: `INSERT INTO semillas_tgp_fts (folio, titulo, ejes_tgp, ficha_md) VALUES (?, ?, ?, ?)`,
+              args: [
+                { type: 'text', value: folio },
+                { type: 'text', value: titulo },
+                { type: 'text', value: ejesStr },
+                { type: 'text', value: fullMd },
+              ],
+            },
+          ];
+
+          if (embJson) {
+            stmts.push({
+              sql: `UPDATE semillas_tgp SET emb = vector32(?) WHERE folio = ?`,
+              args: [
+                { type: 'text', value: embJson },
+                { type: 'text', value: folio },
+              ],
+            });
+          }
+
+          await tursoQuery(env, stmts);
+
+          return jsonRes({
+            ok: true,
+            folio,
+            r2_key: r2Key,
+            corpus_estatuto: 'nota_propia',
+            vectorized: Boolean(embJson),
+            message: `Nota destilada guardada en R2 (${r2Key}) y Turso (${folio}).`,
+          });
+        }
+
         // 7. POST /api/guardar-nota (Guarda cita o síntesis IA en notas_investigacion de Turso)
         if (path === '/api/guardar-nota' && request.method === 'POST') {
           const body = (await request.json().catch(() => ({}))) as {
