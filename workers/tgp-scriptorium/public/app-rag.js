@@ -10,9 +10,14 @@
   const el = (id) => document.getElementById(id);
 
   const ESTRATO_LABELS = {
-    primaria_filologica: 'primaria_filologica',
-    academica_secundaria: 'academica_secundaria',
-    recepcion_heterodoxa: 'recepcion_heterodoxa',
+    primaria_filologica: 'Clásico / Antiguo',
+    academica_secundaria: 'Académico / Crítico',
+    recepcion_heterodoxa: 'Tradición Alternativa',
+    clasico_antiguo: 'Clásico / Antiguo',
+    academico_critico: 'Académico / Crítico',
+    tradicion_alternativa: 'Tradición Alternativa',
+    pensamiento_propio: 'Pensamiento Propio',
+    nota_propia: 'Nota Propia',
   };
 
   let appMode = 'chat';
@@ -456,7 +461,7 @@
             <article class="source-card" data-sidx="${idx}" style="padding:16px 18px;">
               <div class="source-top">
                 <span class="fuente-num">FUENTE ${idx + 1}</span>
-                <span class="estrato-badge estrato-${capa}">${escapeHtml(capa)}</span>
+                <span class="estrato-badge estrato-${capa}">${escapeHtml(ESTRATO_LABELS[capa] || capa)}</span>
               </div>
               <div class="source-title" style="font-size:14.5px;">${escapeHtml(item.titulo_canonico || item.archivo_origen)}</div>
               <div class="source-author">${escapeHtml(item.autor || 'Autor no especificado')} · ${escapeHtml(item.anio_publicacion || 's/f')}</div>

@@ -88,13 +88,56 @@ const PANLINGUA_BRIDGE: Record<string, string[]> = {
   rey: ['king', 'chief', 'ruler'],
 };
 
+const RUBROS_CERRADOS = [
+  'Historia',
+  'Filosofia',
+  'Arqueologia',
+  'Antropologia',
+  'Ciencia_Astronomia_y_Epistemologia',
+  'Geografia_Geologia_y_Paleociencias',
+  'Mitologia_y_Religiones',
+  'Esoterismo_y_Hermetismo',
+  'Tradicion_Alternativa',
+  'Literatura_y_Arte',
+] as const;
+
+const RUBROS_SET = new Set<string>(RUBROS_CERRADOS);
+
+async function embedQuery768(env: Env, text: string): Promise<string | null> {
+  if (!env.GEMINI_API_KEY || !text.trim()) return null;
+  try {
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'models/gemini-embedding-001',
+          content: { parts: [{ text: text.slice(0, 1200) }] },
+          taskType: 'RETRIEVAL_QUERY',
+          outputDimensionality: 768,
+        }),
+      }
+    );
+    if (!r.ok) return null;
+    const d = (await r.json()) as { embedding?: { values?: number[] } };
+    const vals = d?.embedding?.values;
+    if (!Array.isArray(vals) || vals.length !== 768) return null;
+    return JSON.stringify(vals);
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Mapeo exhaustivo y mutuamente excluyente sobre las columnas reales de `libros` en Turso
- * (1.514 libros auditados -> 114 primaria_filologica | 981 academica_secundaria | 419 recepcion_heterodoxa).
- * Incluye ELSE 'academica_secundaria' explícito para que ningún libro sin categoría quede oculto.
+ * Mapeo exhaustivo y no peyorativo sobre `libros` en Turso:
+ * Prioriza `l.corpus_estatuto` (Fase 2) y mantiene el fallback heurístico solo si alguna fila no estuviera etiquetada.
  */
 const STRATUM_CASE_SQL = `
 CASE
+  WHEN l.corpus_estatuto = 'clasico_antiguo' THEN 'primaria_filologica'
+  WHEN l.corpus_estatuto = 'tradicion_alternativa' THEN 'recepcion_heterodoxa'
+  WHEN l.corpus_estatuto = 'academico_critico' THEN 'academica_secundaria'
   WHEN l.disciplina_escuela IS NULL OR TRIM(l.disciplina_escuela) = '' OR LOWER(TRIM(l.disciplina_escuela)) = 'desconocido'
     THEN 'academica_secundaria'
   WHEN LOWER(COALESCE(l.disciplina_escuela,'') || ' ' || COALESCE(l.archivo_origen,'')) GLOB '*filolog*'
@@ -465,10 +508,9 @@ export default {
           });
         }
 
-        // 3. GET /api/filters
+        // 3. GET /api/filters (Desplegable único Todas las disciplinas -> Catálogo cerrado de 10 Rubros)
         if (path === '/api/filters') {
           const res = await tursoQuery(env, [
-            { sql: "SELECT DISTINCT disciplina_escuela AS v FROM libros WHERE disciplina_escuela IS NOT NULL AND disciplina_escuela != '' AND disciplina_escuela != 'Desconocido' ORDER BY v LIMIT 120" },
             { sql: "SELECT DISTINCT epoca_estudiada AS v FROM libros WHERE epoca_estudiada IS NOT NULL AND epoca_estudiada != '' AND epoca_estudiada != 'Desconocido' ORDER BY v LIMIT 120" },
             { sql: "SELECT DISTINCT idioma AS v FROM libros WHERE idioma IS NOT NULL AND idioma != '' AND idioma != 'Desconocido' ORDER BY v LIMIT 40" },
             { sql: "SELECT autor AS v, COUNT(*) AS c FROM libros WHERE autor IS NOT NULL AND autor != '' AND autor != 'Desconocido' GROUP BY autor ORDER BY c DESC, autor ASC LIMIT 160" },
@@ -480,11 +522,11 @@ export default {
               .filter(Boolean);
           return jsonRes({
             ok: true,
-            disciplina_escuela: extract(0),
-            epoca_estudiada: extract(1),
-            idioma: extract(2),
-            autor: extract(3),
-            ola: extract(4),
+            disciplina_escuela: [...RUBROS_CERRADOS],
+            epoca_estudiada: extract(0),
+            idioma: extract(1),
+            autor: extract(2),
+            ola: extract(3),
           });
         }
 
@@ -523,8 +565,13 @@ export default {
           }
 
           if (disciplina) {
-            wheres.push('l.disciplina_escuela = ?');
-            args.push({ type: 'text', value: disciplina });
+            if (RUBROS_SET.has(disciplina)) {
+              wheres.push("COALESCE(l.rubros_json, '') LIKE ?");
+              args.push({ type: 'text', value: `%"${disciplina}"%` });
+            } else {
+              wheres.push('l.disciplina_escuela = ?');
+              args.push({ type: 'text', value: disciplina });
+            }
           }
           if (epoca) {
             wheres.push('l.epoca_estudiada = ?');
@@ -708,8 +755,13 @@ export default {
             const ola = String(body.ola || '').trim();
 
             if (disciplina) {
-              wheres.push('l.disciplina_escuela = ?');
-              args.push({ type: 'text', value: disciplina });
+              if (RUBROS_SET.has(disciplina)) {
+                wheres.push("COALESCE(l.rubros_json, '') LIKE ?");
+                args.push({ type: 'text', value: `%"${disciplina}"%` });
+              } else {
+                wheres.push('l.disciplina_escuela = ?');
+                args.push({ type: 'text', value: disciplina });
+              }
             }
             if (epoca) {
               wheres.push('l.epoca_estudiada = ?');
@@ -849,30 +901,150 @@ export default {
               }))
             : { entries: [], rows_read: 0, fts_query: '', ms: 0 };
 
-          // ── CARRIL 2 (AISLADO): Top 3 semillas propias de semillas_tgp (si existe la tabla) ──
+          // ── BÚSQUEDA HÍBRIDA (FTS5 + Vector 768d sobre catálogo libros y semillas_tgp) ──
+          const queryVec768 = await embedQuery768(env, searchSeedText);
+          const activeRubro = String(body.disciplina || '').trim();
+          const hasRubroFilter = RUBROS_SET.has(activeRubro);
+
+          // Recomendación semántica en Carril 1 (`libros` via vector_top_k) + refuerzo si FTS5 devolvió < 6 pasajes
+          let librosSemantica: Array<Record<string, unknown>> = [];
+          if (queryVec768) {
+            try {
+              const vecBookWhere = hasRubroFilter ? "WHERE COALESCE(l.rubros_json, '') LIKE ?" : '';
+              const vecBookArgs: TursoArg[] = [{ type: 'text', value: queryVec768 }];
+              if (hasRubroFilter) vecBookArgs.push({ type: 'text', value: `%"${activeRubro}"%` });
+              const vbRes = await tursoQuery(env, [
+                {
+                  sql: `
+                    SELECT l.book_hash, l.titulo_canonico, l.autor, l.anio_publicacion, l.corpus_estatuto, l.rubros_json
+                    FROM vector_top_k('idx_libros_emb', vector32(?), 8) v
+                    JOIN libros l ON l.rowid = v.id
+                    ${vecBookWhere}
+                    LIMIT 5
+                  `,
+                  args: vecBookArgs,
+                },
+              ]);
+              librosSemantica = rowsToObjects(vbRes[0].response?.result);
+
+              if (passages.length < 6 && librosSemantica.length > 0) {
+                const existingHashes = new Set(passages.map((p) => p.book_hash));
+                const missingHashes = librosSemantica
+                  .map((b) => String(b.book_hash || ''))
+                  .filter((h) => h && !existingHashes.has(h))
+                  .slice(0, 3);
+                if (missingHashes.length > 0) {
+                  const ph = missingHashes.map(() => '?').join(',');
+                  const extraRes = await tursoQuery(env, [
+                    {
+                      sql: `
+                        SELECT
+                          f.chunk_id, f.book_hash, f.archivo_origen, f.capitulo_toc,
+                          f.pagina_inicio, f.pagina_fin, f.indice_fragmento, f.texto,
+                          l.titulo_canonico, l.autor, l.anio_publicacion, l.editorial,
+                          l.idioma, l.disciplina_escuela, l.epoca_estudiada, l.temas_clave, l.ola,
+                          (${STRATUM_CASE_SQL}) AS capa_epistemica
+                        FROM fragmentos f
+                        JOIN libros l ON l.book_hash = f.book_hash
+                        WHERE f.book_hash IN (${ph}) AND f.indice_fragmento IN (0, 1, 2)
+                        GROUP BY f.book_hash
+                        LIMIT 3
+                      `,
+                      args: missingHashes.map((h) => ({ type: 'text', value: h })),
+                    },
+                  ]);
+                  const seenChunks = new Set(passages.map((p) => p.chunk_id));
+                  for (const row of rowsToObjects(extraRes[0].response?.result)) {
+                    if (lente === 'erudito_estricto' && row.capa_epistemica === 'recepcion_heterodoxa') continue;
+                    if (!seenChunks.has(row.chunk_id)) {
+                      passages.push(row);
+                      seenChunks.add(row.chunk_id);
+                    }
+                  }
+                }
+              }
+            } catch {
+              librosSemantica = [];
+            }
+          }
+
+          // ── CARRIL 2 (AISLADO): Híbrido FTS5 + Vector 768d (RRF) sobre semillas_tgp ──
           let sugerenciasTgp: Array<Record<string, unknown>> = [];
           const seedQ = safeOrQ || strictAndQ;
-          if (seedQ) {
+          if (seedQ || queryVec768) {
             try {
-              const sRes = await tursoQuery(env, [
-                {
+              const stmts: Array<{ sql: string; args?: TursoArg[] }> = [];
+              const seedRubroClause = hasRubroFilter ? " AND COALESCE(s.rubros_json, '') LIKE ?" : '';
+
+              if (seedQ) {
+                const ftsArgs: TursoArg[] = [{ type: 'text', value: seedQ }];
+                if (hasRubroFilter) ftsArgs.push({ type: 'text', value: `%"${activeRubro}"%` });
+                stmts.push({
                   sql: `
                     SELECT
                       s.folio, s.source, s.anio, s.mes, s.fecha_original,
-                      s.origen_tipo, s.categoria_previa, s.titulo, s.ejes_tgp, s.ficha_md, s.modelo_curacion
+                      s.origen_tipo, s.categoria_previa, s.titulo, s.ejes_tgp, s.ficha_md, s.modelo_curacion,
+                      s.rubros_json, s.corpus_estatuto
                     FROM semillas_tgp_fts
                     JOIN semillas_tgp s ON s.folio = semillas_tgp_fts.folio
-                    WHERE semillas_tgp_fts MATCH ?
+                    WHERE semillas_tgp_fts MATCH ?${seedRubroClause}
                     ORDER BY bm25(semillas_tgp_fts)
-                    LIMIT 3
+                    LIMIT 6
                   `,
-                  args: [{ type: 'text', value: seedQ }],
-                },
-              ]);
-              sugerenciasTgp = rowsToObjects(sRes[0].response?.result).map((s) => {
+                  args: ftsArgs,
+                });
+              }
+
+              if (queryVec768) {
+                const vecWhere = hasRubroFilter ? "WHERE COALESCE(s.rubros_json, '') LIKE ?" : '';
+                const vecArgs: TursoArg[] = [{ type: 'text', value: queryVec768 }];
+                if (hasRubroFilter) vecArgs.push({ type: 'text', value: `%"${activeRubro}"%` });
+                stmts.push({
+                  sql: `
+                    SELECT
+                      s.folio, s.source, s.anio, s.mes, s.fecha_original,
+                      s.origen_tipo, s.categoria_previa, s.titulo, s.ejes_tgp, s.ficha_md, s.modelo_curacion,
+                      s.rubros_json, s.corpus_estatuto
+                    FROM vector_top_k('idx_semillas_emb', vector32(?), 8) v
+                    JOIN semillas_tgp s ON s.rowid = v.id
+                    ${vecWhere}
+                    LIMIT 6
+                  `,
+                  args: vecArgs,
+                });
+              }
+
+              const sRes = await tursoQuery(env, stmts);
+              const ftsRows = seedQ ? rowsToObjects(sRes[0]?.response?.result) : [];
+              const vecRows = queryVec768 ? rowsToObjects(sRes[seedQ ? 1 : 0]?.response?.result) : [];
+
+              const rrfMap = new Map<string, { row: Record<string, string | null>; score: number; fromFts: boolean; fromVec: boolean }>();
+              ftsRows.forEach((row, idx) => {
+                const k = String(row.folio || '');
+                if (!k) return;
+                const cur = rrfMap.get(k) || { row, score: 0, fromFts: false, fromVec: false };
+                cur.score += 1 / (60 + idx + 1);
+                cur.fromFts = true;
+                rrfMap.set(k, cur);
+              });
+              vecRows.forEach((row, idx) => {
+                const k = String(row.folio || '');
+                if (!k) return;
+                const cur = rrfMap.get(k) || { row, score: 0, fromFts: false, fromVec: false };
+                cur.score += 1.15 / (60 + idx + 1);
+                cur.fromVec = true;
+                rrfMap.set(k, cur);
+              });
+
+              const ranked = Array.from(rrfMap.values())
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 4);
+
+              sugerenciasTgp = ranked.map(({ row: s, fromFts, fromVec }) => {
                 const srcUpper = s.source === 'chatgpt' ? 'CHATGPT' : 'GEMINI';
                 const tipoCap = s.origen_tipo === 'rescatada' ? 'Rescatada' : 'Pura';
                 const ym = `${s.anio}-${String(s.mes || '01').padStart(2, '0')}`;
+                const matchMode = fromFts && fromVec ? 'Híbrido' : fromVec ? 'Vector 768d' : 'FTS5';
                 return {
                   folio: s.folio,
                   source: s.source,
@@ -885,7 +1057,10 @@ export default {
                   ejes_tgp: s.ejes_tgp,
                   ficha_md: s.ficha_md,
                   modelo_curacion: s.modelo_curacion,
-                  etiqueta_visual: `${srcUpper} · ${ym} · ${tipoCap}`,
+                  rubros_json: s.rubros_json || '[]',
+                  corpus_estatuto: s.corpus_estatuto || 'pensamiento_propio',
+                  match_mode: matchMode,
+                  etiqueta_visual: `${srcUpper} · ${ym} · ${tipoCap} · ${matchMode}`,
                 };
               });
             } catch {
@@ -1074,6 +1249,7 @@ export default {
             turn: Math.floor(history.length / 2) + 1,
             respuesta,
             fuentes,
+            libros_semantica: librosSemantica,
             apoyo_etimologico: panlinguaResult.entries,
             panlingua_rows_read: panlinguaResult.rows_read,
             sugerencias_tgp: sugerenciasTgp,
