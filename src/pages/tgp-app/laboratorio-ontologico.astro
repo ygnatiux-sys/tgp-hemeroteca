@@ -6,13 +6,18 @@ import tgpHemerotecaGraph from '../../data/tgp-ontology.json';
 export const prerender = false;
 
 const isDev = import.meta.env.DEV;
-const AUTHORIZED_EMAIL = "Xgnatiux@gmail.com";
+const AUTHORIZED_EMAILS = new Set([
+  'ygnatiux@gmail.com',
+  'thegreatpuzzleproject@gmail.com',
+  'thegreatpuzzlehistory@gmail.com',
+  'contacto@thegreatpuzzleproject.com',
+]);
 const MASTER_PIN = "2771";
 
 // ── BLINDAJE EN PRODUCCIÓN: CLOUDFLARE ACCESS O PIN MAESTRO (2771) ──
 if (!isDev) {
   const cfUserEmail = Astro.request.headers.get('cf-access-authenticated-user-email');
-  const isCloudflareAuth = cfUserEmail && cfUserEmail.toLowerCase() === AUTHORIZED_EMAIL.toLowerCase();
+  const isCloudflareAuth = Boolean(cfUserEmail && AUTHORIZED_EMAILS.has(cfUserEmail.trim().toLowerCase()));
 
   const queryPin = Astro.url.searchParams.get('pin') || Astro.url.searchParams.get('code') || Astro.url.searchParams.get('auth');
   const cookiePin = Astro.cookies.get('tgp_pin')?.value;
