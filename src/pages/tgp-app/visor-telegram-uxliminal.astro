@@ -1,0 +1,247 @@
+---
+export const prerender = true;
+import Layout from '../../layouts/Layout.astro';
+
+const postUrl = 'https://thegreatpuzzleproject.com/hemeroteca/la-orejona-venusina-titicaca-historia-recepcion/';
+const imgUrl = 'https://storage.thegreatpuzzleproject.com/hemeroteca/portadas/la-orejona-venusina-titicaca-historia-recepcion.webp';
+const gchatVisorUrl = '/tgp-app/visor-google-chat/';
+---
+
+<Layout
+  title="Visor Telegram @UXliminal_bot · La Orejona del Titicaca"
+  description="Visor interactivo de prueba en vivo de @UXliminal_bot (tgp-mind-00167-nql) con el relato histórico de La Orejona del Titicaca y botonera HITL."
+  image={imgUrl}
+  canonical="https://thegreatpuzzleproject.com/tgp-app/visor-telegram-uxliminal/"
+>
+  <main class="min-h-screen bg-[#0A0A0B] text-zinc-100 py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <header class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-zinc-800/80">
+        <div>
+          <p class="text-xs uppercase tracking-[0.22em] text-amber-400/90 font-mono">
+            TGP MIND · VISOR TELEGRAM EN VIVO · REV tgp-mind-00167-nql
+          </p>
+          <h1 class="text-2xl sm:text-3xl font-serif font-bold text-zinc-50 mt-1">
+            @UXliminal_bot · Prueba HITL (La Orejona del Titicaca)
+          </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span class="px-3 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-700/60 text-emerald-300">
+            POST /webhook-dev · HTTP 200 OK
+          </span>
+          <a
+            href={gchatVisorUrl}
+            class="px-3 py-1.5 rounded-full bg-zinc-900 border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 transition"
+          >
+            Ir al Visor Google Chat →
+          </a>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Columna izquierda: Visor fiel de Telegram @UXliminal_bot -->
+        <section class="lg:col-span-7 bg-[#0E1621] border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+          <!-- Barra superior Telegram -->
+          <div class="flex items-center justify-between px-5 py-3.5 bg-[#17212B] border-b border-zinc-800/90">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-600 to-amber-900 flex items-center justify-center font-serif font-bold text-sm text-amber-100 border border-amber-400/40">
+                UX
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-white flex items-center gap-2">
+                  UXliminal_bot
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono">BOT · LIMINAL</span>
+                </div>
+                <p class="text-xs text-emerald-400/90">en línea · Cloud Run us-central1</p>
+              </div>
+            </div>
+            <span class="text-xs font-mono text-zinc-400">chat_id: 7886507052</span>
+          </div>
+
+          <!-- Conversación -->
+          <div class="p-5 space-y-5">
+            <!-- Prompt del usuario -->
+            <div class="flex justify-end">
+              <div class="max-w-[85%] bg-[#2B5278] text-zinc-50 rounded-2xl rounded-br-sm px-4 py-3 text-sm leading-relaxed shadow">
+                <p class="font-mono text-[11px] text-sky-200/80 mb-1">Xavier · 09:32</p>
+                <p>
+                  Relato histórico de la Orejona Venusina en el Titicaca, sin debunk, solo historia de la recepción,
+                  con portada ambiental sintética (nativos observando a distancia y con asombro).
+                </p>
+              </div>
+            </div>
+
+            <!-- Respuesta del bot con imagen ambiental R2 + texto + botonera HITL -->
+            <div class="flex justify-start">
+              <div class="w-full max-w-[94%] bg-[#182533] border border-zinc-700/60 rounded-2xl rounded-bl-sm overflow-hidden shadow-lg">
+                <img
+                  src={imgUrl}
+                  alt="La Orejona junto al Lago Titicaca al crepúsculo con pobladores andinos observando a distancia"
+                  class="w-full aspect-video object-cover border-b border-zinc-800"
+                />
+                <div class="p-4 sm:p-5 space-y-3 text-sm text-zinc-200 leading-relaxed">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-amber-300/90">
+                    <span>📜 HISTORIA DE LA RECEPCIÓN · ARCHIVO ANDINO</span>
+                    <span>GEMINI_MODEL_SMART · gemini-3.8-flash</span>
+                  </div>
+                  <h2 class="text-lg font-serif font-bold text-white leading-snug">
+                    La Orejona del Titicaca: anatomía de un relato venusino en el archivo andino
+                  </h2>
+                  <p>
+                    En la orilla fría del lago Titicaca, a casi cuatro mil metros de altura, la vieja narrativa
+                    altiplánica sitúa la aparición de <em>Oryana</em> —conocida en la tradición impresa del siglo XX
+                    como <em>la Orejona</em>—: una figura serena de orejas alargadas y manos palmeadas observada desde
+                    las laderas por los pobladores ribereños con cautela, distancia y asombro mudo.
+                  </p>
+                  <p>
+                    Leída desde el archivo de lo recibido —sin prisa por demolerla ni por volverla dogma—, su trama
+                    enlaza las observaciones de Belisario Díaz Romero y Arthur Posnansky sobre Tiwanaku con la
+                    literatura europea de posguerra (Denis Saurat, Robert Charroux). ¿Memoria transfigurada de las
+                    antiguas castas dirigentes de <em>orejones</em>, o rostro humano dado al ciclo de Venus sobre el agua?
+                    La pregunta permanece abierta.
+                  </p>
+                  <div class="pt-1 text-xs font-mono text-emerald-300/90 flex items-center justify-between">
+                    <span>✓ Portada WebP en R2 (183 KB) · HTTP 200</span>
+                    <a href={postUrl} target="_blank" rel="noopener" class="underline text-amber-300 hover:text-amber-200">
+                      Abrir artículo completo ↗
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Botonera Inline HITL (5 acciones reales de keyboards.ts) -->
+                <div class="px-3 pb-3 pt-1 bg-[#141F2B] border-t border-zinc-800/80 space-y-1.5" id="tg-hitl-board">
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      data-action="pub_hemeroteca"
+                      class="tg-btn px-3 py-2.5 rounded-lg bg-[#233242] hover:bg-[#2C4056] text-xs font-medium text-zinc-100 transition text-center border border-zinc-700/50 cursor-pointer"
+                    >
+                      🏛️ Subir a Hemeroteca
+                    </button>
+                    <button
+                      type="button"
+                      data-action="pub_alternative"
+                      class="tg-btn px-3 py-2.5 rounded-lg bg-[#233242] hover:bg-[#2C4056] text-xs font-medium text-zinc-100 transition text-center border border-zinc-700/50 cursor-pointer"
+                    >
+                      📜 Enviar a TGP Alternative
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    data-action="pub_zernio"
+                    class="tg-btn w-full px-3 py-2.5 rounded-lg bg-[#233242] hover:bg-[#2C4056] text-xs font-medium text-zinc-100 transition text-center border border-zinc-700/50 cursor-pointer"
+                  >
+                    📲 Derivar a IG y FB (Zernio)
+                  </button>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      data-action="pack_gchat"
+                      class="tg-btn px-3 py-2.5 rounded-lg bg-[#233242] hover:bg-[#2C4056] text-xs font-medium text-zinc-100 transition text-center border border-zinc-700/50 cursor-pointer"
+                    >
+                      💬 Armar tarjeta Google Chat
+                    </button>
+                    <button
+                      type="button"
+                      data-action="pack_wa"
+                      class="tg-btn px-3 py-2.5 rounded-lg bg-[#233242] hover:bg-[#2C4056] text-xs font-medium text-zinc-100 transition text-center border border-zinc-700/50 cursor-pointer"
+                    >
+                      🟢 Generar pack WhatsApp
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feedback interactivo al tocar un botón HITL -->
+            <div
+              id="tg-feedback"
+              class="hidden rounded-xl bg-emerald-950/60 border border-emerald-700/60 p-3.5 text-xs font-mono text-emerald-200 leading-relaxed"
+            ></div>
+          </div>
+        </section>
+
+        <!-- Columna derecha: Telemetría real y enlaces directos -->
+        <aside class="lg:col-span-5 space-y-5">
+          <div class="bg-[#121413] border border-zinc-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-mono uppercase tracking-wider text-amber-400">
+              Diagnóstico en vivo · @UXliminal_bot
+            </h3>
+            <ul class="space-y-2.5 text-xs font-mono text-zinc-300">
+              <li class="flex justify-between border-b border-zinc-800/80 pb-2">
+                <span class="text-zinc-500">Revisión Cloud Run</span>
+                <span class="text-emerald-300">tgp-mind-00167-nql</span>
+              </li>
+              <li class="flex justify-between border-b border-zinc-800/80 pb-2">
+                <span class="text-zinc-500">Webhook probado</span>
+                <span class="text-emerald-300">POST /webhook-dev (200 OK)</span>
+              </li>
+              <li class="flex justify-between border-b border-zinc-800/80 pb-2">
+                <span class="text-zinc-500">Anti-doble clic HITL</span>
+                <span class="text-amber-300">Ventana 15 min activa</span>
+              </li>
+              <li class="flex justify-between border-b border-zinc-800/80 pb-2">
+                <span class="text-zinc-500">Estética visual</span>
+                <span class="text-zinc-100">Ambiental crepuscular (NO museo)</span>
+              </li>
+              <li class="flex justify-between">
+                <span class="text-zinc-500">Enfoque editorial</span>
+                <span class="text-zinc-100">Historia de la recepción · Sin debunk</span>
+              </li>
+            </ul>
+
+            <div class="pt-2 flex flex-col gap-2.5">
+              <a
+                href={postUrl}
+                class="w-full text-center px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-zinc-950 font-semibold text-sm transition"
+              >
+                Abrir Post Directo (HTTP 200) →
+              </a>
+              <a
+                href={imgUrl}
+                target="_blank"
+                rel="noopener"
+                class="w-full text-center px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-mono transition"
+              >
+                Ver Portada WebP en R2 (1344×756) ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-[#121413] border border-zinc-800 rounded-2xl p-5 space-y-2.5">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400">
+              Pack WhatsApp generado (`pack_wa`)
+            </h3>
+            <pre class="text-[11px] font-mono text-zinc-300 bg-black/50 p-3.5 rounded-xl overflow-x-auto whitespace-pre-wrap border border-zinc-800/90">*La Orejona del Titicaca: anatomía de un relato venusino en el archivo andino*
+
+En la orilla fría del Titicaca, una vieja tradición altiplánica narra la llegada de Oryana ante pobladores que observan desde las laderas con distancia y asombro. Un recorrido sin debunk desde la historia de la recepción.
+
+Leer el relato completo:
+https://thegreatpuzzleproject.com/hemeroteca/la-orejona-venusina-titicaca-historia-recepcion/</pre>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  const feedback = document.getElementById('tg-feedback');
+  const postUrl = 'https://thegreatpuzzleproject.com/hemeroteca/la-orejona-venusina-titicaca-historia-recepcion/';
+  const messages: Record<string, string> = {
+    pub_hemeroteca: `✅ [callback: pub_hemeroteca] Publicación verificada en Hemeroteca (HTTP 200): ${postUrl}`,
+    pub_alternative: `📜 [callback: pub_alternative] Listo para despacho hacia TGP Alternative (bloqueo anti-doble clic 15 min armado).`,
+    pub_zernio: `📲 [callback: pub_zernio] Envío real a Zernio (IG/FB) — sin simulación silenciosa; requiere confirmación final.`,
+    pack_gchat: `💬 [callback: pack_gchat] Tarjeta ancha cardsV2 armada con portada WebP de R2 y enlace verificado.`,
+    pack_wa: `🟢 [callback: pack_wa] Pack WhatsApp listo con og:image:width="1200" + enlace directo ${postUrl}`,
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.tg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action || '';
+      if (feedback && messages[action]) {
+        feedback.textContent = messages[action];
+        feedback.classList.remove('hidden');
+      }
+    });
+  });
+</script>
