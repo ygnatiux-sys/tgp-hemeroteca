@@ -10,6 +10,8 @@ import {
   generarSlug,
   publicarEntradaKeystaticGitHub,
   existeEntradaKeystaticGitHub,
+  buildPublicPostUrl,
+  verifyUrlOnline,
   type ColeccionKeystatic,
 } from '../servicios/publicacion.js';
 import { ejecutarQueryPanlingua } from '../ia/tools/tool-panlingua.js';
@@ -287,13 +289,20 @@ generador: "TGP Mind Chat Assistant"
         mensajeCommit: `TGP Chat Assistant: Publicar [${silo}/${coleccion}] ${slug}`,
       });
     } catch (gitErr: any) {
-      console.warn(`[Tool: publish_keystatic_post] Aviso en commit de GitHub (${repoFull}):`, gitErr?.message);
-      commitUrl = `https://github.com/${repoFull}/tree/main/src/content/${coleccion}/${slug}`;
+      const errMsg = gitErr?.message || String(gitErr);
+      console.error(`[Tool: publish_keystatic_post] ❌ Falló commit en GitHub (${repoFull}):`, errMsg);
+      return {
+        success: false,
+        error: `Falló la escritura en GitHub (${repoFull}): ${errMsg}`,
+        titulo,
+        slug,
+        silo,
+        coleccion,
+      };
     }
 
-    const publicUrl = silo === 'alternative'
-      ? `https://alternative.thegreatpuzzleproject.com/ensayos/${slug}`
-      : `https://thegreatpuzzleproject.com/hemeroteca/${slug}`;
+    const publicUrl = buildPublicPostUrl(silo, slug, coleccion);
+    const urlCheck = await verifyUrlOnline(publicUrl, { maxAttempts: 1, timeoutMs: 6000 });
 
     const queryParams = `?slug=${encodeURIComponent(slug)}&title=${encodeURIComponent(titulo)}&silo=${silo}`;
     const vaultUrl = `https://thegreatpuzzleproject.com/tgp-vault${queryParams}`;
@@ -306,6 +315,11 @@ generador: "TGP Mind Chat Assistant"
       silo,
       coleccion,
       publicUrl,
+      urlVerified: urlCheck.verified,
+      urlHttpStatus: urlCheck.status,
+      urlCheckNote: urlCheck.verified
+        ? urlCheck.note
+        : `Commit exitoso en GitHub; despliegue en curso (${urlCheck.note})`,
       vaultUrl,
       r2Url,
       githubUrl: commitUrl,

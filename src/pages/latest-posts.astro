@@ -1,0 +1,172 @@
+---
+export const prerender = true;
+import Layout from '../layouts/Layout.astro';
+import { getLatestPostsChronological } from '../lib/latest-posts';
+
+const allLatest = await getLatestPostsChronological(import.meta.env.PROD);
+const pageSize = 12;
+const totalPages = Math.max(1, Math.ceil(allLatest.length / pageSize));
+---
+
+<Layout
+  title="Últimas Publicaciones (Latest Posts) — Hemeroteca TGP"
+  description="Listado cronológico completo de las últimas publicaciones, ensayos cinemáticos y dossiers de The Great Puzzle Project."
+  headerTransparentUntilScroll={false}
+>
+  <main class="min-h-screen bg-[#0A0A0B] text-[#EFEBE3] pt-24 pb-20 px-4 sm:px-6 lg:px-10">
+    <div class="max-w-7xl mx-auto">
+      <header class="mb-8 pb-6 border-b border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-[#fbbf24] mb-2">
+            Archivo Cronológico · Orden Descendente
+          </p>
+          <h1 class="font-['Gloock'] text-3xl sm:text-5xl text-white tracking-wide">
+            Últimas Publicaciones
+          </h1>
+          <p class="text-sm text-[#9AA0A6] mt-2 max-w-2xl">
+            Todas las entradas verificadas de Hemeroteca y Ensayos Cinemáticos ordenadas de la más reciente a la más antigua. Cada ficha apunta a su URL canónica original.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-lp-filter="all"
+            class="lp-filter-btn px-3 py-1.5 rounded-lg border border-[#fbbf24]/60 bg-[#fbbf24]/15 text-[#fbbf24] font-mono text-xs cursor-pointer"
+          >
+            Todas ({allLatest.length})
+          </button>
+          <button
+            type="button"
+            data-lp-filter="hemeroteca"
+            class="lp-filter-btn px-3 py-1.5 rounded-lg border border-white/15 bg-[#121413] text-[#C4C7CE] font-mono text-xs cursor-pointer"
+          >
+            Hemeroteca
+          </button>
+          <button
+            type="button"
+            data-lp-filter="ensayos-cinematicos"
+            class="lp-filter-btn px-3 py-1.5 rounded-lg border border-white/15 bg-[#121413] text-[#C4C7CE] font-mono text-xs cursor-pointer"
+          >
+            Cinemáticos
+          </button>
+        </div>
+      </header>
+
+      <div id="latest-posts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {allLatest.map((post, idx) => (
+          <article
+            class="lp-card group flex flex-col rounded-xl overflow-hidden border border-white/10 bg-[#121413] hover:border-[#B87333]/65 transition-all duration-300"
+            data-source={post.sourceCollection}
+            data-index={idx}
+          >
+            <a href={post.canonicalPath} class="flex flex-col flex-1">
+              <div class="relative aspect-16/10 w-full overflow-hidden bg-[#0A0A0B]">
+                <img
+                  src={post.image}
+                  alt={post.title}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={idx === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                />
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#0A0A0B]/85 border border-[#B87333]/45 font-mono text-[10px] uppercase tracking-wider text-[#DFBE82]">
+                  {post.category}
+                </span>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
+                <div>
+                  <time datetime={post.dateIso} class="font-mono text-[11px] text-[#9AA0A6]">
+                    {post.dateFormatted}
+                  </time>
+                  <h2 class="font-['Gloock'] text-xl text-[#F5F2EB] group-hover:text-[#fbbf24] transition-colors mt-1 leading-snug line-clamp-2">
+                    {post.title}
+                  </h2>
+                  {post.excerpt && (
+                    <p class="mt-2 text-xs text-[#B5B9C0] leading-relaxed line-clamp-3">
+                      {post.excerpt}
+                    </p>
+                  )}
+                </div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#B87333] group-hover:text-[#fbbf24]">
+                  Abrir ensayo →
+                </span>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+
+      {/* Paginación liviana */}
+      <nav
+        aria-label="Paginación de últimas publicaciones"
+        class="mt-10 pt-6 border-t border-white/10 flex items-center justify-between gap-4"
+      >
+        <button
+          id="lp-prev"
+          type="button"
+          class="px-4 py-2 rounded-lg border border-white/15 bg-[#121413] hover:border-[#fbbf24]/50 text-xs font-mono text-[#EFEBE3] disabled:opacity-40 cursor-pointer"
+        >
+          ← Anterior
+        </button>
+        <span id="lp-page-info" class="font-mono text-xs text-[#9AA0A6]">
+          Página 1 de {totalPages}
+        </span>
+        <button
+          id="lp-next"
+          type="button"
+          class="px-4 py-2 rounded-lg border border-white/15 bg-[#121413] hover:border-[#fbbf24]/50 text-xs font-mono text-[#EFEBE3] disabled:opacity-40 cursor-pointer"
+        >
+          Siguiente →
+        </button>
+      </nav>
+    </div>
+  </main>
+
+  <script is:inline>
+    (function () {
+      const PAGE_SIZE = 12;
+      const cards = Array.from(document.querySelectorAll('.lp-card'));
+      const filterBtns = Array.from(document.querySelectorAll('.lp-filter-btn'));
+      const prevBtn = document.getElementById('lp-prev');
+      const nextBtn = document.getElementById('lp-next');
+      const pageInfo = document.getElementById('lp-page-info');
+      let activeFilter = 'all';
+      let currentPage = 1;
+
+      function render() {
+        const matching = cards.filter((c) => activeFilter === 'all' || c.dataset.source === activeFilter);
+        const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const end = start + PAGE_SIZE;
+
+        cards.forEach((c) => { c.style.display = 'none'; });
+        matching.slice(start, end).forEach((c) => { c.style.display = ''; });
+
+        if (pageInfo) pageInfo.textContent = `Página ${currentPage} de ${totalPages} (${matching.length} publicaciones)`;
+        if (prevBtn) prevBtn.disabled = currentPage <= 1;
+        if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.lpFilter || 'all';
+          currentPage = 1;
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'lp-filter-btn px-3 py-1.5 rounded-lg border border-[#fbbf24]/60 bg-[#fbbf24]/15 text-[#fbbf24] font-mono text-xs cursor-pointer'
+              : 'lp-filter-btn px-3 py-1.5 rounded-lg border border-white/15 bg-[#121413] text-[#C4C7CE] font-mono text-xs cursor-pointer';
+          });
+          render();
+        });
+      });
+
+      prevBtn?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+      nextBtn?.addEventListener('click', () => { currentPage++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+      render();
+    })();
+  </script>
+</Layout>
