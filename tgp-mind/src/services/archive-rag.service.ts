@@ -34,6 +34,7 @@ const STOPWORDS_ES = new Set([
   'este', 'esta', 'estos', 'estas', 'aquel', 'aquella', 'pero', 'sino', 'porque',
   'quien', 'cual', 'cuales', 'todo', 'toda', 'todos', 'todas', 'algo', 'nada',
   'ensayo', 'breve', 'quiero', 'hacer', 'hablar', 'relato', 'historia', 'cruzar',
+  'brief', 'parrafo', 'linea', 'comparado', 'antiguo', 'antigua', 'mundo', 'tiempo',
 ]);
 
 export function sanitizeTursoFtsQuery(rawQuery: string): string {
@@ -43,14 +44,17 @@ export function sanitizeTursoFtsQuery(rawQuery: string): string {
     .replace(/[^a-zA-Z0-9\s]/g, ' ')
     .toLowerCase();
 
+  // Priorizar los términos más específicos (mayor longitud) para evitar escaneos masivos en FTS5
   const tokens = Array.from(
     new Set(
       normalized
         .split(/\s+/)
         .map((t) => t.trim())
-        .filter((t) => t.length >= 4 && !STOPWORDS_ES.has(t))
+        .filter((t) => t.length >= 5 && !STOPWORDS_ES.has(t))
     )
-  ).slice(0, 7);
+  )
+    .sort((a, b) => b.length - a.length)
+    .slice(0, 4);
 
   if (tokens.length === 0) return '';
   return tokens.map((t) => `"${t}"`).join(' OR ');
@@ -127,11 +131,12 @@ export async function consultarSilosRAG(
 
   if (ftsQuery) {
     try {
-      // Paso 1: Buscar Top 3 pasajes en libros (Carril 1) + Top 2 semillas (Carril 2 aislado)
+      // Paso 1: Subquery FTS5 interna (evita JOIN de miles de filas antes del LIMIT 3)
       const initialResults = await runTursoPipeline([
         {
           sql: `
             SELECT
+              f.id,
               f.book_hash,
               f.indice_fragmento,
               f.pagina_inicio,
@@ -141,12 +146,16 @@ export async function consultarSilosRAG(
               COALESCE(l.autor, 'Autor s/d') AS autor,
               COALESCE(l.corpus_estatuto, l.disciplina_escuela, 'Académico/Crítico') AS estatuto,
               COALESCE(l.ejes_tgp_json, '') AS ejes
-            FROM fragmentos_fts
-            JOIN fragmentos f ON f.id = fragmentos_fts.rowid
+            FROM (
+              SELECT rowid, rank
+              FROM fragmentos_fts
+              WHERE fragmentos_fts MATCH ?
+              ORDER BY rank
+              LIMIT 3
+            ) fts
+            JOIN fragmentos f ON f.id = fts.rowid
             LEFT JOIN libros l ON l.book_hash = f.book_hash
-            WHERE fragmentos_fts MATCH ?
-            ORDER BY bm25(fragmentos_fts)
-            LIMIT 3
+            ORDER BY fts.rank
           `,
           args: [{ type: 'text', value: ftsQuery }],
         },
@@ -159,11 +168,15 @@ export async function consultarSilosRAG(
               s.mes,
               s.titulo,
               SUBSTR(s.ficha_md, 1, 550) AS extracto_md
-            FROM semillas_tgp_fts
-            JOIN semillas_tgp s ON s.rowid = semillas_tgp_fts.rowid
-            WHERE semillas_tgp_fts MATCH ?
-            ORDER BY bm25(semillas_tgp_fts)
-            LIMIT 2
+            FROM (
+              SELECT rowid, rank
+              FROM semillas_tgp_fts
+              WHERE semillas_tgp_fts MATCH ?
+              ORDER BY rank
+              LIMIT 2
+            ) sfts
+            JOIN semillas_tgp s ON s.rowid = sfts.rowid
+            ORDER BY sfts.rank
           `,
           args: [{ type: 'text', value: ftsQuery }],
         },
@@ -172,21 +185,21 @@ export async function consultarSilosRAG(
       const bookHits = rowsToObjects(initialResults[0]?.response?.result);
       const seedHits = rowsToObjects(initialResults[1]?.response?.result);
 
-      // Paso 2: Expandir cada hallazgo de libro a ventana contigua (N-1, N, N+1) -> idea completa
+      // Paso 2: Expandir cada hallazgo usando PRIMARY KEY (id-1..id+1) -> < 5 ms en vez de full table scan
       if (bookHits.length > 0) {
         const windowStmts: TursoStmt[] = bookHits.map((hit) => {
-          const idx = Number(hit.indice_fragmento || 0);
+          const rowId = Number(hit.id || 0);
           return {
             sql: `
-              SELECT indice_fragmento, pagina_inicio, pagina_fin, texto
+              SELECT id, indice_fragmento, pagina_inicio, pagina_fin, texto
               FROM fragmentos
-              WHERE book_hash = ? AND indice_fragmento BETWEEN ? AND ?
-              ORDER BY indice_fragmento ASC
+              WHERE id BETWEEN ? AND ? AND book_hash = ?
+              ORDER BY id ASC
             `,
             args: [
+              { type: 'integer', value: String(Math.max(1, rowId - 1)) },
+              { type: 'integer', value: String(rowId + 1) },
               { type: 'text', value: String(hit.book_hash) },
-              { type: 'integer', value: String(Math.max(0, idx - 1)) },
-              { type: 'integer', value: String(idx + 1) },
             ],
           };
         });
