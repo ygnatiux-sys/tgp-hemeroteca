@@ -166,25 +166,29 @@ export function buildGoogleChatCardV2(options: CardV2Options) {
       },
     });
   } else if (!isError) {
+    const containerUrl = isAlt
+      ? 'https://alternative.thegreatpuzzleproject.com/ensayos'
+      : 'https://thegreatpuzzleproject.com/latest-posts/';
+    const containerLabel = isAlt ? '📂 VOLVER A ENSAYOS ALTERNATIVE' : '📂 VOLVER A ÚLTIMAS PUBLICACIONES';
     buttons.push({
-      text: '🌐 VER PUBLICACIÓN',
+      text: '🌐 ABRIR POST DIRECTO',
       icon: { knownIcon: 'BOOKMARK' },
       onClick: { openLink: { url: publicUrl } },
     });
     buttons.push({
-      text: '🛠️ ABRIR EN WORKBENCH / VAULT',
+      text: containerLabel,
       icon: { knownIcon: 'DESCRIPTION' },
-      onClick: { openLink: { url: vaultUrl } },
+      onClick: { openLink: { url: containerUrl } },
     });
     if (validR2Url) {
       buttons.push({
-        text: '🗄️ ASSET EN STORAGE (R2)',
+        text: '🗄️ PORTADA EN R2',
         icon: { knownIcon: 'FLIGHT_DEPARTURE' },
         onClick: { openLink: { url: validR2Url } },
       });
     }
     buttons.push({
-      text: '🐙 REPOSITORIO GITHUB',
+      text: '🐙 VER COMMIT GITHUB',
       icon: { knownIcon: 'STAR' },
       onClick: { openLink: { url: githubUrl } },
     });
@@ -248,15 +252,26 @@ export function buildGoogleChatCardV2(options: CardV2Options) {
       });
     }
 
-    // 3. Enlace azul limpio verificado
-    widgets.push({
-      decoratedText: {
-        topLabel: 'ENLACE EDITORIAL',
-        text: `<a href="${publicUrl}">${publicUrl}</a>`,
-        startIcon: { knownIcon: 'BOOKMARK' },
-        wrapText: true,
-      },
-    });
+    // 3. Enlace azul directo SOLO cuando el post ya fue publicado (nunca link 404 en borrador)
+    if (!isDraftProposal) {
+      widgets.push({
+        decoratedText: {
+          topLabel: 'ENLACE DIRECTO AL POST',
+          text: `<a href="${publicUrl}">${publicUrl}</a>`,
+          startIcon: { knownIcon: 'BOOKMARK' },
+          wrapText: true,
+        },
+      });
+    } else {
+      widgets.push({
+        decoratedText: {
+          topLabel: 'ESTADO DEL BORRADOR',
+          text: `<i>Pendiente de aprobación · Elegí un destino abajo para publicar y generar el enlace definitivo.</i>`,
+          startIcon: { knownIcon: 'CLOCK' },
+          wrapText: true,
+        },
+      });
+    }
   }
 
   if (isSuccess) {

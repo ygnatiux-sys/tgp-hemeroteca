@@ -478,16 +478,25 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
 
     const ghToken = GITHUB_TOKEN;
     const ghRepo = GITHUB_REPO;
+    const fechaHoy = new Date().toISOString().split('T')[0];
+    const cleanExcerpt = essayContent.replace(/[#*_`>\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 180);
 
     try {
       const commitSha = await publicarEntradaKeystaticGitHub({
-        coleccion: 'ensayos-cinematicos',
+        coleccion: 'ensayos',
         slug,
         indexJson: {
           title: titulo,
+          volanta: 'Hemeroteca · TGP',
+          date: fechaHoy,
+          category: categoria || 'Hemeroteca',
+          themeColor: 'british-green',
+          draft: false,
           coverImage: coverUrl,
-          category: categoria,
-          generadorTexto: JSON.stringify({ text: contenidoMdoc, image: coverUrl }),
+          heroUrl: coverUrl,
+          gallery: coverUrl ? [coverUrl] : [],
+          excerpt: cleanExcerpt,
+          generador: 'TGP Mind · Telegram HITL',
         },
         contentMdoc: contenidoMdoc,
         token: ghToken,
@@ -496,19 +505,22 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
       });
 
       const commitUrl = commitSha.startsWith('http') ? commitSha : `https://github.com/${ghRepo}/commit/${commitSha}`;
-      const postUrl = buildPublicPostUrl('hemeroteca', slug, 'ensayos-cinematicos');
+      const postUrl = `${buildPublicPostUrl('hemeroteca', slug, 'ensayos')}/`;
       const urlCheck = await verifyUrlOnline(postUrl, { maxAttempts: 1, timeoutMs: 5000 });
-      const coleccionUrl = `https://thegreatpuzzleproject.com/colecciones/${categoria}`;
+      const latestUrl = `https://thegreatpuzzleproject.com/latest-posts/`;
+      const statusLabel =
+        urlCheck.verified && !urlCheck.protectedByZeroTrust
+          ? `Online ahora (${urlCheck.note})`
+          : `⏳ Commit guardado · Cloudflare compila en ~90s`;
 
       const msgPublicado = [
-        `✅ *¡Publicado en GitHub (TGP Hemeroteca)!*`,
+        `✅ *¡Publicado en TGP Hemeroteca!*`,
         ``,
-        `🏛️ **Ensayo Web:** [Abrir Ensayo en Hemeroteca](${postUrl})`,
-        `📡 **Estado HTTP:** ${urlCheck.verified ? `Verificado (${urlCheck.note})` : `Deploy en curso (${urlCheck.note})`}`,
-        coverUrl ? `🖼️ **Storage R2:** [Ver Portada en Storage R2](${coverUrl})` : '',
-        `📂 **Colección Destacada:** [Ver Colección](${coleccionUrl})`,
-        `📦 **Commit GitHub:** [Ver Commit](${commitUrl})`,
-        `📁 **Ruta:** \`src/content/ensayos-cinematicos/${slug}\``,
+        `🏛️ **Post Directo:** [Abrir este ensayo](${postUrl})`,
+        `📂 **Volver al contenedor:** [Últimas Publicaciones](${latestUrl})`,
+        `📡 **Estado:** ${statusLabel}`,
+        coverUrl ? `🖼️ **Portada R2:** [Ver imagen](${coverUrl})` : '',
+        `📦 **Commit GitHub:** [Ver commit](${commitUrl})`,
       ].filter(Boolean).join('\n');
 
       await sendTelegramMessage(chatId, botToken, msgPublicado);
@@ -552,11 +564,14 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
       : (process.env.GITHUB_TOKEN_ALTERNATIVE || process.env.GITHUB_TOKEN || '');
     const ghRepo = IS_ALTERNATIVE
       ? GITHUB_REPO
-      : (process.env.GITHUB_REPO_ALTERNATIVE || process.env.GITHUB_REPO || 'ygnatiux-sys/tgp-webfinal2026');
+      : (process.env.GITHUB_REPO_ALTERNATIVE || 'ygnatiux-sys/tgp-webfinal2026');
 
     if (!ghToken && process.env.NODE_ENV === 'production') {
       throw new Error('[DevSecOps Fail-Fast] Publicación en Alternative sin token configurado. Prohibido usar credenciales de Hemeroteca.');
     }
+
+    const fechaHoy = new Date().toISOString().split('T')[0];
+    const cleanExcerpt = essayContent.replace(/[#*_`>\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 180);
 
     try {
       const commitSha = await publicarEntradaKeystaticGitHub({
@@ -564,9 +579,11 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
         slug,
         indexJson: {
           title: titulo,
+          date: fechaHoy,
           coverImage: coverUrl,
-          category: 'historia-alternativa',
-          generadorTexto: JSON.stringify({ text: contenidoMdoc, image: coverUrl }),
+          category: 'Historia Alternativa',
+          draft: false,
+          excerpt: cleanExcerpt,
         },
         contentMdoc: contenidoMdoc,
         token: ghToken,
@@ -575,18 +592,17 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
       });
 
       const commitUrl = commitSha.startsWith('http') ? commitSha : `https://github.com/${ghRepo}/commit/${commitSha}`;
-      const postUrl = buildPublicPostUrl('alternative', slug);
-      const urlCheck = await verifyUrlOnline(postUrl, { maxAttempts: 1, timeoutMs: 5000 });
-      const coleccionUrl = `https://thegreatpuzzleproject.com/historia-alternativa`;
+      const postUrl = `${buildPublicPostUrl('alternative', slug)}/`;
+      const coleccionUrl = `https://alternative.thegreatpuzzleproject.com/ensayos`;
 
       const msgPublicado = [
-        `✅ *¡Publicado en GitHub (TGP Alternative)!*`,
+        `✅ *¡Publicado en TGP Alternative (${ghRepo})!*`,
         ``,
-        `🏛️ **Ensayo Web:** [Abrir Ensayo en Alternative](${postUrl})`,
-        `📡 **Estado HTTP:** ${urlCheck.verified ? `Verificado (${urlCheck.note})` : `Deploy en curso (${urlCheck.note})`}`,
-        coverUrl ? `🖼️ **Storage R2:** [Ver Portada en Storage R2](${coverUrl})` : '',
-        `📂 **Colección Destacada:** [Ver Colección Alternative](${coleccionUrl})`,
-        `📦 **Commit GitHub:** [Ver Commit](${commitUrl})`,
+        `📜 **Post Directo:** [Abrir este ensayo en Alternative](${postUrl})`,
+        `📂 **Volver al contenedor:** [Todos los Ensayos Alternative](${coleccionUrl})`,
+        `📡 **Estado:** ⏳ Commit guardado · Cloudflare Pages compila en ~60–90s`,
+        coverUrl ? `🖼️ **Portada R2:** [Ver imagen](${coverUrl})` : '',
+        `📦 **Commit GitHub:** [Ver commit](${commitUrl})`,
       ].filter(Boolean).join('\n');
 
       await sendTelegramMessage(chatId, botToken, msgPublicado);

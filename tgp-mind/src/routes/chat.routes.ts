@@ -4,7 +4,7 @@
 import { Hono } from 'hono';
 import { wikimediaTool } from '../core/tools/wikimediaTool.js';
 import { runChatOrchestrator } from '../chat/orchestrator.js';
-import { buildGoogleChatCardV2 } from '../chat/cards-v2-builder.js';
+import { buildGoogleChatCardV2, buildWhatsAppPack } from '../chat/cards-v2-builder.js';
 import { detectarAdjuntoImagen, procesarImagenGoogleChatAR2 } from '../chat/chat-attachment-service.js';
 import { sendAsyncGoogleChatCard, setLastKnownChatSpace } from '../chat/async-chat-notifier.js';
 import { estandarizarYSubirImagenAR2 } from '../storage/r2.js';
@@ -102,7 +102,13 @@ const handleChatWebhook = async (c: any) => {
       body.action?.actionMethodName ||
       '';
 
-    if (invokedFunction === 'publish_draft_now') {
+    if (
+      invokedFunction === 'publish_draft_now' ||
+      invokedFunction === 'pub_hemeroteca' ||
+      invokedFunction === 'pub_alternative' ||
+      invokedFunction === 'pub_zernio' ||
+      invokedFunction === 'pack_wa'
+    ) {
       const rawParams = body.commonEventObject?.parameters || body.action?.parameters || {};
       const params: Record<string, string> = {};
       if (Array.isArray(rawParams)) {
@@ -115,13 +121,57 @@ const handleChatWebhook = async (c: any) => {
 
       const pTitle = params.title || 'Ensayo TGP';
       const pSlug = params.slug || generarSlug(pTitle);
-      const pSilo: 'alternative' | 'hemeroteca' = params.silo === 'hemeroteca' ? 'hemeroteca' : (IS_ALTERNATIVE ? 'alternative' : 'hemeroteca');
+      const isAlt =
+        invokedFunction === 'pub_alternative' ||
+        params.target_silo === 'alternative' ||
+        (invokedFunction === 'publish_draft_now' && (params.silo === 'alternative' || IS_ALTERNATIVE));
+      const pSilo: 'alternative' | 'hemeroteca' = isAlt ? 'alternative' : 'hemeroteca';
       const pHero = params.heroImageUrl || '';
       const pContent = params.content || 'Ensayo forjado desde Dialogflow / Google Chat.';
+      const directPostUrl = isAlt
+        ? `https://alternative.thegreatpuzzleproject.com/ensayos/${pSlug}/`
+        : `https://thegreatpuzzleproject.com/hemeroteca/${pSlug}/`;
 
-      console.log(`[Chat Action] 🚀 Confirmada publicación interactiva para "${pTitle}" (${pSilo})...`);
+      if (invokedFunction === 'pack_wa') {
+        const waPack = buildWhatsAppPack({
+          title: pTitle,
+          excerpt: pContent.slice(0, 220),
+          publicUrl: directPostUrl,
+          imageUrl: pHero || undefined,
+        });
+        const waText = `🟢 *Pack WhatsApp listo para copiar y pegar:*\n\n${waPack}`;
+        if (isGSuiteAddon) {
+          return c.json(formatGSuiteAddonResponse(waText));
+        }
+        return c.json({ text: waText });
+      }
 
-      const isAlt = pSilo === 'alternative' || IS_ALTERNATIVE;
+      if (invokedFunction === 'pub_zernio') {
+        if (!pHero) {
+          const noImgMsg = '⚠️ Zernio requiere una imagen de portada en R2 para derivar a IG/FB.';
+          return c.json(isGSuiteAddon ? formatGSuiteAddonResponse(noImgMsg) : { text: noImgMsg });
+        }
+        const { ejecutarPublishSocial } = await import('../ia/tools/tool-publish-social.js');
+        let zMsg = '';
+        try {
+          zMsg = await ejecutarPublishSocial({
+            tema: `${pTitle}\n\n${pContent.slice(0, 260)}\n\nLeer completo: ${directPostUrl}`,
+            red: 'facebook',
+            motor: 'flash',
+            url_imagen: pHero,
+            chatId: 7886507052,
+          });
+        } catch (zErr: any) {
+          zMsg = `⚠️ Zernio no pudo publicar: ${zErr?.message || 'Revisá ZERNIO_API_KEY'}`;
+        }
+        if (isGSuiteAddon) {
+          return c.json(formatGSuiteAddonResponse(zMsg));
+        }
+        return c.json({ text: zMsg });
+      }
+
+      console.log(`[Chat Action] 🚀 Confirmada publicación interactiva (${invokedFunction}) para "${pTitle}" (${pSilo})...`);
+
       const targetRepo = isAlt
         ? (IS_ALTERNATIVE ? GITHUB_REPO : (process.env.GITHUB_REPO_ALTERNATIVE || 'ygnatiux-sys/tgp-webfinal2026'))
         : GITHUB_REPO;
@@ -131,19 +181,29 @@ const handleChatWebhook = async (c: any) => {
         : GITHUB_TOKEN;
 
       const fechaHoy = new Date().toISOString().split('T')[0];
+      const safeSingleExcerpt = pContent.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 200);
       const indexJson = {
         title: pTitle,
+        volanta: isAlt ? 'Historia Alternativa · TGP' : 'Hemeroteca · TGP',
         date: fechaHoy,
+        category: isAlt ? 'Historia Alternativa' : 'Hemeroteca',
+        themeColor: 'british-green',
+        draft: false,
         coverImage: pHero,
-        excerpt: pContent.slice(0, 200),
-        author: 'Xavier Benítez',
+        heroUrl: pHero,
+        gallery: pHero ? [pHero] : [],
+        excerpt: safeSingleExcerpt,
+        generador: 'TGP Mind (Google Chat HITL)',
       };
 
       const contentMdoc = `---
-title: "${pTitle.replace(/"/g, '\\"')}"
+title: "${pTitle.replace(/[\r\n]+/g, ' ').replace(/"/g, '\\"')}"
 date: "${fechaHoy}"
+category: "${isAlt ? 'Historia Alternativa' : 'Hemeroteca'}"
 coverImage: "${pHero}"
-excerpt: "${pContent.slice(0, 200).replace(/"/g, '\\"')}"
+heroUrl: "${pHero}"
+draft: false
+excerpt: "${safeSingleExcerpt.replace(/"/g, '\\"')}"
 ---
 
 ${pHero ? `![${pTitle}](${pHero})\n\n` : ''}${pContent}
@@ -153,7 +213,7 @@ ${pHero ? `![${pTitle}](${pHero})\n\n` : ''}${pContent}
       let pubError = '';
       try {
         commitUrl = await publicarEntradaKeystaticGitHub({
-          coleccion: isAlt ? 'ensayos' : 'ensayos-cinematicos',
+          coleccion: 'ensayos',
           slug: pSlug,
           indexJson,
           contentMdoc,
@@ -169,21 +229,19 @@ ${pHero ? `![${pTitle}](${pHero})\n\n` : ''}${pContent}
       const successCard = buildGoogleChatCardV2({
         status: isPublished ? 'published' : 'error',
         title: pTitle,
-        subtitle: `Publicación confirmada por Xavier en ${pSilo.toUpperCase()}`,
+        subtitle: `Publicación confirmada en ${pSilo.toUpperCase()} (${targetRepo}) · Cloudflare compila en ~90s`,
         silo: pSilo,
-        excerpt: pContent.slice(0, 280),
+        excerpt: safeSingleExcerpt,
         heroImageUrl: pHero,
         slug: pSlug,
-        publicUrl: isAlt
-          ? `https://alternative.thegreatpuzzleproject.com/ensayos/${pSlug}`
-          : `https://thegreatpuzzleproject.com/hemeroteca/${pSlug}`,
+        publicUrl: directPostUrl,
         r2Url: pHero,
         githubUrl: commitUrl || `https://github.com/${targetRepo}`,
         errorMessage: pubError || undefined,
       });
 
       const ackText = isPublished
-        ? `✅ ¡Publicado con éxito en ${pSilo.toUpperCase()}!`
+        ? `✅ ¡Commit guardado en ${pSilo.toUpperCase()}! Cloudflare compila el post en ~90s:\n${directPostUrl}`
         : `❌ Error al publicar: ${pubError}`;
 
       if (isGSuiteAddon) {
@@ -405,6 +463,9 @@ const handleCxSubmitDraft = async (c: any) => {
     const author = String(params.author || params.autor || body.author || body.autor || 'Xavier Benítez').trim();
     const category = String(params.category || params.categoria || body.category || body.categoria || 'Historia').trim();
     const targetProject = String(params.target_project || params.proyecto || body.target_project || body.targetProject || '').trim();
+    const directImgUrl = String(
+      params.heroImageUrl || params.imageUrl || body.heroImageUrl || body.imageUrl || ''
+    ).trim();
     const queryImagen = String(params.query_imagen || params.imagen || body.query_imagen || body.queryImagen || title).trim();
 
     if (!title && !content) {
@@ -426,9 +487,19 @@ const handleCxSubmitDraft = async (c: any) => {
 
     console.log(`[CX Submit Draft] Ingesta recibida: "${postTitle}" por ${author} (Colección: ${category}, Destino: ${silo})`);
 
-    // 1. Buscar imagen en Wikimedia Commons y subirla en WebP a Cloudflare R2
+    // 1. Usar imageUrl/heroImageUrl directo si ya viene en R2/HTTPS; sino buscar en Wikimedia Commons
     let heroImageUrl: string | undefined;
-    if (queryImagen) {
+    if (directImgUrl.startsWith('https://storage.thegreatpuzzleproject.com/')) {
+      heroImageUrl = directImgUrl;
+      console.log(`[CX Submit Draft] ✅ Usando portada R2 provista directamente: ${heroImageUrl}`);
+    } else if (directImgUrl.startsWith('http://') || directImgUrl.startsWith('https://')) {
+      try {
+        heroImageUrl = await estandarizarYSubirImagenAR2(directImgUrl, `portadas/${slug}`);
+        console.log(`[CX Submit Draft] ✅ Portada externa optimizada a R2: ${heroImageUrl}`);
+      } catch {
+        heroImageUrl = directImgUrl;
+      }
+    } else if (queryImagen) {
       try {
         let wikiUrl: string | undefined;
         if (queryImagen.startsWith('http://') || queryImagen.startsWith('https://')) {
