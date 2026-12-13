@@ -58,10 +58,14 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta (sin mark
 }`;
 
   try {
+    const fastModel = (process.env.GEMINI_MODEL_FAST || 'gemini-3.5-flash-lite').trim();
     const resp = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
+      model: fastModel,
       contents: [{ text: prompt }],
-      config: { responseMimeType: 'application/json' },
+      config: {
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingLevel: 'minimal' },
+      },
     });
     const parsed = JSON.parse(resp.text || '{}');
     return {
@@ -263,10 +267,14 @@ Devuelve ÚNICAMENTE un JSON válido con este formato:
 }`;
 
   try {
+    const smartModel = (process.env.GEMINI_MODEL_SMART || 'gemini-3.8-flash').trim();
     const resp = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
+      model: smartModel,
       contents: [{ text: prompt }],
-      config: { responseMimeType: 'application/json' },
+      config: {
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingLevel: 'low' },
+      },
     });
     const result = JSON.parse(resp.text || '{}');
     

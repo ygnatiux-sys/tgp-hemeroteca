@@ -298,12 +298,13 @@ CRITERIOS OBLIGATORIOS:
   const prompt = `Catálogo de ${candidates.length} candidatas para curar:\n${JSON.stringify(compactCatalog, null, 2)}`;
 
   try {
+    const fastModel = (typeof process !== 'undefined' && process.env?.GEMINI_MODEL_FAST) || 'gemini-3.5-flash-lite';
     const response = await genai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: fastModel,
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       config: {
         systemInstruction,
-        temperature: 0.15,
+        thinkingConfig: { thinkingLevel: 'minimal' },
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT' as any,
@@ -421,7 +422,7 @@ DOCTRINA EDITORIAL TGP (XAVIER BENÍTEZ):
 
   const schemaConfig = {
     systemInstruction,
-    temperature: 0.25,
+    thinkingConfig: { thinkingLevel: 'low' as const },
     responseMimeType: 'application/json',
     responseSchema: {
       type: 'OBJECT' as any,
@@ -445,26 +446,27 @@ DOCTRINA EDITORIAL TGP (XAVIER BENÍTEZ):
   };
 
   try {
+    const smartModel = (typeof process !== 'undefined' && process.env?.GEMINI_MODEL_SMART) || 'gemini-3.8-flash';
+    const proModel = (typeof process !== 'undefined' && process.env?.GEMINI_MODEL_PRO) || 'gemini-3.1-pro-preview';
     let response: any;
     if (editorialModel === 'pro') {
       try {
         response = await genai.models.generateContent({
-          model: 'gemini-3.1-pro-preview',
+          model: proModel,
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          config: schemaConfig,
+          config: { ...schemaConfig, thinkingConfig: { thinkingLevel: 'medium' as const } },
         });
       } catch (proErr: any) {
-        console.warn('[Gemini Pro] Fallback a Flash para redacción editorial:', proErr?.message || proErr);
+        console.warn('[Gemini Pro] Fallback a SMART para redacción editorial:', proErr?.message || proErr);
         response = await genai.models.generateContent({
-          model: 'gemini-2.5-flash',
+          model: smartModel,
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           config: schemaConfig,
         });
       }
     } else {
-      // Modo ultra económico y veloz para desarrollo / pruebas ($0.005 USD)
       response = await genai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: smartModel,
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         config: schemaConfig,
       });

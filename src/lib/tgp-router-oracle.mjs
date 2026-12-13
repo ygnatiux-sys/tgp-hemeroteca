@@ -85,9 +85,11 @@ Extracto: "${textoMuestra.slice(0, 300)}"
 Devuelve estrictamente un JSON sin comillas de markdown con esta forma:
 {"categoria": "nombre-exacto", "dossierLevel": "Dossier Central" o "Ensayo Estandar", "tags": ["TAG1", "TAG2"]}`;
 
+    const fastModel = (process.env.GEMINI_MODEL_FAST || 'gemini-3.5-flash-lite').trim();
     const res = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: fastModel,
       contents: prompt,
+      config: { thinkingConfig: { thinkingLevel: 'minimal' } },
     });
 
     const raw = res.text?.replace(/```json|```/g, '').trim();

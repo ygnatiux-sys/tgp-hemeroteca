@@ -302,7 +302,7 @@
 
       if (visionMotor === 'multimodal') {
         // MODO GEMINI MULTIMODAL DIRECTO (análisis visual conceptual + auditoría de tokens)
-        const targetModel = manualModelo === 'pro' ? 'gemini-2.5-pro' : 'gemini-3.8-flash';
+        const targetModel = manualModelo === 'pro' ? 'gemini-3.1-pro-preview' : 'gemini-3.8-flash';
         const res = await fetch(VISION_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
