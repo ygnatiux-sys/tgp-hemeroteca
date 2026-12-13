@@ -4,6 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { SITE_ID, IS_ALTERNATIVE, GITHUB_REPO } from '../config/site.js';
+import type { ConscienceButtonSuggestion } from '../storage/conscience-memory.js';
 
 export interface CardV2Options {
   status: 'published' | 'in_progress' | 'error' | 'draft_proposal';
@@ -21,6 +22,7 @@ export interface CardV2Options {
   githubUrl?: string;
   errorMessage?: string;
   rawContent?: string;
+  conscienceSuggestions?: ConscienceButtonSuggestion[];
 }
 
 /**
@@ -290,6 +292,34 @@ export function buildGoogleChatCardV2(options: CardV2Options) {
       buttons,
     },
   });
+
+  if (options.conscienceSuggestions && options.conscienceSuggestions.length > 0) {
+    const conscButtons = options.conscienceSuggestions.slice(0, 3).map((s) => ({
+      text: s.label,
+      onClick: {
+        action: {
+          function: 'conscience_action',
+          parameters: [
+            { key: 'callback_data', value: s.callbackData },
+            { key: 'slug', value: slug },
+            { key: 'title', value: title },
+          ],
+        },
+      },
+    }));
+    widgets.push({
+      decoratedText: {
+        topLabel: '🧠 LA VOZ DE LA CONCIENCIA (MEMORIA MADRE)',
+        text: `<i>Sugerencias fértiles detectadas en Firestore (score ≥ 0.78):</i>`,
+        wrapText: true,
+      },
+    });
+    widgets.push({
+      buttonList: {
+        buttons: conscButtons,
+      },
+    });
+  }
 
   // Header limpio: solo incluye imageUrl si previewImage es válida
   const cardHeader: Record<string, any> = {

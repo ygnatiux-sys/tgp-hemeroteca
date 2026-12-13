@@ -5,6 +5,13 @@ import { Hono } from 'hono';
 import { wikimediaTool } from '../core/tools/wikimediaTool.js';
 import { runChatOrchestrator } from '../chat/orchestrator.js';
 import { buildGoogleChatCardV2, buildWhatsAppPack } from '../chat/cards-v2-builder.js';
+import {
+  evaluateConscienceSuggestions,
+  getCuratedQuoteById,
+  markQuoteAsUsed,
+  getMotherThreadById,
+  approveConscienceSeed,
+} from '../storage/conscience-memory.js';
 import { detectarAdjuntoImagen, procesarImagenGoogleChatAR2 } from '../chat/chat-attachment-service.js';
 import { sendAsyncGoogleChatCard, setLastKnownChatSpace } from '../chat/async-chat-notifier.js';
 import { estandarizarYSubirImagenAR2 } from '../storage/r2.js';
@@ -101,6 +108,43 @@ const handleChatWebhook = async (c: any) => {
       body.commonEventObject?.invokedFunction ||
       body.action?.actionMethodName ||
       '';
+
+    if (invokedFunction === 'conscience_action') {
+      const rawParams = body.commonEventObject?.parameters || body.action?.parameters || {};
+      const pMap: Record<string, string> = {};
+      if (Array.isArray(rawParams)) {
+        for (const p of rawParams) if (p.key) pMap[p.key] = p.value;
+      } else if (typeof rawParams === 'object') {
+        Object.assign(pMap, rawParams);
+      }
+      const cb = pMap.callback_data || '';
+      const [, kind, targetId] = cb.split(':');
+      let replyMsg = '🧠 Sugerencia procesada en Memoria Madre.';
+
+      if (kind === 'q' && targetId) {
+        const q = await getCuratedQuoteById(targetId);
+        if (q) {
+          await markQuoteAsUsed(targetId, pMap.slug || 'google-chat', 'google_chat');
+          replyMsg = `💎 *Cita virgen insertada (marcada como USADA en Memoria Madre):*\n\n«${q.quoteText}»\n— *${q.author}*, _${q.bookTitle}_`;
+        }
+      } else if (kind === 't' && targetId) {
+        const th = await getMotherThreadById(targetId);
+        if (th) {
+          replyMsg = `🧵 *Hilo abierto en Memoria Madre (${th.lastBot}):* ${th.topic}\n${th.summary2Lines}\n_Pregunta abierta:_ ${th.openQuestions}`;
+        }
+      } else if (kind === 'g' && targetId) {
+        const sd = await approveConscienceSeed(targetId);
+        if (sd) {
+          replyMsg = `🕸️ *Puente candidato registrado para el Grafo:*\n${sd.entityA} —[${sd.connector} / ${sd.layer}]→ ${sd.entityB}\n_${sd.rationale}_\nhttps://grafo.thegreatpuzzleproject.com/tgp-app/bento-graph`;
+        }
+      } else if (kind === 'r' && targetId) {
+        const sd = await approveConscienceSeed(targetId);
+        if (sd) {
+          replyMsg = `🎙️ *Apertura documental guardada para Enigmas del Pasado (RSS):*\n«${sd.rssHook}»`;
+        }
+      }
+      return c.json(isGSuiteAddon ? formatGSuiteAddonResponse(replyMsg) : { text: replyMsg });
+    }
 
     if (
       invokedFunction === 'publish_draft_now' ||
@@ -523,7 +567,14 @@ const handleCxSubmitDraft = async (c: any) => {
       }
     }
 
-    // 2. Construir la tarjeta Card V2 interactiva de confirmación
+    // 2. Evaluar "La Voz de la Conciencia" (Memoria Madre en Firestore) + construir Card V2
+    const conscienceSuggestions = await evaluateConscienceSuggestions({
+      userText: `${postTitle} — ${category}`,
+      botResponseText: content,
+      botId: 'google_chat',
+      channel: 'google_chat',
+    });
+
     const cardV2 = buildGoogleChatCardV2({
       status: 'draft_proposal',
       title: postTitle,
@@ -534,6 +585,7 @@ const handleCxSubmitDraft = async (c: any) => {
       slug,
       r2Url: heroImageUrl,
       rawContent: content,
+      conscienceSuggestions,
     });
 
     // 3. Notificación asíncrona a Google Chat

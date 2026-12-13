@@ -5,6 +5,8 @@
 // Los botones son atajos táctiles directos con protección anti-doble clic.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { ConscienceButtonSuggestion } from '../storage/conscience-memory.js';
+
 export type BotIdentity = 'redes' | 'assistant' | 'omni' | 'liminal';
 
 // ── Tipos Telegram ────────────────────────────────────────────────────────────
@@ -102,7 +104,7 @@ export function buildPeloteoKeyboard(
   const safeDraft = backupId || 'draft';
   return [
     [
-      { text: '📚 Cruzar con PDFs Firebase', callback_data: 'action:rag_firebase' },
+      { text: '📚 Cruzar Biblioteca Turso', callback_data: 'action:rag_turso' },
       { text: '🧠 Consolidar en Pro (3.1)', callback_data: 'action:escalate_pro' },
     ],
     [
@@ -115,6 +117,21 @@ export function buildPeloteoKeyboard(
       { text: '🧹 Sanear Hilo', callback_data: '/nuevo' },
     ],
   ];
+}
+
+// ── Inyector Dinámico de "La Voz de la Conciencia" (0 a 3 sugerencias HITL) ──
+export function appendConscienceRows(
+  baseKeyboard: InlineKeyboard | undefined,
+  suggestions: ConscienceButtonSuggestion[],
+): InlineKeyboard | undefined {
+  if (!suggestions || suggestions.length === 0) return baseKeyboard;
+  const conscienceRows: InlineKeyboard = suggestions.slice(0, 3).map((s) => [
+    {
+      text: s.label.slice(0, 48),
+      callback_data: s.callbackData.slice(0, 62),
+    },
+  ]);
+  return baseKeyboard ? [...conscienceRows, ...baseKeyboard] : conscienceRows;
 }
 
 // ── Submenú Desplegable Inline Arrows: Talleres TGP (thegreatpuzzleproject.com) ───

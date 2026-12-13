@@ -15,6 +15,7 @@ import { EruditoAgent } from '../../core/agents/EruditoAgent.js';
 import { wikimediaTool } from '../../core/tools/wikimediaTool.js';
 import { nanoBananaTool } from '../../core/tools/nanoBananaTool.js';
 import { updateWorkingState } from '../../storage/companion-memory.js';
+import { evaluateConscienceSuggestions } from '../../storage/conscience-memory.js';
 import {
   sendTelegramMessage,
   sendTelegramPhoto,
@@ -27,6 +28,7 @@ import {
   BOTONERA_ACCIONES_REDES,
   buildPeloteoKeyboard,
   buildBotoneraAccionesEnsayo,
+  appendConscienceRows,
   type InlineKeyboard,
 } from '../keyboards.js';
 
@@ -168,6 +170,14 @@ export async function handleIncomingMessage(
             keyboard = buildPeloteoKeyboard(backupId, { tema: cleanPrompt });
           }
 
+          const conscienceBtns = await evaluateConscienceSuggestions({
+            userText: cleanPrompt || userPrompt,
+            botResponseText: responseText,
+            botId: botIdentity,
+            channel: 'telegram',
+          });
+          keyboard = appendConscienceRows(keyboard, conscienceBtns);
+
           await sendTelegramMessage(chatId, botToken, responseText, keyboard);
         }
         return;
@@ -270,7 +280,14 @@ export async function handleIncomingMessage(
           console.warn('[Auto-Respaldo R2] Aviso en backup .bak.md:', bakErr?.message);
         }
 
-        await sendTelegramMessage(chatId, botToken, textToSend, buildBotoneraAccionesEnsayo(backupId));
+        const consciencePro = await evaluateConscienceSuggestions({
+          userText: cleanPrompt,
+          botResponseText: textToSend,
+          botId: botIdentity,
+          channel: 'telegram',
+        });
+        const proKeyboard = appendConscienceRows(buildBotoneraAccionesEnsayo(backupId), consciencePro);
+        await sendTelegramMessage(chatId, botToken, textToSend, proKeyboard);
         await appendTurn(chatId, 'model', [{ text: textToSend }], botIdentity);
 
         await registrarResguardoD1({
@@ -326,6 +343,13 @@ export async function handleIncomingMessage(
       } else {
         keyboard = buildPeloteoKeyboard(backupId, { tema: userTextForAgent });
       }
+      const conscienceGeneral = await evaluateConscienceSuggestions({
+        userText: userTextForAgent,
+        botResponseText: responseText,
+        botId: botIdentity,
+        channel: 'telegram',
+      });
+      keyboard = appendConscienceRows(keyboard, conscienceGeneral);
       await sendTelegramMessage(chatId, botToken, responseText, keyboard);
     }
   } catch (err: any) {

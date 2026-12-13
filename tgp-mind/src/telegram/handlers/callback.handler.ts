@@ -29,6 +29,13 @@ import {
   updateWorkingState,
   resetCompanionSession,
 } from '../../storage/companion-memory.js';
+import {
+  promoteCandidateToCuratedQuote,
+  getCuratedQuoteById,
+  markQuoteAsUsed,
+  getMotherThreadById,
+  approveConscienceSeed,
+} from '../../storage/conscience-memory.js';
 import { obtenerResguardoPorIdD1 } from '../../storage/d1.js';
 import { generarAudioDocumentalR2, sendTelegramNativeAudio } from '../telegram-tts.js';
 import {
@@ -149,8 +156,10 @@ export async function handleCallbackQuery(
     toastText = '🔁 Preparando reciclado para redes...';
   } else if (data.startsWith('boveda:audio:')) {
     toastText = '🎙️ Sintetizando audio documental...';
-  } else if (data.startsWith('action:rag_firebase')) {
-    toastText = '📚 Consultando Firestore RAG y biblioteca de archivo...';
+  } else if (data.startsWith('action:rag_firebase') || data.startsWith('action:rag_turso')) {
+    toastText = '📚 Consultando 1.514 libros en Turso (párrafo completo)...';
+  } else if (data.startsWith('consc:')) {
+    toastText = '🧠 Activando Voz de la Conciencia...';
   } else if (data.startsWith('action:escalate_pro')) {
     toastText = '🧠 Consolidando ensayo con Gemini Pro (3.1)...';
   } else if (data.startsWith('action:commit_keystatic')) {
@@ -186,11 +195,142 @@ export async function handleCallbackQuery(
     return;
   }
 
-  // ── ACCIÓN 1: RAG DE FIREBASE Y BIBLIOTECA ALTERNATIVA ───────────────────
-  if (data === 'action:rag_firebase') {
+  // ── ACCIONES DE "LA VOZ DE LA CONCIENCIA" (MEMORIA MADRE TRANSVERSAL) ─────
+  if (data.startsWith('consc:')) {
+    const parts = data.split(':');
+    const actionKind = parts[1] || '';
+    const targetId = parts.slice(2).join(':');
+
+    // A) Guardar pasaje completo de Turso en Banco Vivo de Quotes (virgen)
+    if (actionKind === 'saveq') {
+      const saved = await promoteCandidateToCuratedQuote(targetId);
+      if (!saved) {
+        await sendTelegramMessage(chatId, botToken, '⚠️ Ese candidato ya expiró de la caché corta; corré de nuevo el cruce con Turso para guardarlo.');
+        return;
+      }
+      await sendTelegramMessage(
+        chatId,
+        botToken,
+        [
+          `💎 *Quote completa guardada como VIRGEN en Memoria Madre:*`,
+          `📖 *${saved.author}* — _${saved.bookTitle}_ (${saved.pages || 's/p'})`,
+          ``,
+          `«${saved.quoteText.slice(0, 650)}${saved.quoteText.length > 650 ? '…' : ''}»`,
+          ``,
+          `_La Voz de la Conciencia te la sugerirá en cualquier bot cuando un tema futuro conecte con ella._`,
+        ].join('\n')
+      );
+      return;
+    }
+
+    // B) Insertar Quote Virgen en el borrador actual y marcarla como USADA
+    if (actionKind === 'q') {
+      const session = await getCompanionSession(chatId, botIdentity);
+      const quote = await getCuratedQuoteById(targetId);
+      if (!quote) {
+        await sendTelegramMessage(chatId, botToken, '⚠️ No encontré esa cita en el banco de Memoria Madre.');
+        return;
+      }
+      const slugRef = (session.working_state.lastTitle || 'borrador-actual')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .slice(0, 48);
+      await markQuoteAsUsed(targetId, slugRef, botIdentity);
+
+      const formattedBlock = `\n\n> «${quote.quoteText}»\n> — **${quote.author}**, *${quote.bookTitle}*${quote.pages ? ` (${quote.pages})` : ''}\n`;
+      const prevDraft = session.working_state.lastDraft || '';
+      await updateWorkingState(chatId, botIdentity, {
+        lastDraft: `${prevDraft}${formattedBlock}`.trim(),
+      });
+
+      await sendTelegramMessage(
+        chatId,
+        botToken,
+        [
+          `💎 *Cita entera insertada en tu borrador (marcada como USADA para no repetir):*`,
+          formattedBlock.trim(),
+        ].join('\n\n'),
+        buildBotoneraAccionesEnsayo(session.working_state.lastBackupId || 'reciente')
+      );
+      return;
+    }
+
+    // C) Retomar investigación abierta desde otro bot/canal (Cross-Bot Memory)
+    if (actionKind === 't') {
+      const thread = await getMotherThreadById(targetId);
+      if (!thread) {
+        await sendTelegramMessage(chatId, botToken, '⚠️ No encontré ese hilo en la Memoria Madre.');
+        return;
+      }
+      const resumePrompt = `Retomemos la investigación abierta en Memoria Madre (iniciada en ${thread.lastBot}/${thread.lastChannel}):
+Tema: "${thread.topic}"
+Síntesis previa: ${thread.summary2Lines}
+Pregunta abierta pendiente: ${thread.openQuestions || 'Desarrollar siguiente estrato'}
+
+Continuá el hilo desde este punto con foco editorial TGP, sin repetir lo básico.`;
+      const reply = await processTelegramMessage(chatId, resumePrompt, botIdentity);
+      await updateWorkingState(chatId, botIdentity, {
+        lastTitle: thread.topic,
+        lastDraft: reply,
+      });
+      await sendTelegramMessage(
+        chatId,
+        botToken,
+        `🧵 *Hilo retomado desde Memoria Madre (${thread.lastBot}):*\n\n${reply}`,
+        buildPeloteoKeyboard('hilo-madre', { tema: thread.topic })
+      );
+      return;
+    }
+
+    // D) Aprobar puente candidato hacia Red Bento Hubs (Grafo)
+    if (actionKind === 'g') {
+      const seed = await approveConscienceSeed(targetId);
+      if (!seed) {
+        await sendTelegramMessage(chatId, botToken, '⚠️ No encontré esa semilla de puente en Memoria Madre.');
+        return;
+      }
+      await sendTelegramMessage(
+        chatId,
+        botToken,
+        [
+          `🕸️ *Puente registrado en Bandeja de Memoria Madre para el Grafo:*`,
+          `• **Conexión:** \`${seed.entityA}\` —[\`${seed.connector}\` · capa _${seed.layer}_]→ \`${seed.entityB}\``,
+          `• **Fundamento:** ${seed.rationale}`,
+          ``,
+          `🔗 [Abrir Red Bento Hubs / Aduana en Grafo](https://grafo.thegreatpuzzleproject.com/tgp-app/bento-graph)`,
+        ].join('\n')
+      );
+      return;
+    }
+
+    // E) Guardar apertura documental para Enigmas del Pasado (Podcast RSS)
+    if (actionKind === 'r') {
+      const seed = await approveConscienceSeed(targetId);
+      if (!seed) {
+        await sendTelegramMessage(chatId, botToken, '⚠️ No encontré esa semilla de apertura RSS.');
+        return;
+      }
+      await sendTelegramMessage(
+        chatId,
+        botToken,
+        [
+          `🎙️ *Apertura documental guardada en Memoria Madre (Enigmas del Pasado · RSS):*`,
+          `📌 *Tema:* ${seed.title}`,
+          ``,
+          `«${seed.rssHook}»`,
+          ``,
+          `_Lista en \`tgp_conscience_seeds\` (voz es-ES-Studio-F · voseo rioplatense preservado)._`,
+        ].join('\n')
+      );
+      return;
+    }
+  }
+
+  // ── ACCIÓN 1: RAG REAL EN TURSO (1.514 LIBROS · PÁRRAFO COMPLETO N-1,N,N+1) ──
+  if (data === 'action:rag_firebase' || data === 'action:rag_turso') {
     if (messageId) {
       await editMessageReplyMarkup(botToken, chatId, messageId, [
-        [{ text: '⏳ Cruzando fuentes con Firestore RAG y Biblioteca Alternativa...', callback_data: 'disabled' }],
+        [{ text: '⏳ Consultando 1.514 libros en Turso (párrafo completo)...', callback_data: 'disabled' }],
       ]);
     }
 
@@ -199,17 +339,17 @@ export async function handleCallbackQuery(
       session.working_state.lastDraft?.slice(0, 80) ||
       'Arqueología Heterodoxa y Anomalías';
 
-    await sendTelegramMessage(chatId, botToken, `📚 *Crucero RAG en marcha:* Buscando en silos Firestore y biblioteca alternativa para "${query}"...`);
+    await sendTelegramMessage(chatId, botToken, `📚 *Crucero Turso en marcha:* Buscando párrafos completos en los 1.514 libros (+ semillas Carril 2) para "${query}"...`);
 
     const ragRes = await consultarSilosRAG(query);
-    const ragPrompt = `Cruce RAG para enriquecer y confrontar la hipótesis:
+    const ragPrompt = `Cruce documental sobre Turso (tgp-rag-corpus) para enriquecer la hipótesis:
 Tema: "${query}"
-Fuentes de archivo: ${ragRes.fuentes.join(', ')}
+Fuentes recuperadas: ${ragRes.fuentes.join(' | ')}
 
-[Silos de Archivo Consultados]:
+[Silos de Archivo Consultados (Párrafos Completos)]:
 ${ragRes.silosXML}
 
-Integra estos datos en el peloteo dialéctico con Xavier Benítez: contrasta la evidencia empírica con la hipótesis alternativa, manteniendo el filo analítico somático.`;
+Integrá estos pasajes reales citando autor y obra con rigor TGP (sin inventar datos y sin citar Semillas Carril 2 como fuente primaria).`;
 
     const responseText = await processTelegramMessage(chatId, ragPrompt, botIdentity);
 
@@ -227,7 +367,15 @@ Integra estos datos en el peloteo dialéctico con Xavier Benítez: contrasta la 
       console.warn('[R2 Peloteo] Error en respaldo efímero RAG:', err?.message);
     }
 
-    await sendTelegramMessage(chatId, botToken, responseText, buildPeloteoKeyboard(backupId, { tema: query }));
+    const saveQuoteRows: InlineKeyboard = (ragRes.passages || []).slice(0, 2).map((p, idx) => [
+      {
+        text: `💎 Guardar Quote #${idx + 1} (${p.author.slice(0, 22)})`,
+        callback_data: `consc:saveq:${p.candidateId}`,
+      },
+    ]);
+    const finalKb: InlineKeyboard = [...saveQuoteRows, ...buildPeloteoKeyboard(backupId, { tema: query })];
+
+    await sendTelegramMessage(chatId, botToken, responseText, finalKb);
     return;
   }
 
