@@ -139,7 +139,7 @@ const handleChatWebhook = async (c: any) => {
           publicUrl: directPostUrl,
           imageUrl: pHero || undefined,
         });
-        const waText = `🟢 *Pack WhatsApp listo para copiar y pegar:*\n\n${waPack}`;
+        const waText = `🟢 *Pack WhatsApp listo para copiar y pegar:*\n\n${waPack.messageText}`;
         if (isGSuiteAddon) {
           return c.json(formatGSuiteAddonResponse(waText));
         }

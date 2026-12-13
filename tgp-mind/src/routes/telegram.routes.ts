@@ -61,8 +61,10 @@ function resolveDynamicBot(botId: string): { botType: 'redes' | 'omni' | 'assist
   return { botType: 'omni', token: TELEGRAM_TOKEN };
 }
 
-const dynamicBotHandler = (c: any) => {
-  const { botType, token } = resolveDynamicBot(c.req.param('botId'));
+const dynamicBotHandler = (c: any, next: any) => {
+  const botId = (c.req.param('botId') || '').toLowerCase().trim();
+  if (botId === 'chat') return next();
+  const { botType, token } = resolveDynamicBot(botId);
   return handleWebhookRoute(botType, token)(c);
 };
 
