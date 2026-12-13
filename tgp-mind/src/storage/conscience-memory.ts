@@ -435,8 +435,7 @@ Devolvé ÚNICAMENTE un JSON válido con esta forma exacta:
     const res = await ai.models.generateContent({
       model: GEMINI_MODEL_FAST,
       contents: evalPrompt,
-      config: buildGenConfig('fast', {
-        temperature: 0.2,
+      config: buildGenConfig('FAST', {
         maxOutputTokens: 700,
         responseMimeType: 'application/json',
       }),
