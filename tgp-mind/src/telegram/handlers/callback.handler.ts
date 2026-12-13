@@ -31,12 +31,49 @@ import {
 } from '../../storage/companion-memory.js';
 import { obtenerResguardoPorIdD1 } from '../../storage/d1.js';
 import { generarAudioDocumentalR2, sendTelegramNativeAudio } from '../telegram-tts.js';
-import { generarMarkdoc, publicarEntradaKeystaticGitHub } from '../../servicios/publicacion.js';
+import {
+  generarMarkdoc,
+  publicarEntradaKeystaticGitHub,
+  buildPublicPostUrl,
+  verifyUrlOnline,
+} from '../../servicios/publicacion.js';
+import { buildGoogleChatCardV2, buildWhatsAppPack } from '../../chat/cards-v2-builder.js';
+import { CHAT_VIGIA_WEBHOOK_URL } from '../../config/env.js';
 import { ejecutarPublishSocial } from '../../ia/tools/tool-publish-social.js';
 import { nanoBananaTool } from '../../core/tools/nanoBananaTool.js';
 import { processTelegramMessage, type BotIdentity } from '../../ia/agent.js';
 import { isAuthorizedChatId } from '../../security/master-auth.js';
 import { SITE_ID, IS_ALTERNATIVE, GITHUB_REPO, GITHUB_TOKEN } from '../../config/site.js';
+
+// Idempotencia anti-doble toque (TTL 15 minutos) para evitar doble publicación o doble envío a Zernio
+const IDEMPOTENT_ACTIONS = new Set([
+  'pub_hemeroteca',
+  'action:publicar_hemeroteca',
+  'ok_hemeroteca',
+  'pub_alternative',
+  'action:publicar_alternative',
+  'ok_alternative',
+  'pub_zernio',
+  'action:post_facebook',
+  'ok_facebook',
+  'action:post_tiktok',
+  'ok_tiktok',
+  'pack_gchat',
+  'pack_wa',
+  'action:commit_keystatic',
+]);
+const processedCallbacks = new Map<string, number>();
+const CALLBACK_TTL_MS = 15 * 60 * 1000;
+
+function registerIdempotentCallback(key: string): boolean {
+  const now = Date.now();
+  for (const [k, ts] of processedCallbacks.entries()) {
+    if (now - ts > CALLBACK_TTL_MS) processedCallbacks.delete(k);
+  }
+  if (processedCallbacks.has(key)) return false;
+  processedCallbacks.set(key, now);
+  return true;
+}
 
 export async function handleCallbackQuery(
   cq: any,
@@ -66,16 +103,32 @@ export async function handleCallbackQuery(
     return;
   }
 
+  // Protección de idempotencia anti-doble clic en acciones de publicación / envío
+  if (IDEMPOTENT_ACTIONS.has(data)) {
+    const idemKey = `${chatId}:${messageId || 0}:${data}`;
+    if (!registerIdempotentCallback(idemKey)) {
+      console.warn(`[Callback Handler] Doble clic bloqueado por idempotencia: ${idemKey}`);
+      await answerCallbackQuery(botToken, cqId, '✅ Esta acción ya fue procesada (idempotencia activa).', false);
+      return;
+    }
+  }
+
   console.log(`[Callback Handler] chat_id=${chatId} bot=${botIdentity} callback_data="${data}"`);
 
   // 1. Determinar cartel Toast de devolución
   let toastText = '⚡ Procesando...';
   if (data.startsWith('action:audio')) {
     toastText = '🎙️ Sintetizando audio documental...';
-  } else if (data.includes('publicar_hemeroteca') || data === 'ok_hemeroteca') {
-    toastText = '🏛️ Publicando en TGP Hemeroteca...';
-  } else if (data.includes('publicar_alternative') || data === 'ok_alternative') {
-    toastText = '📜 Publicando en TGP Alternative...';
+  } else if (data === 'pub_hemeroteca' || data.includes('publicar_hemeroteca') || data === 'ok_hemeroteca') {
+    toastText = '🏛️ Subiendo a TGP Hemeroteca...';
+  } else if (data === 'pub_alternative' || data.includes('publicar_alternative') || data === 'ok_alternative') {
+    toastText = '📜 Enviando a TGP Alternative...';
+  } else if (data === 'pub_zernio') {
+    toastText = '📲 Derivando a IG y FB vía Zernio...';
+  } else if (data === 'pack_gchat') {
+    toastText = '💬 Armando tarjeta Google Chat (cardsV2)...';
+  } else if (data === 'pack_wa') {
+    toastText = '🟢 Generando pack visual para WhatsApp...';
   } else if (data.includes('facebook') || data === 'ok_facebook') {
     toastText = '📘 Publicando en Facebook vía Zernio...';
   } else if (data.includes('tiktok') || data === 'ok_tiktok') {
@@ -399,7 +452,7 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
     return;
   }
 
-  if (data === 'action:publicar_hemeroteca' || data === 'ok_hemeroteca') {
+  if (data === 'pub_hemeroteca' || data === 'action:publicar_hemeroteca' || data === 'ok_hemeroteca') {
     if (messageId) {
       await editMessageReplyMarkup(botToken, chatId, messageId, [
         [{ text: '⏳ Publicando en Hemeroteca...', callback_data: 'disabled' }],
@@ -442,17 +495,19 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
         mensajeCommit: `docs(hemeroteca): publicar ensayo "${titulo}" vía Compagnon Telegram`,
       });
 
-      const commitUrl = `https://github.com/${ghRepo}/commit/${commitSha}`;
-      const postUrl = `https://thegreatpuzzleproject.com/ensayos-cinematicos/${slug}`;
+      const commitUrl = commitSha.startsWith('http') ? commitSha : `https://github.com/${ghRepo}/commit/${commitSha}`;
+      const postUrl = buildPublicPostUrl('hemeroteca', slug, 'ensayos-cinematicos');
+      const urlCheck = await verifyUrlOnline(postUrl, { maxAttempts: 1, timeoutMs: 5000 });
       const coleccionUrl = `https://thegreatpuzzleproject.com/colecciones/${categoria}`;
 
       const msgPublicado = [
-        `✅ *¡Publicado con éxito en TGP Hemeroteca!*`,
+        `✅ *¡Publicado en GitHub (TGP Hemeroteca)!*`,
         ``,
         `🏛️ **Ensayo Web:** [Abrir Ensayo en Hemeroteca](${postUrl})`,
+        `📡 **Estado HTTP:** ${urlCheck.verified ? `Verificado (${urlCheck.note})` : `Deploy en curso (${urlCheck.note})`}`,
         coverUrl ? `🖼️ **Storage R2:** [Ver Portada en Storage R2](${coverUrl})` : '',
         `📂 **Colección Destacada:** [Ver Colección](${coleccionUrl})`,
-        `📦 **Commit GitHub:** [Ver Commit ${commitSha.slice(0, 7)}](${commitUrl})`,
+        `📦 **Commit GitHub:** [Ver Commit](${commitUrl})`,
         `📁 **Ruta:** \`src/content/ensayos-cinematicos/${slug}\``,
       ].filter(Boolean).join('\n');
 
@@ -469,7 +524,7 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
     return;
   }
 
-  if (data === 'action:publicar_alternative' || data === 'ok_alternative') {
+  if (data === 'pub_alternative' || data === 'action:publicar_alternative' || data === 'ok_alternative') {
     if (messageId) {
       await editMessageReplyMarkup(botToken, chatId, messageId, [
         [{ text: '⏳ Publicando en Alternative...', callback_data: 'disabled' }],
@@ -519,17 +574,19 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
         mensajeCommit: `docs(alternative): publicar ensayo "${titulo}" vía Compagnon Telegram`,
       });
 
-      const commitUrl = `https://github.com/${ghRepo}/commit/${commitSha}`;
-      const postUrl = `https://alternative.thegreatpuzzleproject.com/ensayos/${slug}`;
+      const commitUrl = commitSha.startsWith('http') ? commitSha : `https://github.com/${ghRepo}/commit/${commitSha}`;
+      const postUrl = buildPublicPostUrl('alternative', slug);
+      const urlCheck = await verifyUrlOnline(postUrl, { maxAttempts: 1, timeoutMs: 5000 });
       const coleccionUrl = `https://thegreatpuzzleproject.com/historia-alternativa`;
 
       const msgPublicado = [
-        `✅ *¡Publicado con éxito en TGP Alternative!*`,
+        `✅ *¡Publicado en GitHub (TGP Alternative)!*`,
         ``,
         `🏛️ **Ensayo Web:** [Abrir Ensayo en Alternative](${postUrl})`,
+        `📡 **Estado HTTP:** ${urlCheck.verified ? `Verificado (${urlCheck.note})` : `Deploy en curso (${urlCheck.note})`}`,
         coverUrl ? `🖼️ **Storage R2:** [Ver Portada en Storage R2](${coverUrl})` : '',
         `📂 **Colección Destacada:** [Ver Colección Alternative](${coleccionUrl})`,
-        `📦 **Commit GitHub:** [Ver Commit ${commitSha.slice(0, 7)}](${commitUrl})`,
+        `📦 **Commit GitHub:** [Ver Commit](${commitUrl})`,
       ].filter(Boolean).join('\n');
 
       await sendTelegramMessage(chatId, botToken, msgPublicado);
@@ -541,6 +598,113 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
       }
     } catch (pubErr: any) {
       await sendTelegramMessage(chatId, botToken, `⚠️ Error en la publicación: ${pubErr?.message || pubErr}`);
+    }
+    return;
+  }
+
+  // ── NUEVAS ACCIONES HITL: pub_zernio, pack_gchat y pack_wa ─────────────────
+  if (data === 'pub_zernio') {
+    if (messageId) {
+      await editMessageReplyMarkup(botToken, chatId, messageId, [
+        [{ text: '⏳ Derivando a IG y FB vía Zernio...', callback_data: 'disabled' }],
+      ]);
+    }
+    const session = await getCompanionSession(chatId, botIdentity);
+    const postText = session.working_state.lastDraft ||
+      session.recent_turns.filter(t => t.role === 'model').pop()?.parts?.map((p: any) => p.text).join('\n') || '';
+    const coverUrl = session.working_state.lastImageUrl || '';
+    if (!postText) {
+      await sendTelegramMessage(chatId, botToken, '⚠️ No encontré un borrador reciente para derivar a Zernio.');
+      return;
+    }
+    try {
+      const resSocial = await ejecutarPublishSocial({
+        tema: postText,
+        red: 'facebook',
+        motor: 'flash',
+        url_imagen: coverUrl,
+        chatId,
+      });
+      await sendTelegramMessage(chatId, botToken, resSocial);
+      if (messageId) {
+        await editMessageReplyMarkup(botToken, chatId, messageId, [
+          [{ text: '✅ Derivado a Zernio (IG/FB)', callback_data: 'disabled' }],
+        ]);
+      }
+    } catch (zErr: any) {
+      await sendTelegramMessage(chatId, botToken, `⚠️ Error Zernio: ${zErr?.message || zErr}`);
+    }
+    return;
+  }
+
+  if (data === 'pack_gchat') {
+    const session = await getCompanionSession(chatId, botIdentity);
+    const essayContent = session.working_state.lastDraft ||
+      session.recent_turns.filter(t => t.role === 'model').pop()?.parts?.map((p: any) => p.text).join('\n') || '';
+    const titulo = session.working_state.lastTitle || 'Entrega Editorial TGP';
+    const coverUrl = session.working_state.lastImageUrl || '';
+    const { slug } = generarMarkdoc({ titulo, secciones: [{ parrafo: essayContent || titulo }] });
+    const publicUrl = buildPublicPostUrl(IS_ALTERNATIVE ? 'alternative' : 'hemeroteca', slug, 'ensayos-cinematicos');
+
+    const cardPayload = buildGoogleChatCardV2({
+      status: 'draft_proposal',
+      title: titulo,
+      subtitle: 'Propuesta Editorial HITL — TGP Mind',
+      silo: IS_ALTERNATIVE ? 'alternative' : 'hemeroteca',
+      excerpt: essayContent.slice(0, 260),
+      heroImageUrl: coverUrl,
+      slug,
+      publicUrl,
+      rawContent: essayContent,
+    });
+
+    if (CHAT_VIGIA_WEBHOOK_URL) {
+      try {
+        const gRes = await fetch(CHAT_VIGIA_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cardPayload),
+        });
+        await sendTelegramMessage(
+          chatId,
+          botToken,
+          gRes.ok
+            ? `✅ *Tarjeta Google Chat (cardsV2) enviada.*\n📌 ${titulo}\n🔗 ${publicUrl}`
+            : `⚠️ Google Chat devolvió HTTP ${gRes.status} al enviar la tarjeta.`
+        );
+      } catch (err: any) {
+        await sendTelegramMessage(chatId, botToken, `⚠️ Error enviando cardsV2 a Google Chat: ${err?.message || err}`);
+      }
+    } else {
+      await sendTelegramMessage(
+        chatId,
+        botToken,
+        `💬 *Tarjeta Google Chat (cardsV2) lista* (sin webhook configurado en este entorno).\n📌 ${titulo}\n🔗 ${publicUrl}`
+      );
+    }
+    return;
+  }
+
+  if (data === 'pack_wa') {
+    const session = await getCompanionSession(chatId, botIdentity);
+    const essayContent = session.working_state.lastDraft ||
+      session.recent_turns.filter(t => t.role === 'model').pop()?.parts?.map((p: any) => p.text).join('\n') || '';
+    const titulo = session.working_state.lastTitle || 'Nueva publicación TGP';
+    const coverUrl = session.working_state.lastImageUrl || '';
+    const { slug } = generarMarkdoc({ titulo, secciones: [{ parrafo: essayContent || titulo }] });
+    const publicUrl = buildPublicPostUrl(IS_ALTERNATIVE ? 'alternative' : 'hemeroteca', slug, 'ensayos-cinematicos');
+
+    const waPack = buildWhatsAppPack({
+      title: titulo,
+      excerpt: essayContent,
+      publicUrl,
+      imageUrl: coverUrl,
+    });
+
+    if (waPack.imageUrl) {
+      await sendTelegramPhoto(chatId, botToken, waPack.imageUrl, waPack.messageText);
+    } else {
+      await sendTelegramMessage(chatId, botToken, waPack.messageText);
     }
     return;
   }
