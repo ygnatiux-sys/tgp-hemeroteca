@@ -33,9 +33,9 @@ Devuelve ÚNICAMENTE un objeto JSON sin formato markdown con esta estructura exa
 
   try {
     const resp = await genai.models.generateContent({
-      model: 'gemini-3.8-flash',
+      model: (process.env.GEMINI_MODEL_FAST || 'gemini-3.5-flash-lite').trim(),
       contents: [{ text: prompt }],
-      config: { responseMimeType: 'application/json' },
+      config: { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'MINIMAL' as any } },
     });
     const parsed = JSON.parse(resp.text || '{}');
     return {

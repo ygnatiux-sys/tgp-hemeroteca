@@ -435,7 +435,7 @@ const toolGenerateEssayDraft: ChatToolHandler = {
         motor: {
           type: 'STRING',
           enum: ['flash', 'pro'],
-          description: 'Motor de inferencia: flash (gemini-3.8-flash) o pro (gemini-2.5-pro).',
+          description: 'Motor de inferencia: flash (GEMINI_MODEL_SMART) o pro (GEMINI_MODEL_PRO).',
         },
       },
       required: ['tema'],
@@ -451,7 +451,9 @@ const toolGenerateEssayDraft: ChatToolHandler = {
     console.log(`[Tool: generate_essay_draft] Redactando ensayo sobre "${tema}" (motor: ${args.motor || 'flash'})...`);
 
     const userPrompt = `Escribe un ensayo reflexivo, denso y riguroso para Hemeroteca TGP sobre: "${tema}". Estilo ensayo argentino contemporáneo. ${directivaDensidad}`;
-    const modelName = isPro ? 'gemini-2.5-pro' : 'gemini-3.8-flash';
+    const modelName = isPro
+      ? (process.env.GEMINI_MODEL_PRO || 'gemini-3.1-pro-preview')
+      : (process.env.GEMINI_MODEL_SMART || 'gemini-3.8-flash');
     const textoGenerado = await callGemini(`chat-${Date.now()}`, userPrompt, modelName, TGP_SYSTEM_PROMPT, 16384);
 
     return {

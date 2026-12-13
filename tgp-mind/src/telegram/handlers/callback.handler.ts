@@ -99,7 +99,7 @@ export async function handleCallbackQuery(
   } else if (data.startsWith('action:rag_firebase')) {
     toastText = '📚 Consultando Firestore RAG y biblioteca de archivo...';
   } else if (data.startsWith('action:escalate_pro')) {
-    toastText = '🧠 Consolidando ensayo con Gemini 2.5 Pro...';
+    toastText = '🧠 Consolidando ensayo con Gemini Pro (3.1)...';
   } else if (data.startsWith('action:commit_keystatic')) {
     toastText = '📝 Creando borrador en Keystatic (GitHub GitOps)...';
   }
@@ -182,7 +182,7 @@ Integra estos datos en el peloteo dialéctico con Xavier Benítez: contrasta la 
   if (data === 'action:escalate_pro') {
     if (messageId) {
       await editMessageReplyMarkup(botToken, chatId, messageId, [
-        [{ text: '⏳ Consolidando ensayo con Gemini 2.5 Pro (Razonamiento Profundo)...', callback_data: 'disabled' }],
+        [{ text: '⏳ Consolidando ensayo con Gemini Pro (3.1)...', callback_data: 'disabled' }],
       ]);
     }
 
@@ -196,7 +196,7 @@ Integra estos datos en el peloteo dialéctico con Xavier Benítez: contrasta la 
       return;
     }
 
-    await sendTelegramMessage(chatId, botToken, `🧠 *Consolidando ensayo en Gemini 2.5 Pro:* Procesando "${titulo}" con arquitectura en 7 pasos y rigor estratigráfico...`);
+    await sendTelegramMessage(chatId, botToken, `🧠 *Consolidando ensayo en Gemini Pro (3.1):* Procesando "${titulo}" con arquitectura en 7 pasos y rigor estratigráfico...`);
 
     try {
       const essayPro = await generateProductionEssay(
@@ -214,7 +214,7 @@ Integra estos datos en el peloteo dialéctico con Xavier Benítez: contrasta la 
         lastBackupId: backupId,
       });
 
-      const footer = `\n\n---\n🏛️ **TGP Hemeroteca — Ensayo Consolidado 2.5 Pro**\n💾 **Respaldo R2:** [Ver .bak.md en R2](${r2Url})`;
+      const footer = `\n\n---\n🏛️ **TGP Hemeroteca — Ensayo Consolidado Pro (3.1)**\n💾 **Respaldo R2:** [Ver .bak.md en R2](${r2Url})`;
       const fullText = essayPro + footer;
 
       // Envío con validación de Chunking Anti-Colapso (>4000 caracteres se divide por párrafos)

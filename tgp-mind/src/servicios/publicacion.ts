@@ -37,6 +37,82 @@ export function generarSlug(titulo: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+export function sanitizeYamlSingleLine(raw: string, maxLen = 200): string {
+  const clean = String(raw || '')
+    .replace(/^#+\s+[^\r\n]*[\r\n]+/gm, ' ')
+    .replace(/[*_`>#]/g, '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  const clipped = clean.length > maxLen ? `${clean.slice(0, maxLen).trimEnd()}...` : clean;
+  return clipped.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+export function buildPublicPostUrl(
+  silo: 'alternative' | 'hemeroteca' | 'magazine' | string,
+  slug: string,
+  coleccion?: ColeccionKeystatic | string
+): string {
+  const cleanSlug = String(slug || 'post-reciente').replace(/^\/+|\/+$/g, '');
+  if (String(silo).toLowerCase() === 'alternative') {
+    return `https://alternative.thegreatpuzzleproject.com/ensayos/${cleanSlug}`;
+  }
+  if (coleccion === 'ensayos-cinematicos') {
+    return `https://thegreatpuzzleproject.com/ensayos-cinematicos/${cleanSlug}`;
+  }
+  return `https://thegreatpuzzleproject.com/hemeroteca/${cleanSlug}`;
+}
+
+export async function verifyUrlOnline(
+  url: string,
+  opts: { timeoutMs?: number; maxAttempts?: number; delayMs?: number } = {}
+): Promise<{ verified: boolean; status: number; protectedByZeroTrust: boolean; finalUrl: string; note: string }> {
+  const timeoutMs = opts.timeoutMs ?? 8000;
+  const maxAttempts = opts.maxAttempts ?? 1;
+  const delayMs = opts.delayMs ?? 2000;
+
+  let lastStatus = 0;
+  let lastNote = 'Sin respuesta';
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: 'HEAD',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      lastStatus = res.status;
+      const loc = res.headers.get('location') || '';
+      if (res.status === 200) {
+        return { verified: true, status: 200, protectedByZeroTrust: false, finalUrl: url, note: 'HTTP 200 OK' };
+      }
+      if (res.status === 301 || res.status === 308) {
+        const nextUrl = loc.startsWith('http') ? loc : new URL(loc, url).toString();
+        const follow = await fetch(nextUrl, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+        if (follow.status === 200) {
+          return { verified: true, status: 200, protectedByZeroTrust: false, finalUrl: nextUrl, note: 'HTTP 200 OK (trailing slash)' };
+        }
+        lastStatus = follow.status;
+      }
+      if (res.status === 302 && loc.includes('cloudflareaccess.com')) {
+        return {
+          verified: true,
+          status: 302,
+          protectedByZeroTrust: true,
+          finalUrl: url,
+          note: 'Protegido por Cloudflare Zero Trust (302 Access)',
+        };
+      }
+      lastNote = `HTTP ${lastStatus}`;
+    } catch (err: any) {
+      lastNote = err?.message || 'Error de red';
+    }
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+  return { verified: false, status: lastStatus, protectedByZeroTrust: false, finalUrl: url, note: lastNote };
+}
+
 export function generarMarkdoc(ensayo: {
   titulo: string;
   secciones: Array<{ busqueda_wikimedia?: string; imagen_url?: string; parrafo: string }>;
@@ -45,17 +121,16 @@ export function generarMarkdoc(ensayo: {
   const fechaHoy   = new Date().toISOString().split('T')[0];
   const coverImage = ensayo.secciones?.[0]?.imagen_url?.startsWith('http') ? ensayo.secciones[0].imagen_url : '';
   const primerParrafo = ensayo.secciones?.[0]?.parrafo || '';
-  const excerpt    = primerParrafo
-    ? primerParrafo.slice(0, 180) + '...'
-    : '';
+  const safeTitle  = sanitizeYamlSingleLine(ensayo.titulo || 'Ensayo TGP', 160);
+  const safeExcerpt = sanitizeYamlSingleLine(primerParrafo, 180);
 
   let mdoc = `---
-title: "${ensayo.titulo.replace(/"/g, '\\"')}"
+title: "${safeTitle}"
 date: "${fechaHoy}"
 atmosfera: "obsidiana"
 coverImage: "${coverImage}"
 heroUrl: "${coverImage}"
-${coverImage ? `gallery:\n  - "${coverImage}"\n` : ''}excerpt: "${excerpt.replace(/"/g, '\\"')}"
+${coverImage ? `gallery:\n  - "${coverImage}"\n` : ''}excerpt: "${safeExcerpt}"
 generador: "TGP Mind (Gemini + R2 + GitOps)"
 ---
 

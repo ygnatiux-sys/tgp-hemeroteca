@@ -98,7 +98,7 @@ export function buildPeloteoKeyboard(
   return [
     [
       { text: '📚 Cruzar con PDFs Firebase', callback_data: 'action:rag_firebase' },
-      { text: '🧠 Consolidar en 2.5 Pro', callback_data: 'action:escalate_pro' },
+      { text: '🧠 Consolidar en Pro (3.1)', callback_data: 'action:escalate_pro' },
     ],
     [
       { text: '📝 Guardar Borrador en Keystatic', callback_data: 'action:commit_keystatic' },

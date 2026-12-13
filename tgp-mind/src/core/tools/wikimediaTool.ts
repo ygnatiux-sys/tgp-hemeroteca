@@ -33,8 +33,9 @@ Usa sintaxis avanzada como "incategory:" o exclusiones "-incategory:" si el tema
 Responde ÚNICAMENTE con el string de búsqueda. Ejemplo: "Visočica hill" incategory:"Visočica (hill in Visoko)" -incategory:"Diagrams"`;
 
         const flashRes = await ai.models.generateContent({
-          model: 'gemini-3.8-flash',
+          model: (process.env.GEMINI_MODEL_FAST || 'gemini-3.5-flash-lite').trim(),
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          config: { thinkingConfig: { thinkingLevel: 'MINIMAL' as any } },
         });
         if (flashRes.text) {
           advancedQuery = flashRes.text.trim().replace(/^["']|["']$/g, '');

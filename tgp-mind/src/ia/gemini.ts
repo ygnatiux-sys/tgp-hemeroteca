@@ -73,31 +73,42 @@ export function pushToHistory(sessionId: string, role: 'user' | 'model', text: s
   if (history.length > MAX_TURNS * 2) history.splice(0, 2);
 }
 
+import { GEMINI_MODEL_SMART, GEMINI_MODEL_PRO, callGeminiWithFallback } from '../config/models.js';
+
 export function clearHistory(sessionId: string) {
   conversationHistory.delete(sessionId);
 }
 
-// ── Llamada a Gemini con contexto ─────────────────────────────────────────────
+// ── Llamada a Gemini con contexto + runtime fallback ──────────────────────────
 export async function callGemini(
   sessionId: string,
   userMessage: string,
-  model: 'gemini-3.8-flash' | 'gemini-3.1-pro-preview' | 'gemini-2.5-pro' = 'gemini-3.8-flash',
+  model: string = GEMINI_MODEL_SMART,
   overrideSystemPrompt?: string,
-  // REGLA: Nunca usar maxOutputTokens < 16384 para controlar extensión.
-  // El control de longitud se hace inyectando directivas en el system prompt.
-  // Valores bajos provocan cortes abruptos a mitad de oración.
   maxOutputTokens: number = 16384
 ): Promise<string> {
-  const modelToUse = (model === 'gemini-2.5-pro' ? 'gemini-3.1-pro-preview' : model) as any;
+  const tier = String(model || '').toLowerCase().includes('pro') ? 'PRO' : 'SMART';
   const history = getHistory(sessionId);
-  const chat = genai.chats.create({
-    model: modelToUse,
-    config: { systemInstruction: overrideSystemPrompt || TGP_SYSTEM_PROMPT, temperature: 0.82, maxOutputTokens: maxOutputTokens },
-    history: history.length > 0 ? history : undefined,
-  });
+  const { result: responseText } = await callGeminiWithFallback(
+    tier,
+    async ({ model: resolvedModel, config }) => {
+      const chat = genai.chats.create({
+        model: resolvedModel,
+        config: config as any,
+        history: history.length > 0 ? history : undefined,
+      });
+      const response = await chat.sendMessage({ message: userMessage });
+      return response.text ?? '';
+    },
+    {
+      contextLabel: 'ia/gemini.callGemini',
+      genOptions: {
+        systemInstruction: overrideSystemPrompt || TGP_SYSTEM_PROMPT,
+        maxOutputTokens,
+      },
+    }
+  );
   pushToHistory(sessionId, 'user', userMessage);
-  const response = await chat.sendMessage({ message: userMessage });
-  const responseText = response.text ?? '';
   pushToHistory(sessionId, 'model', responseText);
   return responseText;
 }
@@ -107,9 +118,9 @@ export const googleAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 export function crearModeloEnsayo(
   cantidadImg: number,
-  modelName: string = 'gemini-3.8-flash'
+  modelName: string = GEMINI_MODEL_SMART
 ) {
-  const modelToUse = modelName === 'gemini-2.5-pro' ? 'gemini-3.1-pro-preview' : modelName;
+  const modelToUse = String(modelName || '').toLowerCase().includes('2.5-pro') ? GEMINI_MODEL_PRO : modelName;
   const esquema: ResponseSchema = {
     description: `Ensayo cinemático compuesto por exactamente ${cantidadImg} secciones.`,
     type: SchemaType.OBJECT,

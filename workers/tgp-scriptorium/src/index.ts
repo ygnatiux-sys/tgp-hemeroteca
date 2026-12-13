@@ -6,6 +6,9 @@ interface Env {
   TURSO_DATABASE_URL: string;
   TURSO_AUTH_TOKEN: string;
   GEMINI_API_KEY: string;
+  GEMINI_MODEL_FAST?: string;
+  GEMINI_MODEL_SMART?: string;
+  GEMINI_MODEL_PRO?: string;
   X_TGP_INTERNAL_KEY: string;
   TGP_RAG_API_KEY?: string;
 }
@@ -1218,37 +1221,53 @@ export default {
             });
           }
 
-          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY.trim())}`;
-          const gRes = await fetch(geminiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: systemInstructionText }],
-              },
-              contents,
-              generationConfig: {
-                temperature: 0.35,
-                maxOutputTokens: 8192,
-              },
-            }),
-          });
-
-          if (!gRes.ok) {
+          const smartModel = (env.GEMINI_MODEL_SMART || 'gemini-3.8-flash').trim();
+          const fastModel = (env.GEMINI_MODEL_FAST || 'gemini-3.5-flash-lite').trim();
+          const chatChain = [
+            { model: smartModel, thinkingLevel: 'medium' },
+            { model: fastModel, thinkingLevel: 'low' },
+          ];
+          let gData: { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> } | null = null;
+          let chatModelUsed = smartModel;
+          let lastChatErr = '';
+          for (let ci = 0; ci < chatChain.length; ci++) {
+            const { model, thinkingLevel } = chatChain[ci];
+            const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY.trim())}`;
+            const gRes = await fetch(geminiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{ text: systemInstructionText }],
+                },
+                contents,
+                generationConfig: {
+                  maxOutputTokens: 8192,
+                  thinkingConfig: { thinkingLevel },
+                },
+              }),
+            });
+            if (gRes.ok) {
+              gData = (await gRes.json()) as {
+                candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+              };
+              chatModelUsed = model;
+              break;
+            }
             const errTxt = await gRes.text();
-            throw new Error(`Gemini API (gemini-3.8-flash) HTTP ${gRes.status}: ${errTxt.slice(0, 240)}`);
+            lastChatErr = `Gemini API (${model}) HTTP ${gRes.status}: ${errTxt.slice(0, 240)}`;
+            if (gRes.status !== 404 || ci === chatChain.length - 1) {
+              throw new Error(lastChatErr);
+            }
           }
-          const gData = (await gRes.json()) as {
-            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-          };
           const respuesta =
-            gData.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
+            gData?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
             'No se pudo generar la síntesis analítica.';
 
           return jsonRes({
             ok: true,
             ms: Date.now() - t0,
-            model: 'gemini-3.8-flash',
+            model: chatModelUsed,
             lente_epistemico: lente,
             cuotas: cuotasResumen,
             modo_salida: modoSalida,
@@ -1979,11 +1998,16 @@ ${JSON.stringify(quotes).slice(0, 12000)}
 ${JSON.stringify(bentoNodes)}`;
 
           let lenses: Array<Record<string, unknown>> = [];
-          let modelUsed = 'gemini-3.8-flash';
-          const modelsToTry = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+          const smartModelAudit = (env.GEMINI_MODEL_SMART || 'gemini-3.8-flash').trim();
+          const fastModelAudit = (env.GEMINI_MODEL_FAST || 'gemini-3.5-flash-lite').trim();
+          let modelUsed = smartModelAudit;
+          const modelsToTry = [
+            { model: smartModelAudit, thinkingLevel: 'low' },
+            { model: fastModelAudit, thinkingLevel: 'low' },
+          ];
           let lastErr = '';
 
-          for (const modelName of modelsToTry) {
+          for (const { model: modelName, thinkingLevel } of modelsToTry) {
             if (lenses.length > 0) break;
             try {
               const gRes = await fetch(
@@ -1995,8 +2019,8 @@ ${JSON.stringify(bentoNodes)}`;
                     contents: [{ parts: [{ text: auditPrompt }] }],
                     generationConfig: {
                       responseMimeType: 'application/json',
-                      temperature: 0.25,
                       maxOutputTokens: 2048,
+                      thinkingConfig: { thinkingLevel },
                     },
                   }),
                 }
@@ -2245,7 +2269,12 @@ REGLAS DE COMPILACIÓN Y GROUNDING ESTRICTO:
           let compiledMarkdown = '';
           let modelUsed = 'fallback-local';
           if (env.GEMINI_API_KEY) {
-            for (const modelName of ['gemini-2.5-pro', 'gemini-3.8-flash', 'gemini-2.5-flash']) {
+            const compileChain = [
+              { model: (env.GEMINI_MODEL_PRO || 'gemini-3.1-pro-preview').trim(), thinkingLevel: 'medium' },
+              { model: (env.GEMINI_MODEL_SMART || 'gemini-3.8-flash').trim(), thinkingLevel: 'medium' },
+              { model: (env.GEMINI_MODEL_FAST || 'gemini-3.5-flash-lite').trim(), thinkingLevel: 'low' },
+            ];
+            for (const { model: modelName, thinkingLevel } of compileChain) {
               if (compiledMarkdown) break;
               try {
                 const gRes = await fetch(
@@ -2255,7 +2284,7 @@ REGLAS DE COMPILACIÓN Y GROUNDING ESTRICTO:
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                       contents: [{ parts: [{ text: fullPrompt }] }],
-                      generationConfig: { temperature: 0.25, maxOutputTokens: 8192 },
+                      generationConfig: { maxOutputTokens: 8192, thinkingConfig: { thinkingLevel } },
                     }),
                   }
                 );

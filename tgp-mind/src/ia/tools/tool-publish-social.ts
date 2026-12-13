@@ -54,8 +54,8 @@ async function publicarEnZernio(params: {
   const ZERNIO_TIKTOK_ID = process.env.ZERNIO_TIKTOK_ID || '';
 
   if (!ZERNIO_API_KEY) {
-    console.warn('[Zernio] ZERNIO_API_KEY no configurada. Simulando publicación.');
-    return { url: params.imageUrl, error: 'Zernio no configurado (simulación).' };
+    console.error('[Zernio] ❌ ZERNIO_API_KEY no configurada. Publicación abortada (cero simulación).');
+    return { error: 'ZERNIO_API_KEY no configurada en el servidor. Publicación en redes abortada.' };
   }
 
   const channelId = params.red === 'facebook' ? ZERNIO_FB_ID : ZERNIO_TIKTOK_ID;
