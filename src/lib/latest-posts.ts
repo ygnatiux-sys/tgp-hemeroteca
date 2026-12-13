@@ -53,7 +53,7 @@ export async function getLatestPostsChronological(isProd = import.meta.env.PROD)
   // 1. Colección principal `ensayos` (/hemeroteca/<slug>)
   const publishableEssays = getPublishableEssays(essaysRaw, isProd);
   for (const e of publishableEssays) {
-    const data = ((e as any).entry?.data || (e as any).data || {}) as any;
+    const data = ((e as any).entry?.data || (e as any).entry || (e as any).data || {}) as any;
     const slug = String((e as any).slug || (e as any).id || '').replace(/\/index$/, '');
     if (!slug) continue;
     const canonicalPath = `/hemeroteca/${slug}`;
