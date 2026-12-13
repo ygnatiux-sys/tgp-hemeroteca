@@ -123,50 +123,62 @@ const totalPages = Math.max(1, Math.ceil(allLatest.length / pageSize));
     </div>
   </main>
 
-  <script is:inline>
-    (function () {
-      const PAGE_SIZE = 12;
-      const cards = Array.from(document.querySelectorAll('.lp-card'));
-      const filterBtns = Array.from(document.querySelectorAll('.lp-filter-btn'));
-      const prevBtn = document.getElementById('lp-prev');
-      const nextBtn = document.getElementById('lp-next');
-      const pageInfo = document.getElementById('lp-page-info');
-      let activeFilter = 'all';
-      let currentPage = 1;
+  <script>
+    const PAGE_SIZE = 12;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.lp-card'));
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.lp-filter-btn'));
+    const prevBtn = document.getElementById('lp-prev') as HTMLButtonElement | null;
+    const nextBtn = document.getElementById('lp-next') as HTMLButtonElement | null;
+    const pageInfo = document.getElementById('lp-page-info');
+    let activeFilter = 'all';
+    let currentPage = 1;
 
-      function render() {
-        const matching = cards.filter((c) => activeFilter === 'all' || c.dataset.source === activeFilter);
-        const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
-        if (currentPage > totalPages) currentPage = totalPages;
-        const start = (currentPage - 1) * PAGE_SIZE;
-        const end = start + PAGE_SIZE;
+    function render() {
+      const matching = cards.filter((c) => activeFilter === 'all' || c.dataset.source === activeFilter);
+      const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const end = start + PAGE_SIZE;
 
-        cards.forEach((c) => { c.style.display = 'none'; });
-        matching.slice(start, end).forEach((c) => { c.style.display = ''; });
-
-        if (pageInfo) pageInfo.textContent = `Página ${currentPage} de ${totalPages} (${matching.length} publicaciones)`;
-        if (prevBtn) prevBtn.disabled = currentPage <= 1;
-        if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
-      }
-
-      filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeFilter = btn.dataset.lpFilter || 'all';
-          currentPage = 1;
-          filterBtns.forEach((b) => {
-            const active = b === btn;
-            b.className = active
-              ? 'lp-filter-btn px-3 py-1.5 rounded-lg border border-[#fbbf24]/60 bg-[#fbbf24]/15 text-[#fbbf24] font-mono text-xs cursor-pointer'
-              : 'lp-filter-btn px-3 py-1.5 rounded-lg border border-white/15 bg-[#121413] text-[#C4C7CE] font-mono text-xs cursor-pointer';
-          });
-          render();
-        });
+      cards.forEach((c) => {
+        c.style.display = 'none';
+      });
+      matching.slice(start, end).forEach((c) => {
+        c.style.display = '';
       });
 
-      prevBtn?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
-      nextBtn?.addEventListener('click', () => { currentPage++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      if (pageInfo) pageInfo.textContent = `Página ${currentPage} de ${totalPages} (${matching.length} publicaciones)`;
+      if (prevBtn) prevBtn.disabled = currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+    }
 
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.lpFilter || 'all';
+        currentPage = 1;
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'lp-filter-btn px-3 py-1.5 rounded-lg border border-[#fbbf24]/60 bg-[#fbbf24]/15 text-[#fbbf24] font-mono text-xs cursor-pointer'
+            : 'lp-filter-btn px-3 py-1.5 rounded-lg border border-white/15 bg-[#121413] text-[#C4C7CE] font-mono text-xs cursor-pointer';
+        });
+        render();
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+    nextBtn?.addEventListener('click', () => {
+      currentPage++;
       render();
-    })();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    render();
   </script>
 </Layout>
