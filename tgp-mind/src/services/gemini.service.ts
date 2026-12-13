@@ -5,6 +5,13 @@ import { GoogleGenAI } from '@google/genai';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { GEMINI_API_KEY } from '../config/env.js';
 import {
+  GEMINI_MODEL_FAST,
+  GEMINI_MODEL_SMART,
+  GEMINI_MODEL_PRO,
+  callGeminiWithFallback,
+  type GeminiTier,
+} from '../config/models.js';
+import {
   getPromptEngineConfig,
   SNACK_HOOK_SYSTEM_PROMPT,
   PRODUCTION_ESSAY_SYSTEM_PROMPT,
@@ -23,22 +30,30 @@ export interface MultimodalPart {
 }
 
 export interface GenerationOptions {
-  model?: 'gemini-2.5-flash' | 'gemini-2.5-pro' | 'gemini-3.8-flash';
+  model?: string;
+  tier?: GeminiTier;
   temperature?: number;
   maxOutputTokens?: number;
   systemInstruction?: string;
   inlineData?: { mimeType: string; data: string };
 }
 
+function inferTier(options: GenerationOptions): GeminiTier {
+  if (options.tier) return options.tier;
+  const m = String(options.model || '').toLowerCase();
+  if (m.includes('pro')) return 'PRO';
+  if (m.includes('lite')) return 'FAST';
+  return 'SMART';
+}
+
 /**
- * Genera contenido de texto o multimodal respetando los parámetros de modelo y temperatura.
+ * Genera contenido de texto o multimodal usando la capa central models.ts con runtime fallback.
  */
 export async function generateContent(
   prompt: string,
   options: GenerationOptions = {}
 ): Promise<{ text: string; model: string; usage?: any }> {
-  const model = options.model || 'gemini-2.5-flash';
-  const temperature = options.temperature ?? 0.3;
+  const tier = inferTier(options);
   const maxOutputTokens = options.maxOutputTokens || 4096;
   const systemInstruction = options.systemInstruction || SNACK_HOOK_SYSTEM_PROMPT;
 
@@ -53,26 +68,33 @@ export async function generateContent(
     });
   }
 
-  const response = await genai.models.generateContent({
-    model,
-    contents,
-    config: {
-      systemInstruction,
-      temperature,
-      maxOutputTokens,
-    },
-  });
+  const { result: response, modelUsed } = await callGeminiWithFallback(
+    tier,
+    async ({ model, config }) =>
+      genai.models.generateContent({
+        model,
+        contents,
+        config: config as any,
+      }),
+    {
+      contextLabel: 'gemini.service.generateContent',
+      genOptions: {
+        systemInstruction,
+        maxOutputTokens,
+      },
+    }
+  );
 
   return {
     text: response.text || '',
-    model,
+    model: modelUsed,
     usage: response.usageMetadata,
   };
 }
 
 /**
  * Generación de Snack / Hook / Consulta de Bot:
- * Estrictamente en Gemini 2.5 Flash a temperatura 0.3 (tono analítico, sobrio).
+ * Usa GEMINI_MODEL_SMART (gemini-3.8-flash) con fallback automático a FAST.
  */
 export async function generateSnack(
   topic: string,
@@ -84,8 +106,8 @@ export async function generateSnack(
     : `Genera un Snack/Hook analítico de alta densidad sobre: ${topic}`;
 
   const res = await generateContent(userPrompt, {
-    model: 'gemini-2.5-flash',
-    temperature: 0.3,
+    tier: 'SMART',
+    model: GEMINI_MODEL_SMART,
     maxOutputTokens: 1200,
     systemInstruction: SNACK_HOOK_SYSTEM_PROMPT,
     inlineData,
@@ -95,8 +117,8 @@ export async function generateSnack(
 }
 
 /**
- * Generación de Ensayo de Producción:
- * Reservado exclusivamente para Gemini 2.5 Pro con la arquitectura de 7 pasos.
+ * Generación de Ensayo de Producción (opt-in Pro manual):
+ * Usa GEMINI_MODEL_PRO (gemini-3.1-pro-preview) con fallback automático PRO -> SMART -> FAST.
  */
 export async function generateProductionEssay(
   topic: string,
@@ -109,8 +131,8 @@ FORMATO MARKDOC (.mdoc): Utiliza exclusivamente Markdown puro sin etiquetas HTML
   }`;
 
   const res = await generateContent(userPrompt, {
-    model: 'gemini-2.5-pro',
-    temperature: 0.65,
+    tier: 'PRO',
+    model: GEMINI_MODEL_PRO,
     maxOutputTokens: 8192,
     systemInstruction: PRODUCTION_ESSAY_SYSTEM_PROMPT,
   });
@@ -127,25 +149,32 @@ export async function callChatGemini(
   usePro = false,
   overrideSystemPrompt?: string
 ): Promise<{ text: string; model: string }> {
-  const model = usePro ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
-  const temperature = usePro ? 0.65 : 0.3;
+  const tier: GeminiTier = usePro ? 'PRO' : 'SMART';
   const systemInstruction = overrideSystemPrompt || (usePro ? PRODUCTION_ESSAY_SYSTEM_PROMPT : SNACK_HOOK_SYSTEM_PROMPT);
 
   const history = getHistory(sessionId);
-  const chat = genai.chats.create({
-    model,
-    config: {
-      systemInstruction,
-      temperature,
-      maxOutputTokens: usePro ? 8192 : 2048,
+  const { result: responseText, modelUsed } = await callGeminiWithFallback(
+    tier,
+    async ({ model, config }) => {
+      const chat = genai.chats.create({
+        model,
+        config: config as any,
+        history: history.length > 0 ? history : undefined,
+      });
+      const response = await chat.sendMessage({ message: userMessage });
+      return response.text ?? '';
     },
-    history: history.length > 0 ? history : undefined,
-  });
+    {
+      contextLabel: 'gemini.service.callChatGemini',
+      genOptions: {
+        systemInstruction,
+        maxOutputTokens: usePro ? 8192 : 2048,
+      },
+    }
+  );
 
   pushToHistory(sessionId, 'user', userMessage);
-  const response = await chat.sendMessage({ message: userMessage });
-  const responseText = response.text ?? '';
   pushToHistory(sessionId, 'model', responseText);
 
-  return { text: responseText, model };
+  return { text: responseText, model: modelUsed || (usePro ? GEMINI_MODEL_PRO : GEMINI_MODEL_FAST) };
 }

@@ -72,7 +72,7 @@ function formatWhatsAppResponse(
     const publicUrl =
       metadata?.publicUrl ||
       (silo === 'ALTERNATIVE'
-        ? `https://alternative.thegreatpuzzleproject.com/historia-alternativa/${slug}`
+        ? `https://alternative.thegreatpuzzleproject.com/ensayos/${slug}`
         : `https://thegreatpuzzleproject.com/hemeroteca/${slug}`);
 
     const queryParams = `?slug=${encodeURIComponent(slug)}&title=${encodeURIComponent(cleanTitle)}&silo=${silo.toLowerCase()}`;

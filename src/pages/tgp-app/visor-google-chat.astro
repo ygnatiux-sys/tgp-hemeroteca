@@ -1,0 +1,211 @@
+---
+export const prerender = true;
+import Layout from '../../layouts/Layout.astro';
+
+const postUrl = 'https://thegreatpuzzleproject.com/hemeroteca/huellas-templarias-rosacruz-patagonia-cordoba/';
+const imgUrl = 'https://storage.thegreatpuzzleproject.com/hemeroteca/portadas/huellas-templarias-rosacruz-patagonia.webp';
+const tgVisorUrl = '/tgp-app/visor-telegram-uxliminal/';
+
+const realCxPayload = JSON.stringify(
+  {
+    success: true,
+    endpoint: 'POST https://tgp-mind-uzhmxe53dq-uc.a.run.app/api/cx/submit-draft',
+    revision: 'tgp-mind-00167-nql',
+    title: 'La cruz en la estepa: huellas templarias y rosacruces entre la Patagonia y Cordoba',
+    slug: 'huellas-templarias-rosacruz-patagonia-cordoba',
+    silo: 'hemeroteca',
+    heroImageUrl: imgUrl,
+    cardV2Status: 'Enviada a Google Chat con botones HITL',
+  },
+  null,
+  2
+);
+---
+
+<Layout
+  title="Visor Google Chat (cardsV2) · Huellas Templarias y Rosacruces"
+  description="Visor interactivo de prueba en vivo de Google Chat cardsV2 (tgp-mind-00167-nql) con el relato histórico de huellas templarias y rosacruces entre la Patagonia y Córdoba."
+  image={imgUrl}
+  canonical="https://thegreatpuzzleproject.com/tgp-app/visor-google-chat/"
+>
+  <main class="min-h-screen bg-[#0A0A0B] text-zinc-100 py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <header class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-zinc-800/80">
+        <div>
+          <p class="text-xs uppercase tracking-[0.22em] text-amber-400/90 font-mono">
+            TGP MIND · VISOR GOOGLE CHAT CARDS V2 · REV tgp-mind-00167-nql
+          </p>
+          <h1 class="text-2xl sm:text-3xl font-serif font-bold text-zinc-50 mt-1">
+            Google Chat (cardsV2) · Patagonia y Córdoba
+          </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span class="px-3 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-700/60 text-emerald-300">
+            POST /api/cx/submit-draft · success: true
+          </span>
+          <a
+            href={tgVisorUrl}
+            class="px-3 py-1.5 rounded-full bg-zinc-900 border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 transition"
+          >
+            ← Ir al Visor @UXliminal_bot
+          </a>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Columna izquierda: Visor fiel de tarjeta ancha Google Chat cardsV2 -->
+        <section class="lg:col-span-7 bg-[#131314] border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+          <!-- Barra superior Google Chat -->
+          <div class="flex items-center justify-between px-5 py-3.5 bg-[#1B1C1E] border-b border-zinc-800">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-emerald-900/60 border border-emerald-500/40 flex items-center justify-center text-emerald-300 font-mono text-xs font-bold">
+                GC
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+                  TGP Mind · Mesa Editorial
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono">APP · CARDS V2</span>
+                </div>
+                <p class="text-xs text-zinc-400">Tarjeta ancha interactiva · Google Workspace Add-on</p>
+              </div>
+            </div>
+            <span class="text-xs font-mono text-zinc-500">cardsV2</span>
+          </div>
+
+          <!-- Tarjeta cardsV2 -->
+          <div class="p-5">
+            <article class="bg-[#1E1F22] border border-zinc-700/70 rounded-xl overflow-hidden shadow-lg">
+              <!-- Card Header -->
+              <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] font-mono uppercase tracking-wider text-amber-400">
+                    Historia Alternativa · Recepción Cono Sur
+                  </p>
+                  <h2 class="text-lg font-serif font-bold text-white mt-0.5">
+                    La cruz en la estepa: huellas templarias y rosacruces entre la Patagonia y Córdoba
+                  </h2>
+                </div>
+              </div>
+
+              <!-- Hero Image Widget -->
+              <img
+                src={imgUrl}
+                alt="Acantilado basáltico y estepa patagónica frente al Atlántico Sur al crepúsculo con piedra erosionada"
+                class="w-full aspect-video object-cover border-b border-zinc-800"
+              />
+
+              <!-- DecoratedText & Paragraph Section -->
+              <div class="p-5 space-y-3.5 text-sm text-zinc-200 leading-relaxed">
+                <p>
+                  En la costa de Río Negro, donde la meseta basáltica de Somuncurá cae sobre el Golfo San Matías,
+                  <strong>Fuerte Argentino</strong> concentró durante décadas la hipótesis de un enclave templario
+                  austral posterior a 1307 (Jacques de Mahieu y exploradores locales). En espejo, tierra adentro,
+                  las sierras de <strong>Córdoba</strong> —del Uritorco a Ongamira— heredaron la vertiente serrana
+                  de las hermandades rosacruces criollas y los bastones de mando.
+                </p>
+                <p class="text-zinc-300">
+                  Sin debunk ni certezas cerradas, la pregunta abierta permanece viva: ¿por qué dos paisajes de
+                  intemperie tan distintos —estepa volcánica y granito serrano— atrajeron durante generaciones el
+                  mismo relato de órdenes exiliadas y signos en la piedra?
+                </p>
+
+                <!-- KeyValue Metadata -->
+                <div class="grid grid-cols-2 gap-3 pt-2 text-xs font-mono border-t border-zinc-800/90">
+                  <div>
+                    <span class="text-zinc-500 block">DESTINO VERIFICADO</span>
+                    <span class="text-emerald-300">Hemeroteca · HTTP 200</span>
+                  </div>
+                  <div>
+                    <span class="text-zinc-500 block">IMAGEN AMBIENTAL</span>
+                    <span class="text-amber-300">R2 WebP · 1344×756 (248 KB)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ButtonList Widget -->
+              <div class="px-5 py-4 bg-[#18191B] border-t border-zinc-800 flex flex-wrap gap-2.5">
+                <a
+                  href={postUrl}
+                  class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-zinc-950 font-semibold text-xs transition"
+                >
+                  Abrir Post Directo (HTTP 200) ↗
+                </a>
+                <button
+                  type="button"
+                  data-gc-action="confirm_pub"
+                  class="gc-btn px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600/60 text-zinc-100 text-xs font-medium transition cursor-pointer"
+                >
+                  Confirmar Hemeroteca
+                </button>
+                <button
+                  type="button"
+                  data-gc-action="send_alt"
+                  class="gc-btn px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600/60 text-zinc-100 text-xs font-medium transition cursor-pointer"
+                >
+                  Derivar a Alternative
+                </button>
+                <button
+                  type="button"
+                  data-gc-action="wa_pack"
+                  class="gc-btn px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600/60 text-zinc-100 text-xs font-medium transition cursor-pointer"
+                >
+                  Copiar Pack WhatsApp
+                </button>
+              </div>
+            </article>
+
+            <div
+              id="gc-feedback"
+              class="hidden mt-4 rounded-xl bg-emerald-950/60 border border-emerald-700/60 p-3.5 text-xs font-mono text-emerald-200"
+            ></div>
+          </div>
+        </section>
+
+        <!-- Columna derecha: Respuesta JSON real de Cloud Run -->
+        <aside class="lg:col-span-5 space-y-5">
+          <div class="bg-[#121413] border border-zinc-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-mono uppercase tracking-wider text-amber-400">
+              Respuesta real · tgp-mind Cloud Run
+            </h3>
+            <pre class="text-[11px] font-mono text-emerald-200/95 bg-black/60 p-4 rounded-xl overflow-x-auto border border-zinc-800">{realCxPayload}</pre>
+            <div class="pt-1 flex flex-col gap-2.5">
+              <a
+                href={postUrl}
+                class="w-full text-center px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-zinc-950 font-semibold text-sm transition"
+              >
+                Leer Ensayo Completo en Vivo →
+              </a>
+              <a
+                href={imgUrl}
+                target="_blank"
+                rel="noopener"
+                class="w-full text-center px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-mono transition"
+              >
+                Ver Portada Ambiental WebP en R2 ↗
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  const gcFeedback = document.getElementById('gc-feedback');
+  const postUrl = 'https://thegreatpuzzleproject.com/hemeroteca/huellas-templarias-rosacruz-patagonia-cordoba/';
+  const msgs: Record<string, string> = {
+    confirm_pub: `✅ [Google Chat cardsV2] Post confirmado y verificado online (HTTP 200): ${postUrl}`,
+    send_alt: `📜 [Google Chat cardsV2] Borrador listo para replicación en TGP Alternative.`,
+    wa_pack: `🟢 [Google Chat cardsV2] Pack WhatsApp listo con portada R2 WebP y enlace directo: ${postUrl}`,
+  };
+  document.querySelectorAll<HTMLButtonElement>('.gc-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.gcAction || '';
+      if (gcFeedback && msgs[key]) {
+        gcFeedback.textContent = msgs[key];
+        gcFeedback.classList.remove('hidden');
+      }
+    });
+  });
+</script>

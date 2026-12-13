@@ -27,6 +27,8 @@ import AppleDualBentoMuseum from '../components/AppleDualBentoMuseum.astro';
 import AppleDualBentoDark from '../components/AppleDualBentoDark.astro';
 import AppleBentoDueImax from '../components/AppleBentoDueImax.astro';
 import AdnBentoGsap from '../components/home/AdnBentoGsap.astro';
+import NewestPostHighlight from '../components/home/NewestPostHighlight.astro';
+import { getLatestPostsChronological } from '../lib/latest-posts';
 import PuzzleItineraryHub, { type ItineraryItem } from '../components/PuzzleItineraryHub.astro';
 import CinematicExcerptRest from '../components/CinematicExcerptRest.astro';
 import { getCuratedHdCollections } from '../lib/curated-collections-hd';
@@ -64,6 +66,7 @@ const allArquetiposRaw = await getCollection('arquetiposGlobales').catch(() => [
 
 const isProd = import.meta.env.PROD;
 const publishableEssays = getPublishableEssays(allEssaysRaw, isProd);
+const latestPostsChrono = await getLatestPostsChronological(isProd);
 
 // 2. Filtra y procesa los posts con fecha real (mtime o item.data.date) y ordena de forma descendente
 const publishableCinematicos: EssayEntry[] = allCinematicosRaw.map(item => {
@@ -452,6 +455,15 @@ const collectionVisorItems: ItineraryItem[] = curatedCollections.map(c => ({
     {/* Lienzo / grilla: se desliza sobre el visor con fondo sólido (--bg-main) */}
     <div id="home-canvas" class="relative z-20 bg-(--bg-main)" style="background-color: var(--bg-main, #121413);">
     <div class="container-editorial max-w-430 2xl:max-w-460 mx-auto px-3.5 sm:px-6 md:px-8 lg:px-10 flex flex-col gap-10 sm:gap-12 md:gap-14 pt-10 sm:pt-12 md:pt-14 pb-12 sm:pb-16">
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          BLOQUE 1.5: NEWEST POST / ÚLTIMAS PUBLICACIONES (ORDEN CRONOLÓGICO)
+      ═══════════════════════════════════════════════════════════════════ */}
+      {latestPostsChrono.length > 0 && (
+        <div class="w-full reveal-item">
+          <NewestPostHighlight posts={latestPostsChrono.slice(0, 4)} totalCount={latestPostsChrono.length} />
+        </div>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════════
           BLOQUE 2: DOSSIERES DESTACADOS — TRÍPTICO PANORÁMICO DE REVELACIÓN

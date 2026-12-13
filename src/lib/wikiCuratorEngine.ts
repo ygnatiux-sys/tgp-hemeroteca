@@ -88,8 +88,9 @@ export async function getCanonicalEnglishTerm(
 
   try {
     const ai = new GoogleGenAI({ apiKey: key });
+    const fastModel = (typeof process !== 'undefined' && process.env?.GEMINI_MODEL_FAST) || 'gemini-3.5-flash-lite';
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: fastModel,
       contents: [
         {
           role: 'user',
@@ -97,7 +98,7 @@ export async function getCanonicalEnglishTerm(
         },
       ],
       config: {
-        temperature: 0.2,
+        thinkingConfig: { thinkingLevel: 'minimal' },
       },
     });
 

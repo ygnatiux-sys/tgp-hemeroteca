@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { genai } from './gemini.js';
+import { GEMINI_MODEL_FAST, buildGenConfig } from '../config/models.js';
 import { generarSlug } from '../servicios/publicacion.js';
 
 export type TargetSilo = 'alternative' | 'hemeroteca' | 'magazine';
@@ -45,7 +46,7 @@ export async function sanitizeEditorialPrompt(rawUserPrompt: string): Promise<Ed
 
   try {
     const response = await genai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: GEMINI_MODEL_FAST,
       contents: [
         {
           role: 'user',
@@ -56,9 +57,9 @@ export async function sanitizeEditorialPrompt(rawUserPrompt: string): Promise<Ed
           ],
         },
       ],
-      config: {
+      config: buildGenConfig('FAST', {
         systemInstruction: SYSTEM_INSTRUCTION_SANITIZER,
-        temperature: 0.1,
+        thinkingLevel: 'minimal',
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT' as any,
@@ -87,7 +88,7 @@ export async function sanitizeEditorialPrompt(rawUserPrompt: string): Promise<Ed
           },
           required: ['cleanTitle', 'subtitle', 'targetSilo', 'cleanTopicPrompt', 'category'],
         },
-      },
+      }) as any,
     });
 
     const parsed = JSON.parse(response.text || '{}');

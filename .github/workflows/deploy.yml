@@ -1,7 +1,14 @@
 name: Deploy to Cloudflare Workers
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
+
+concurrency:
+  group: deploy-tgp-hemeroteca-main
+  cancel-in-progress: true
 
 jobs:
   deploy:

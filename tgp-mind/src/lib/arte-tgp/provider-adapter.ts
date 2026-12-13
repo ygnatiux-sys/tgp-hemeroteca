@@ -18,9 +18,9 @@ import type {
 // 1. CONFIGURACIÓN CENTRALIZADA DE MODELOS
 // ==========================================
 export const MODEL_CONFIG = {
-  textModel: 'gemini-3-flash-preview',
+  textModel: (process.env.GEMINI_MODEL_SMART || 'gemini-3.8-flash').trim(),
   imageModel: 'gemini-3.1-flash-image-preview',
-  fallbackTextModel: 'gemini-2.5-flash',
+  fallbackTextModel: (process.env.GEMINI_MODEL_FAST || 'gemini-3.5-flash-lite').trim(),
 };
 
 export const PROVIDER_CAPABILITIES: ProviderCapabilities = {

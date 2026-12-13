@@ -57,7 +57,9 @@ cognitiveRoutes.post('/api/mind', async (c) => {
   const cleanMessage = rawMessage.replace(/^\/(pro|deep)\s+/i, '').trim();
   if (!cleanMessage) return c.json({ error: 'Mensaje vacío.' }, 400);
 
-  const model = usePro ? 'gemini-2.5-pro' : 'gemini-3.8-flash';
+  const model = usePro
+    ? (process.env.GEMINI_MODEL_PRO || 'gemini-3.1-pro-preview')
+    : (process.env.GEMINI_MODEL_SMART || 'gemini-3.8-flash');
   const responseText = await callGemini(sessionId, cleanMessage, model);
   return c.json({ response: responseText, model, sessionId });
 });
@@ -113,7 +115,9 @@ cognitiveRoutes.post('/api/bot/generate', async (c) => {
   }
 
   try {
-    const modelName = modelo === 'pro' ? 'gemini-2.5-pro' : 'gemini-3.8-flash';
+    const modelName = modelo === 'pro'
+      ? (process.env.GEMINI_MODEL_PRO || 'gemini-3.1-pro-preview')
+      : (process.env.GEMINI_MODEL_SMART || 'gemini-3.8-flash');
     const modLabel = modelo === 'pro' ? 'Gemini Pro' : 'Gemini Flash';
     const redLabel = red === 'facebook' ? 'Facebook' : 'TikTok';
     const isHemeroteca = destino !== 'social' && destino !== 'facebook' && destino !== 'tiktok';

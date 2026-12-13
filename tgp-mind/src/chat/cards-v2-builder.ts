@@ -118,34 +118,53 @@ export function buildGoogleChatCardV2(options: CardV2Options) {
   const buttons: any[] = [];
 
   if (isDraftProposal) {
+    const sharedParams = [
+      { key: 'slug', value: slug },
+      { key: 'title', value: title },
+      { key: 'silo', value: silo },
+      { key: 'heroImageUrl', value: previewImage || '' },
+      { key: 'content', value: (options.rawContent || excerpt).slice(0, 3500) },
+    ];
     buttons.push({
-      text: '🚀 PUBLICAR EN EL REPOSITORIO',
-      icon: { knownIcon: 'STAR' },
+      text: '🏛️ Subir a Hemeroteca',
+      icon: { knownIcon: 'BOOKMARK' },
       onClick: {
         action: {
-          function: 'publish_draft_now',
-          parameters: [
-            { key: 'slug', value: slug },
-            { key: 'title', value: title },
-            { key: 'silo', value: silo },
-            { key: 'heroImageUrl', value: previewImage || '' },
-            { key: 'content', value: (options.rawContent || excerpt).slice(0, 3500) },
-          ],
+          function: 'pub_hemeroteca',
+          parameters: [...sharedParams, { key: 'target_silo', value: 'hemeroteca' }],
         },
       },
     });
     buttons.push({
-      text: '🛠️ ABRIR EN WORKBENCH / VAULT',
-      icon: { knownIcon: 'DESCRIPTION' },
-      onClick: { openLink: { url: vaultUrl } },
+      text: '📜 Enviar a TGP Alternative',
+      icon: { knownIcon: 'STAR' },
+      onClick: {
+        action: {
+          function: 'pub_alternative',
+          parameters: [...sharedParams, { key: 'target_silo', value: 'alternative' }],
+        },
+      },
     });
-    if (validR2Url) {
-      buttons.push({
-        text: '🗄️ ASSET EN STORAGE (R2)',
-        icon: { knownIcon: 'FLIGHT_DEPARTURE' },
-        onClick: { openLink: { url: validR2Url } },
-      });
-    }
+    buttons.push({
+      text: '📲 Derivar IG/FB (Zernio)',
+      icon: { knownIcon: 'FLIGHT_DEPARTURE' },
+      onClick: {
+        action: {
+          function: 'pub_zernio',
+          parameters: sharedParams,
+        },
+      },
+    });
+    buttons.push({
+      text: '🟢 Pack WhatsApp',
+      icon: { knownIcon: 'DESCRIPTION' },
+      onClick: {
+        action: {
+          function: 'pack_wa',
+          parameters: sharedParams,
+        },
+      },
+    });
   } else if (!isError) {
     buttons.push({
       text: '🌐 VER PUBLICACIÓN',
@@ -194,27 +213,7 @@ export function buildGoogleChatCardV2(options: CardV2Options) {
       },
     });
   } else {
-    if (subtitle) {
-      widgets.push({
-        decoratedText: {
-          topLabel: 'TESIS CONCEPTUAL',
-          text: `<b>${subtitle}</b>`,
-          wrapText: true,
-        },
-      });
-    }
-
-    if (excerpt) {
-      widgets.push({
-        decoratedText: {
-          topLabel: 'SÍNTESIS EDITORIAL (BRIEF)',
-          text: excerpt.length > 320 ? excerpt.slice(0, 317) + '...' : excerpt,
-          wrapText: true,
-        },
-      });
-    }
-
-    // SOLO inyectar widget de imagen si previewImage es una URL HTTP/HTTPS válida
+    // 1. Imagen destacada en ancho completo arriba para lectura visual inmediata
     if (previewImage) {
       widgets.push({
         image: {
@@ -223,6 +222,41 @@ export function buildGoogleChatCardV2(options: CardV2Options) {
         },
       });
     }
+
+    if (subtitle) {
+      widgets.push({
+        decoratedText: {
+          topLabel: 'SECCIÓN / TESIS TGP',
+          text: `<b>${subtitle}</b>`,
+          wrapText: true,
+        },
+      });
+    }
+
+    // 2. Resumen editorial sobrio (máx. 2–3 líneas limpias sin Markdown roto)
+    if (excerpt) {
+      const cleanBrief = excerpt
+        .replace(/[#*_`>]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      widgets.push({
+        decoratedText: {
+          topLabel: 'RESUMEN EDITORIAL',
+          text: cleanBrief.length > 220 ? cleanBrief.slice(0, 217).trimEnd() + '…' : cleanBrief,
+          wrapText: true,
+        },
+      });
+    }
+
+    // 3. Enlace azul limpio verificado
+    widgets.push({
+      decoratedText: {
+        topLabel: 'ENLACE EDITORIAL',
+        text: `<a href="${publicUrl}">${publicUrl}</a>`,
+        startIcon: { knownIcon: 'BOOKMARK' },
+        wrapText: true,
+      },
+    });
   }
 
   if (isSuccess) {
@@ -261,12 +295,54 @@ export function buildGoogleChatCardV2(options: CardV2Options) {
           header: cardHeader,
           sections: [
             {
-              header: isError ? 'REPORTE DE INCIDENCIA' : 'TRAZABILIDAD Y ACCIONES GITOPS',
+              header: isError ? 'REPORTE DE INCIDENCIA' : 'TRAZABILIDAD Y ACCIONES HITL',
               widgets,
             },
           ],
         },
       },
     ],
+  };
+}
+
+/**
+ * Genera un Pack Visual limpio para reenviar a Estados y Canal de WhatsApp
+ * (imagen destacada + copy editorial breve de 2 líneas + enlace verificado, sin formato roto).
+ */
+export function buildWhatsAppPack(params: {
+  title: string;
+  excerpt: string;
+  publicUrl: string;
+  imageUrl?: string;
+}): { imageUrl?: string; messageText: string } {
+  const cleanTitle = String(params.title || 'Nueva publicación — The Great Puzzle Project')
+    .replace(/[#*_`>\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const cleanExcerpt = String(params.excerpt || '')
+    .replace(/^#+\s+[^\r\n]*[\r\n]+/gm, ' ')
+    .replace(/[#*_`>\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const shortCopy =
+    cleanExcerpt.length > 175
+      ? `${cleanExcerpt.slice(0, 172).trimEnd()}…`
+      : cleanExcerpt || 'Nuevo ensayo e investigación documental ya disponible en The Great Puzzle Project.';
+
+  const validImage = isValidImageUrl(params.imageUrl) ? params.imageUrl!.trim() : undefined;
+
+  const messageText = [
+    `*${cleanTitle}*`,
+    shortCopy,
+    '',
+    `Leé el ensayo completo acá:`,
+    params.publicUrl,
+  ].join('\n');
+
+  return {
+    imageUrl: validImage,
+    messageText,
   };
 }

@@ -10,6 +10,8 @@ import {
   generarSlug,
   publicarEntradaKeystaticGitHub,
   existeEntradaKeystaticGitHub,
+  buildPublicPostUrl,
+  verifyUrlOnline,
   type ColeccionKeystatic,
 } from '../servicios/publicacion.js';
 import { ejecutarQueryPanlingua } from '../ia/tools/tool-panlingua.js';
@@ -287,13 +289,20 @@ generador: "TGP Mind Chat Assistant"
         mensajeCommit: `TGP Chat Assistant: Publicar [${silo}/${coleccion}] ${slug}`,
       });
     } catch (gitErr: any) {
-      console.warn(`[Tool: publish_keystatic_post] Aviso en commit de GitHub (${repoFull}):`, gitErr?.message);
-      commitUrl = `https://github.com/${repoFull}/tree/main/src/content/${coleccion}/${slug}`;
+      const errMsg = gitErr?.message || String(gitErr);
+      console.error(`[Tool: publish_keystatic_post] ❌ Falló commit en GitHub (${repoFull}):`, errMsg);
+      return {
+        success: false,
+        error: `Falló la escritura en GitHub (${repoFull}): ${errMsg}`,
+        titulo,
+        slug,
+        silo,
+        coleccion,
+      };
     }
 
-    const publicUrl = silo === 'alternative'
-      ? `https://alternative.thegreatpuzzleproject.com/ensayos/${slug}`
-      : `https://thegreatpuzzleproject.com/hemeroteca/${slug}`;
+    const publicUrl = buildPublicPostUrl(silo, slug, coleccion);
+    const urlCheck = await verifyUrlOnline(publicUrl, { maxAttempts: 1, timeoutMs: 6000 });
 
     const queryParams = `?slug=${encodeURIComponent(slug)}&title=${encodeURIComponent(titulo)}&silo=${silo}`;
     const vaultUrl = `https://thegreatpuzzleproject.com/tgp-vault${queryParams}`;
@@ -306,6 +315,11 @@ generador: "TGP Mind Chat Assistant"
       silo,
       coleccion,
       publicUrl,
+      urlVerified: urlCheck.verified,
+      urlHttpStatus: urlCheck.status,
+      urlCheckNote: urlCheck.verified
+        ? urlCheck.note
+        : `Commit exitoso en GitHub; despliegue en curso (${urlCheck.note})`,
       vaultUrl,
       r2Url,
       githubUrl: commitUrl,
@@ -435,7 +449,7 @@ const toolGenerateEssayDraft: ChatToolHandler = {
         motor: {
           type: 'STRING',
           enum: ['flash', 'pro'],
-          description: 'Motor de inferencia: flash (gemini-3.8-flash) o pro (gemini-2.5-pro).',
+          description: 'Motor de inferencia: flash (GEMINI_MODEL_SMART) o pro (GEMINI_MODEL_PRO).',
         },
       },
       required: ['tema'],
@@ -451,7 +465,9 @@ const toolGenerateEssayDraft: ChatToolHandler = {
     console.log(`[Tool: generate_essay_draft] Redactando ensayo sobre "${tema}" (motor: ${args.motor || 'flash'})...`);
 
     const userPrompt = `Escribe un ensayo reflexivo, denso y riguroso para Hemeroteca TGP sobre: "${tema}". Estilo ensayo argentino contemporáneo. ${directivaDensidad}`;
-    const modelName = isPro ? 'gemini-2.5-pro' : 'gemini-3.8-flash';
+    const modelName = isPro
+      ? (process.env.GEMINI_MODEL_PRO || 'gemini-3.1-pro-preview')
+      : (process.env.GEMINI_MODEL_SMART || 'gemini-3.8-flash');
     const textoGenerado = await callGemini(`chat-${Date.now()}`, userPrompt, modelName, TGP_SYSTEM_PROMPT, 16384);
 
     return {

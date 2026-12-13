@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Broken · Museo Suizo (Visor Editorial TGP)</title>
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('/fonts/inter-latin-var.woff2') format('woff2');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-burgundy: #5D1926;
+      --shadow-deep: rgba(25, 2, 6, 0.85);
+      --text-white: #ffffff;
+      --text-ivory: #f5f2ec;
+      --text-muted: rgba(255, 255, 255, 0.65);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-burgundy);
+      color-scheme: dark;
+      margin: 0;
+      padding: 0;
+      color: var(--text-white);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+    }
+
+    /* Contenedor del Afiche Editorial Suizo (Palazzo Strozzi) */
+    .poster-stage {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      height: 86dvh;
+      max-height: 86dvh;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background-color: var(--bg-burgundy);
+    }
+
+    /* Zona Superior/Central: Pieza Escultórica con Sombra Profunda */
+    .art-container {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding-top: 1rem;
+    }
+
+    .art-piece {
+      max-height: 52dvh;
+      max-width: 80%;
+      object-fit: contain;
+      filter: drop-shadow(18px 28px 30px var(--shadow-deep));
+      transform: translateY(0);
+      transition: transform 0.4s ease;
+    }
+
+    .art-container:hover .art-piece {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    /* Grilla Editorial Inferior Asimétrica */
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 2rem;
+      width: 100%;
+      margin-top: 1rem;
+      z-index: 10;
+    }
+
+    /* Lado Izquierdo: H2 Curatorial + H1 Display con Fractura */
+    .title-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .sub-headline {
+      font-size: clamp(1.1rem, 2.2vw, 1.75rem);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--text-white);
+      letter-spacing: -0.01em;
+      max-width: 18ch;
+    }
+
+    /* Efecto "Broken" con Corte Diagonal (clip-path puro) */
+    .broken-title-wrapper {
+      position: relative;
+      font-size: clamp(4.2rem, 9.5vw, 7.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text-white);
+      line-height: 0.88;
+      display: inline-block;
+      user-select: none;
+    }
+
+    /* Mitad superior del corte diagonal */
+    .slice-top {
+      display: block;
+      clip-path: polygon(0 0, 100% 0, 100% 38%, 0 84%);
+    }
+
+    /* Mitad inferior del corte diagonal con ligero desplazamiento */
+    .slice-bottom {
+      position: absolute;
+      top: 0;
+      left: 0;
+      clip-path: polygon(0 84%, 100% 38%, 100% 100%, 0 100%);
+      transform: translate(5px, 2px) rotate(-0.6deg);
+    }
+
+    /* Lado Derecho: Metadata estilo Museo (Strozzi) */
+    .metadata-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      text-align: left;
+      font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+      line-height: 1.25;
+      color: var(--text-white);
+      padding-bottom: 0.35rem;
+      min-width: 130px;
+    }
+
+    .location {
+      font-weight: 400;
+    }
+
+    .location strong {
+      font-weight: 700;
+      display: block;
+    }
+
+    .dates {
+      margin-top: 1.25rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 600px) {
+      .editorial-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .metadata-block {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .dates {
+        margin-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lienzo Editorial Suizo Estilo Strozzi (Borgoña #5D1926) -->
+  <main class="poster-stage">
+    
+    <!-- Imagen de la Escultura / Fragmento con Sombra de Relieve -->
+    <div class="art-container">
+      <img 
+        id="art-fragment"
+        src="/revistero-estilos/assets/fragment-strozzi.webp" 
+        alt="Fragmento Escultórico de Teotihuacán / Strozzi" 
+        class="art-piece" 
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+
+    <!-- Grilla Inferior: Subtítulo, Broken Fracturado y Metadata -->
+    <div class="editorial-grid">
+      <div class="title-column">
+        <h2 class="sub-headline" id="curatorial-h2">Il potere del<br>frammento</h2>
+        
+        <div class="broken-title-wrapper" id="broken-title">
+          <span class="slice-top" id="title-top">Broken</span>
+          <span class="slice-bottom" id="title-bottom">Broken</span>
+        </div>
+      </div>
+
+      <aside class="metadata-block">
+        <p class="location" id="meta-location">
+          Firenze<br>
+          <strong>Palazzo<br>Strozzi</strong>
+        </p>
+        <p class="dates" id="meta-dates">
+          25.09.2026<br>
+          24.01.2027
+        </p>
+      </aside>
+    </div>
+
+  </main>
+
+  <script>
+    // Soporte para actualización interactiva vía postMessage (Mesa de Curaduría)
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'tgp:update-images') {
+        if (Array.isArray(e.data.images) && e.data.images.length > 0) {
+          const item = e.data.images[0];
+          const artImg = document.getElementById('art-fragment');
+          const curatorialH2 = document.getElementById('curatorial-h2');
+          if (artImg && item.url) {
+            artImg.src = item.url;
+            artImg.alt = item.cleanTitle || item.title || 'Fragmento';
+          }
+          if (curatorialH2 && item.cleanTitle) {
+            curatorialH2.innerHTML = item.cleanTitle.replace('(', '<br>(');
+          }
+        }
+      }
+    });
+
+    window.parent?.postMessage({ type: 'tgp:frame-ready', styleId: 'broken-editorial' }, '*');
+  </script>
+</body>
+</html>
+

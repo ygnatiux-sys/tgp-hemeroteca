@@ -2,10 +2,10 @@
 // TGP MIND — Prompt Engine: Especialización Granular (Snacks vs. Ensayos)
 // ─────────────────────────────────────────────────────────────────────────────
 import { buildSilosXML } from './codice-xavier-benitez.js';
+import { GEMINI_MODEL_SMART, GEMINI_MODEL_PRO } from '../config/models.js';
 
 export interface PromptConfig {
-  model: 'gemini-2.5-flash' | 'gemini-2.5-pro' | 'gemini-3.8-flash';
-  temperature: number;
+  model: string;
   maxOutputTokens: number;
   systemInstruction: string;
 }
@@ -61,17 +61,14 @@ DIRECTIVAS EDITORIALES DE PRODUCCIÓN:
 export function getPromptEngineConfig(format: 'snack' | 'essay' | 'chat' = 'snack'): PromptConfig {
   if (format === 'essay') {
     return {
-      model: 'gemini-2.5-pro',
-      temperature: 0.65,
+      model: GEMINI_MODEL_PRO,
       maxOutputTokens: 8192,
       systemInstruction: PRODUCTION_ESSAY_SYSTEM_PROMPT,
     };
   }
 
-  // Por defecto para snacks, hooks y bots: Flash a 0.3
   return {
-    model: 'gemini-2.5-flash',
-    temperature: 0.3,
+    model: GEMINI_MODEL_SMART,
     maxOutputTokens: 1200,
     systemInstruction: SNACK_HOOK_SYSTEM_PROMPT,
   };

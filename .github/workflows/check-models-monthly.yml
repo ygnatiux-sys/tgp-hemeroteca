@@ -1,0 +1,33 @@
+name: Check Gemini Models (Monthly Watchdog)
+
+on:
+  schedule:
+    # Día 1 de cada mes a las 12:00 UTC (09:00 Argentina)
+    - cron: '0 12 1 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check-models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+
+      - name: Run Gemini 3.x health check and notify Telegram
+        env:
+          GEMINI_API_KEY: ${{ secrets['GEMINI_API_KEY'] }}
+          TELEGRAM_DEV_BOT_TOKEN: ${{ secrets['TELEGRAM_DEV_BOT_TOKEN'] }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets['TELEGRAM_BOT_TOKEN'] }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets['TELEGRAM_ADMIN_CHAT_ID'] }}
+          GEMINI_MODEL_FAST: 'gemini-3.5-flash-lite'
+          GEMINI_MODEL_SMART: 'gemini-3.8-flash'
+          GEMINI_MODEL_PRO: 'gemini-3.1-pro-preview'
+        run: node scripts/check-models.mjs --notify

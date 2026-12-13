@@ -67,21 +67,26 @@ export const TECLADO_CONFIRMACION: InlineKeyboard = [
   ],
 ];
 
-// ── Action Bento: Botonera Interactiva Nativa para Ensayos Terminados ─────────
+// ── Action Bento: Botonera Interactiva Nativa HITL para Ensayos Terminados ────
 export function buildBotoneraAccionesEnsayo(backupId = 'reciente'): InlineKeyboard {
   return [
+    [
+      { text: '🏛️ Subir a Hemeroteca', callback_data: 'pub_hemeroteca' },
+      { text: '📜 Enviar a TGP Alternative', callback_data: 'pub_alternative' },
+    ],
+    [
+      { text: '📲 Derivar a IG y FB (Zernio)', callback_data: 'pub_zernio' },
+    ],
+    [
+      { text: '💬 Armar tarjeta Google Chat', callback_data: 'pack_gchat' },
+      { text: '🟢 Generar pack WhatsApp', callback_data: 'pack_wa' },
+    ],
     [
       { text: '🎧 Escuchar Ensayo', callback_data: 'action:audio' },
       { text: '🎨 Portada Nano Banana', callback_data: 'action:nanobanana' },
     ],
     [
-      { text: '🏛️ Publicar en Hemeroteca', callback_data: 'action:publicar_hemeroteca' },
-      { text: '📜 Publicar en Alternative', callback_data: 'action:publicar_alternative' },
-    ],
-    [
       { text: '🏛️ Enviar a Taller Desk... ▾', callback_data: `menu:taller_desk:${backupId}` },
-    ],
-    [
       { text: '🧹 Sanear Hilo', callback_data: '/nuevo' },
     ],
   ];
@@ -98,7 +103,7 @@ export function buildPeloteoKeyboard(
   return [
     [
       { text: '📚 Cruzar con PDFs Firebase', callback_data: 'action:rag_firebase' },
-      { text: '🧠 Consolidar en 2.5 Pro', callback_data: 'action:escalate_pro' },
+      { text: '🧠 Consolidar en Pro (3.1)', callback_data: 'action:escalate_pro' },
     ],
     [
       { text: '📝 Guardar Borrador en Keystatic', callback_data: 'action:commit_keystatic' },
