@@ -55,15 +55,15 @@ if (!isDev) {
   <script src="https://unpkg.com/force-graph"></script>
   <style>
     :root {
-      --bg: #0b0f0e;
-      --card-bg: #111716;
-      --card-border: #263231;
-      --accent-gold: #c9a96e;
-      --accent-cyan: #38bdf8;
-      --accent-green: #4ade80;
-      --accent-orange: #fb923c;
-      --text-main: #f0f2f1;
-      --text-muted: #8a9a98;
+      --bg: #131314;
+      --card-bg: #1e1f20;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-gold: #f2c97d;
+      --accent-cyan: #a8c7fa;
+      --accent-green: #81c995;
+      --accent-orange: #f6ad55;
+      --text-main: #e3e3e3;
+      --text-muted: #9aa0a6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -79,11 +79,12 @@ if (!isDev) {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.75rem 1.25rem;
-      background: #0f1514;
+      height: 48px;
+      padding: 0 1rem;
+      background: #131314;
       border-bottom: 1px solid var(--card-border);
-      flex-wrap: wrap;
-      gap: 0.75rem;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
     }
     .header-title {
       display: flex;
@@ -230,18 +231,22 @@ if (!isDev) {
       line-height: 1.35;
     }
 
-    /* LAYOUT PRINCIPAL: 2 COLUMNAS CON SIDEBAR PLEGABLE */
+    /* LAYOUT PRINCIPAL: 2 COLUMNAS CON SIDEBAR PLEGABLE (94% PROTAGONISTA) */
     .workspace {
       display: flex;
       flex: 1;
-      height: calc(100vh - 58px);
-      background: var(--bg);
+      height: calc(100vh - 48px);
+      background: #131314;
+      padding: 14px;
+      gap: 12px;
       overflow: hidden;
       position: relative;
     }
     .canvas-panel {
       position: relative;
-      background: #0d1211;
+      background: #18191b;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
       flex: 1;
       min-width: 0;
       height: 100%;
@@ -514,8 +519,8 @@ if (!isDev) {
       <button id="btn-recenter" class="btn btn-dark" title="Centrar todos los nodos en la pantalla">
         ⊙ Centrar
       </button>
-      <button id="btn-toggle-sidebar" class="btn btn-dark" title="Plegar/Desplegar panel lateral">
-        ◨ Consola
+      <button id="btn-toggle-sidebar" class="btn btn-dark" style="border-radius:9999px;background:#1e1f20;border-color:rgba(168,199,250,0.3);color:#a8c7fa;" title="Abrir/Plegar Asistente y Consola Cypher">
+        ✦ Asistente
       </button>
       <button id="btn-clear" class="btn btn-danger" title="Limpiar canvas">
         Limpiar
@@ -523,8 +528,8 @@ if (!isDev) {
     </div>
   </header>
 
-  <!-- WORKSPACE DE 2 COLUMNAS (CANVAS + CONSOLA PLEGABLE) -->
-  <div id="workspace" class="workspace">
+  <!-- WORKSPACE DE 2 COLUMNAS (CANVAS 94% POR DEFECTO + ASISTENTE/CONSOLA PLEGABLE) -->
+  <div id="workspace" class="workspace sidebar-collapsed">
     
     <!-- CANVAS DE GRAFO DE FUERZA DIRIGIDA -->
     <div class="canvas-panel">
