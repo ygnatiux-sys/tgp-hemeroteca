@@ -14,6 +14,7 @@ import { GoogleGenAI } from '@google/genai';
 import { GEMINI_MODEL_FAST, buildGenConfig } from '../config/models.js';
 
 const COL_QUOTES = 'tgp_curated_quotes';
+const COL_QUOTE_CANDIDATES = 'tgp_quote_candidates';
 const COL_THREADS = 'tgp_mother_threads';
 const COL_SEEDS = 'tgp_conscience_seeds';
 
@@ -97,7 +98,7 @@ function shortId(prefix: string, seed: string): string {
   return `${prefix}_${h}`;
 }
 
-// ── 0. Candidatos efímeros tras búsqueda en Turso (1 clic -> Guardar Quote) ──
+// ── 0. Candidatos tras búsqueda en Turso (persistidos en Firestore contra cold-starts) ──
 export function stageRagQuoteCandidate(candidate: Omit<CuratedQuote, 'id' | 'status' | 'createdAt'>): string {
   const cid = shortId('cand', `${candidate.bookTitle}:${candidate.quoteText.slice(0, 120)}`);
   ephemeralQuoteCandidates.set(cid, candidate);
@@ -105,12 +106,45 @@ export function stageRagQuoteCandidate(candidate: Omit<CuratedQuote, 'id' | 'sta
     const oldest = ephemeralQuoteCandidates.keys().next().value;
     if (oldest) ephemeralQuoteCandidates.delete(oldest);
   }
+  // Persistir asíncronamente en Firestore para sobrevivir reinicios en frío de Cloud Run
+  getDb()
+    .then((db) => {
+      if (db) {
+        return db
+          .collection(COL_QUOTE_CANDIDATES)
+          .doc(cid)
+          .set({ ...candidate, cid, createdAt: new Date().toISOString() }, { merge: true });
+      }
+    })
+    .catch((e: any) => console.warn('[Conscience Memory] Aviso guardando candidato RAG:', e?.message));
   return cid;
 }
 
 export async function promoteCandidateToCuratedQuote(candidateId: string): Promise<CuratedQuote | null> {
-  const cand = ephemeralQuoteCandidates.get(candidateId);
-  if (!cand) return null;
+  let cand = ephemeralQuoteCandidates.get(candidateId) || null;
+  if (!cand) {
+    const db = await getDb();
+    if (db) {
+      try {
+        const snap = await db.collection(COL_QUOTE_CANDIDATES).doc(candidateId).get();
+        if (snap.exists) {
+          const d = snap.data() as any;
+          cand = {
+            quoteText: String(d.quoteText || ''),
+            author: String(d.author || 'Autor en estudio'),
+            bookTitle: String(d.bookTitle || 'Biblioteca TGP'),
+            pages: d.pages,
+            bookHash: d.bookHash,
+            ejesTgp: d.ejesTgp,
+          };
+          ephemeralQuoteCandidates.set(candidateId, cand);
+        }
+      } catch (e: any) {
+        console.warn('[Conscience Memory] Aviso leyendo candidato RAG de Firestore:', e?.message);
+      }
+    }
+  }
+  if (!cand || !cand.quoteText) return null;
   return saveCuratedQuote(cand);
 }
 

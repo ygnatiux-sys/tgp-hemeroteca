@@ -101,7 +101,7 @@ export function buildPeloteoKeyboard(
   backupId: string,
   _context?: { tema?: string; tipo?: string },
 ): InlineKeyboard {
-  const safeDraft = backupId || 'draft';
+  const safeDraft = (backupId || 'draft').slice(0, 32);
   return [
     [
       { text: '📚 Cruzar Biblioteca Turso', callback_data: 'action:rag_turso' },
@@ -137,18 +137,19 @@ export function appendConscienceRows(
 // ── Submenú Desplegable Inline Arrows: Talleres TGP (thegreatpuzzleproject.com) ───
 // Usa estrictamente la propiedad `url` de la API de Telegram para navegar a la web
 export function buildSubmenuTallerDesk(backupId: string): InlineKeyboard {
-  const safeDraft = backupId ? encodeURIComponent(backupId) : 'draft';
+  const cleanId = (backupId || 'draft').slice(0, 32);
+  const safeDraft = encodeURIComponent(cleanId);
   return [
     [
       { text: '🏛️ Hemeroteca Desk', url: `https://thegreatpuzzleproject.com/hemeroteca?draft=${safeDraft}` },
-      { text: '🖋️ Scriptorium Desk', url: `https://thegreatpuzzleproject.com/scriptorium?draft=${safeDraft}` },
+      { text: '🖋️ Scriptorium Desk', url: `https://scriptorium.thegreatpuzzleproject.com/?draft=${safeDraft}` },
     ],
     [
-      { text: '🎨 Laboratorio Visual', url: `https://thegreatpuzzleproject.com/laboratorio-visual?draft=${safeDraft}` },
-      { text: '📜 Cartografía de Ideas', url: `https://thegreatpuzzleproject.com/colecciones?draft=${safeDraft}` },
+      { text: '🎨 Revistero Visual', url: `https://revistero.thegreatpuzzleproject.com/?draft=${safeDraft}` },
+      { text: '🕸️ Grafo & Cytoscape', url: `https://grafo.thegreatpuzzleproject.com/tgp-app/bento-graph` },
     ],
     [
-      { text: '▴ Contraer menú', callback_data: `menu:collapse_taller:${safeDraft}` },
+      { text: '▴ Contraer menú', callback_data: `menu:collapse_taller:${cleanId}` },
     ],
   ];
 }
