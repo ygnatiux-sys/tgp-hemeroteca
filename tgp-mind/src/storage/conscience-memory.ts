@@ -17,6 +17,7 @@ const COL_QUOTES = 'tgp_curated_quotes';
 const COL_QUOTE_CANDIDATES = 'tgp_quote_candidates';
 const COL_THREADS = 'tgp_mother_threads';
 const COL_SEEDS = 'tgp_conscience_seeds';
+const COL_LEDGER = 'tgp_published_ledger';
 
 export interface CuratedQuote {
   id: string;
@@ -67,10 +68,24 @@ export interface ConscienceButtonSuggestion {
   previewText: string;
 }
 
+export interface PublishedLedgerEntry {
+  id: string;
+  title: string;
+  slug: string;
+  destination: 'hemeroteca' | 'alternative' | 'facebook' | 'tiktok' | 'zernio';
+  directPostUrl: string;
+  containerUrl: string;
+  r2CoverUrl?: string;
+  commitUrl?: string;
+  publishedByBot: string;
+  publishedAt: string;
+}
+
 // Respaldo en memoria por si Firestore no está disponible en local
 const memQuotes = new Map<string, CuratedQuote>();
 const memThreads = new Map<string, MotherThread>();
 const memSeeds = new Map<string, ConscienceSeed>();
+const memLedger = new Map<string, PublishedLedgerEntry>();
 // Candidatos efímeros de una búsqueda RAG reciente para guardar con 1 clic
 const ephemeralQuoteCandidates = new Map<string, Omit<CuratedQuote, 'id' | 'status' | 'createdAt'>>();
 
@@ -368,6 +383,122 @@ export async function approveConscienceSeed(id: string): Promise<ConscienceSeed 
     } catch {}
   }
   return updated;
+}
+
+// ── 3B. Bitácora Viva de Publicaciones (Últimos 25 posteos reales, $0 VM) ───
+const INITIAL_VERIFIED_LEDGER: PublishedLedgerEntry[] = [
+  {
+    id: 'pub_orejona_titicaca',
+    title: 'La Orejona del Titicaca: anatomía de un relato venusino en el archivo andino',
+    slug: 'la-orejona-venusina-titicaca-historia-recepcion',
+    destination: 'hemeroteca',
+    directPostUrl: 'https://thegreatpuzzleproject.com/hemeroteca/la-orejona-venusina-titicaca-historia-recepcion/',
+    containerUrl: 'https://thegreatpuzzleproject.com/latest-posts/',
+    r2CoverUrl: 'https://storage.thegreatpuzzleproject.com/hemeroteca/portadas/la-orejona-venusina-titicaca-historia-recepcion.webp',
+    publishedByBot: 'liminal',
+    publishedAt: '2026-12-13T13:00:00.000Z',
+  },
+  {
+    id: 'pub_patagonia_cordoba',
+    title: 'La cruz en la estepa: huellas templarias y rosacruces entre la Patagonia y Córdoba',
+    slug: 'huellas-templarias-rosacruz-patagonia-cordoba',
+    destination: 'hemeroteca',
+    directPostUrl: 'https://thegreatpuzzleproject.com/hemeroteca/huellas-templarias-rosacruz-patagonia-cordoba/',
+    containerUrl: 'https://thegreatpuzzleproject.com/latest-posts/',
+    r2CoverUrl: 'https://storage.thegreatpuzzleproject.com/hemeroteca/portadas/huellas-templarias-rosacruz-patagonia.webp',
+    publishedByBot: 'google_chat',
+    publishedAt: '2026-12-13T12:59:00.000Z',
+  },
+  {
+    id: 'pub_anticitera_bronce',
+    title: 'El Mecanismo de Anticitera: el engranaje de bronce que el mar salvó del olvido',
+    slug: 'el-mecanismo-de-anticitera-engranaje-de-bronce',
+    destination: 'hemeroteca',
+    directPostUrl: 'https://thegreatpuzzleproject.com/hemeroteca/el-mecanismo-de-anticitera-engranaje-de-bronce/',
+    containerUrl: 'https://thegreatpuzzleproject.com/latest-posts/',
+    r2CoverUrl: 'https://storage.thegreatpuzzleproject.com/hemeroteca/portadas/el-mecanismo-de-anticitera-engranaje-de-bronce.webp',
+    publishedByBot: 'liminal',
+    publishedAt: '2026-12-13T12:04:00.000Z',
+  },
+  {
+    id: 'pub_nino_taung_alt',
+    title: 'El Niño de Taung: la herejía que esperó un siglo en la roca',
+    slug: 'el-nino-de-taung-la-herejia-que-espero-un-siglo-en-la-roca',
+    destination: 'alternative',
+    directPostUrl: 'https://alternative.thegreatpuzzleproject.com/ensayos/el-nino-de-taung-la-herejia-que-espero-un-siglo-en-la-roca',
+    containerUrl: 'https://alternative.thegreatpuzzleproject.com/ensayos',
+    publishedByBot: 'assistant',
+    publishedAt: '2026-12-12T18:00:00.000Z',
+  },
+];
+
+let _ledgerSeeded = false;
+
+export async function recordPublishedPost(
+  entry: Omit<PublishedLedgerEntry, 'id' | 'publishedAt'> & { publishedAt?: string }
+): Promise<PublishedLedgerEntry> {
+  const id = shortId('pub', `${entry.destination}:${entry.slug}`);
+  const doc: PublishedLedgerEntry = {
+    ...entry,
+    id,
+    publishedAt: entry.publishedAt || new Date().toISOString(),
+  };
+  memLedger.set(id, doc);
+  const db = await getDb();
+  if (db) {
+    try {
+      await db.collection(COL_LEDGER).doc(id).set(doc, { merge: true });
+    } catch (e: any) {
+      console.warn('[Conscience Memory] Aviso registrando post en bitácora:', e?.message);
+    }
+  }
+  return doc;
+}
+
+export async function listRecentPublishedPosts(
+  limit = 15,
+  destinationFilter?: string
+): Promise<PublishedLedgerEntry[]> {
+  const safeLimit = Math.min(Math.max(1, limit), 25);
+  const db = await getDb();
+
+  if (db) {
+    try {
+      const snap = await db
+        .collection(COL_LEDGER)
+        .orderBy('publishedAt', 'desc')
+        .limit(25)
+        .get();
+
+      if (snap.empty && !_ledgerSeeded) {
+        _ledgerSeeded = true;
+        for (const seed of INITIAL_VERIFIED_LEDGER) {
+          memLedger.set(seed.id, seed);
+          await db.collection(COL_LEDGER).doc(seed.id).set(seed, { merge: true }).catch(() => {});
+        }
+      } else {
+        snap.forEach((d: any) => {
+          const item = d.data() as PublishedLedgerEntry;
+          memLedger.set(item.id, item);
+        });
+      }
+    } catch (e: any) {
+      console.warn('[Conscience Memory] Aviso leyendo bitácora en Firestore:', e?.message);
+    }
+  }
+
+  if (memLedger.size === 0) {
+    for (const seed of INITIAL_VERIFIED_LEDGER) memLedger.set(seed.id, seed);
+  }
+
+  let items = Array.from(memLedger.values()).sort((a, b) =>
+    (b.publishedAt || '').localeCompare(a.publishedAt || '')
+  );
+  if (destinationFilter && destinationFilter !== 'all') {
+    const f = destinationFilter.toLowerCase().trim();
+    items = items.filter((i) => i.destination.toLowerCase() === f);
+  }
+  return items.slice(0, safeLimit);
 }
 
 // ── 4. Evaluador Selectivo "La Voz de la Conciencia" (gemini-3.5-flash-lite) ──

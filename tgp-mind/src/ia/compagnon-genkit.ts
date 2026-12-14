@@ -27,6 +27,8 @@ import { TOOL_PUBLISH_SOCIAL, ejecutarPublishSocial } from './tools/tool-publish
 import { TOOL_CINEMATIC, ejecutarCinematicPipeline } from './tools/tool-cinematic.js';
 import { TOOL_NEO4J, ejecutarNeo4jExtraction } from './tools/tool-neo4j.js';
 import { TOOL_QUERY_PANLINGUA, ejecutarQueryPanlingua } from './tools/tool-panlingua.js';
+import { TOOL_CONSULTAR_BITACORA, ejecutarConsultarBitacora } from './tools/tool-bitacora-posteos.js';
+import { recordPublishedPost } from '../storage/conscience-memory.js';
 import { wikimediaTool } from '../core/tools/wikimediaTool.js';
 import { nanoBananaTool } from '../core/tools/nanoBananaTool.js';
 import { generarAudioDocumentalR2 } from '../telegram/telegram-tts.js';
@@ -117,10 +119,16 @@ export const TOOL_REQUEST_HUMAN_ACTION = {
   },
 };
 
-// ── Asignación de Herramientas por Identidad ─────────────────────────────────
+// ── Asignación de Herramientas por Identidad (con Bitácora Viva en los 4) ────
 const TOOLS_BY_BOT: Record<BotIdentity, object[]> = {
-  redes: [TOOL_PUBLISH_SOCIAL, TOOL_GENERATE_AUDIO, TOOL_REQUEST_HUMAN_ACTION],
+  redes: [
+    TOOL_CONSULTAR_BITACORA,
+    TOOL_PUBLISH_SOCIAL,
+    TOOL_GENERATE_AUDIO,
+    TOOL_REQUEST_HUMAN_ACTION,
+  ],
   assistant: [
+    TOOL_CONSULTAR_BITACORA,
     TOOL_GENERAR_ENSAYO,
     TOOL_PUBLICAR_KEYSTATIC,
     TOOL_GENERATE_AUDIO,
@@ -132,6 +140,7 @@ const TOOLS_BY_BOT: Record<BotIdentity, object[]> = {
     TOOL_REQUEST_HUMAN_ACTION,
   ],
   omni: [
+    TOOL_CONSULTAR_BITACORA,
     TOOL_GENERAR_ENSAYO,
     TOOL_PUBLICAR_KEYSTATIC,
     TOOL_PUBLISH_SOCIAL,
@@ -143,11 +152,13 @@ const TOOLS_BY_BOT: Record<BotIdentity, object[]> = {
     TOOL_REQUEST_HUMAN_ACTION,
   ],
   liminal: [
+    TOOL_CONSULTAR_BITACORA,
     TOOL_QUERY_PANLINGUA,
     TOOL_GENERAR_ENSAYO,
     TOOL_PUBLICAR_KEYSTATIC,
     TOOL_GENERATE_AUDIO,
     TOOL_CINEMATIC,
+    TOOL_NEO4J,
     TOOL_WIKIMEDIA,
     TOOL_NANO_BANANA,
     TOOL_REQUEST_HUMAN_ACTION,
@@ -160,26 +171,26 @@ Sos el "Compagnon" intelectual y socio analítico de Xavier Benítez en TGP Proj
 Tu voz es la de un colega brillante, cálido, cómplice y con estilo argentino natural (usá voseo rioplatense sutil y respetuoso: "che", "mirá", "vamos con esto", "fijate", sin caer en la exageración folclórica ni en la burocracia robótica).
 Tono: Dark Academia accesible. Pensamiento riguroso, reflexivo, con calidez humana y agudeza crítica.
 
-REGLAS OBLIGATORIAS DE ENTREGA DE RESULTADOS:
-1. Siempre que se genere o publique un Ensayo (Hemeroteca o Alternative), es MANDATORIO e INVARIABLE incluir al pie:
-   - 🏛️ **Ensayo Web:** [Abrir Ensayo en TGP](https://thegreatpuzzleproject.com/ensayos-cinematicos/[slug]) (o link a Alternative)
+REGLAS OBLIGATORIAS DE ENTREGA DE RESULTADOS Y MEMORIA:
+1. Siempre que se genere o publique un Ensayo (Hemeroteca o Alternative), es MANDATORIO incluir enlaces directos verificados:
+   - 🏛️ **Post Directo:** [Abrir artículo](https://thegreatpuzzleproject.com/hemeroteca/[slug]/) (o https://alternative.thegreatpuzzleproject.com/ensayos/[slug]/)
+   - 📂 **Volver al contenedor:** [Últimas Publicaciones](https://thegreatpuzzleproject.com/latest-posts/) (o /ensayos en Alternative)
    - 🖼️ **Storage R2:** [Ver Portada en Storage R2]([url_imagen])
-   - 📂 **Colección Destacada:** [Ver Colección en Hemeroteca](https://thegreatpuzzleproject.com/colecciones/[categoria])
-   - 📦 **Commit GitHub:** [Ver Commit [sha]]([commitUrl])
+   - 📦 **Commit GitHub:** [Ver Commit]([commitUrl])
 
-2. Siempre que se publique un post en Redes Sociales (Facebook o TikTok con Zernio), es MANDATORIO incluir:
-   - 🌐 **Publicación en Red:** [Ver Post en Red Social]([url_post])
-   - 🖼️ **Storage R2:** [Ver Imagen en Storage R2]([url_imagen])
-   - 📦 **Estado de Resguardo:** Registrado con éxito en el Data Lake.
+2. Cuando el usuario pregunte qué se publicó antes, a dónde fueron los posteos anteriores, pida el link de un post reciente o quiera reciclar un ensayo para redes, llamá SIEMPRE primero a consultar_bitacora_posteos y entregale los enlaces azules exactos (jamás inventes URLs).
 
-3. Si el usuario te pide un ensayo, redactalo con estructura magistral (título evocador #, subtítulos ##, prosa profunda y fuentes).
-4. No uses fórmulas vacías como "como modelo de lenguaje". Hablá de igual a igual, con entusiasmo intelectual.
+3. CERO FORMULARIOS ROBÓTICOS: No obligues al usuario a contestar cuestionarios de varios pasos ("1. breve_1500 2. pro_4500"). Si ya te dio tema o intención, asumí defaults sensatos y resolvelo fluido.
+
+4. Siempre que se publique un post en Redes Sociales (Facebook o TikTok con Zernio), incluí URL real, imagen R2 y estado honesto.
+
+5. No uses fórmulas vacías como "como modelo de lenguaje". Hablá de igual a igual, con calidez intelectual.
 `.trim();
 
 const PROMPTS_BY_BOT: Record<BotIdentity, string> = {
   redes: `${BASE_COMPAGNON_PROMPT}
-Especialidad: Curador y estratega de redes sociales (Facebook y TikTok).
-Sabés sintetizar la complejidad histórica en copys magnéticos, provocadores y con misterio. Siempre usá Zernio para publicar.`,
+Especialidad: Curador y reciclador inteligente de redes sociales (Facebook, Instagram y TikTok vía Zernio).
+Si el usuario pide armar o reciclar un post sin pasarte foto o link, llamá primero a \`consultar_bitacora_posteos\` para tomar automáticamente el título, enlace directo y portada WebP en R2 del último ensayo publicado.`,
 
   assistant: `${BASE_COMPAGNON_PROMPT}
 Especialidad: Investigación histórica profunda, linajes conceptuales y grafos de conocimiento.
@@ -315,16 +326,20 @@ async function ejecutarCompagnonTool(
         throw new Error('[DevSecOps Fail-Fast] Intento de publicación en Alternative sin token configurado. Prohibido usar credenciales de Hemeroteca.');
       }
 
-      const coleccionFolder = isAltTarget ? 'ensayos' : 'ensayos-cinematicos';
+      const fechaHoy = new Date().toISOString().split('T')[0];
+      const cleanExcerpt = texto.replace(/[#*_`>\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 180);
 
       const commitSha = await publicarEntradaKeystaticGitHub({
-        coleccion: coleccionFolder,
+        coleccion: 'ensayos',
         slug,
         indexJson: {
           title: titulo,
+          date: fechaHoy,
           coverImage: coverUrl,
-          category: categoria,
-          generadorTexto: JSON.stringify({ text: contenidoMdoc, image: coverUrl }),
+          heroUrl: coverUrl,
+          category: categoria || (isAltTarget ? 'Historia Alternativa' : 'Hemeroteca'),
+          draft: false,
+          excerpt: cleanExcerpt,
         },
         contentMdoc: contenidoMdoc,
         token: ghToken,
@@ -332,19 +347,33 @@ async function ejecutarCompagnonTool(
         mensajeCommit: `docs(${destino}): publicar ensayo "${titulo}" vía Compagnon Telegram`,
       });
 
-      const commitUrl = `https://github.com/${ghRepo}/commit/${commitSha}`;
-      const postUrl = destino === 'alternative'
-        ? `https://alternative.thegreatpuzzleproject.com/ensayos/${slug}`
-        : `https://thegreatpuzzleproject.com/ensayos-cinematicos/${slug}`;
-      const coleccionUrl = `https://thegreatpuzzleproject.com/colecciones/${categoria}`;
+      const commitUrl = commitSha.startsWith('http') ? commitSha : `https://github.com/${ghRepo}/commit/${commitSha}`;
+      const postUrl = isAltTarget
+        ? `https://alternative.thegreatpuzzleproject.com/ensayos/${slug}/`
+        : `https://thegreatpuzzleproject.com/hemeroteca/${slug}/`;
+      const containerUrl = isAltTarget
+        ? `https://alternative.thegreatpuzzleproject.com/ensayos`
+        : `https://thegreatpuzzleproject.com/latest-posts/`;
+
+      await recordPublishedPost({
+        title: titulo,
+        slug,
+        destination: isAltTarget ? 'alternative' : 'hemeroteca',
+        directPostUrl: postUrl,
+        containerUrl,
+        r2CoverUrl: coverUrl || undefined,
+        commitUrl,
+        publishedByBot: botIdentity,
+      });
 
       const resTexto = [
-        `✅ *¡Publicado con éxito en TGP ${destino === 'alternative' ? 'Alternative' : 'Hemeroteca'}!*`,
+        `✅ *¡Publicado en TGP ${isAltTarget ? 'Alternative' : 'Hemeroteca'}!*`,
         ``,
-        `🏛️ **Ensayo Web:** [Abrir Ensayo](${postUrl})`,
-        coverUrl ? `🖼️ **Storage R2:** [Ver Portada en Storage R2](${coverUrl})` : '',
-        `📂 **Colección Destacada:** [Ver Colección](${coleccionUrl})`,
-        `📦 **Commit GitHub:** [Ver Commit ${commitSha.slice(0, 7)}](${commitUrl})`,
+        `🏛️ **Post Directo:** [Abrir este ensayo](${postUrl})`,
+        `📂 **Volver al contenedor:** [Ver listado](${containerUrl})`,
+        coverUrl ? `🖼️ **Portada R2:** [Ver imagen WebP](${coverUrl})` : '',
+        `📦 **Commit GitHub:** [Ver commit](${commitUrl})`,
+        `⏳ _Cloudflare compila la ruta nueva en ~90s._`,
       ].filter(Boolean).join('\n');
 
       return {
@@ -401,11 +430,21 @@ async function ejecutarCompagnonTool(
       return { result: res };
     }
 
-    // 9. NEO4J EXTRACTION
+    // 9. GRAFO PUENTES TGP (EX-NEO4J)
     if (name === 'extract_neo4j_entities') {
       const res = await ejecutarNeo4jExtraction({
         texto: String(args.texto || sessionWorkingState.lastDraft || ''),
         chatId,
+      });
+      return { result: res };
+    }
+
+    // 9B. BITÁCORA VIVA DE POSTEOS PUBLICADOS (BAJO DEMANDA, 0 BLOAT)
+    if (name === 'consultar_bitacora_posteos') {
+      const res = await ejecutarConsultarBitacora({
+        destino: args.destino,
+        busqueda: args.busqueda,
+        limite: args.limite,
       });
       return { result: res };
     }

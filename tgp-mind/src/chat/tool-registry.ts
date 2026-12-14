@@ -15,6 +15,8 @@ import {
   type ColeccionKeystatic,
 } from '../servicios/publicacion.js';
 import { ejecutarQueryPanlingua } from '../ia/tools/tool-panlingua.js';
+import { ejecutarConsultarBitacora } from '../ia/tools/tool-bitacora-posteos.js';
+import { recordPublishedPost } from '../storage/conscience-memory.js';
 import { nanoBananaTool } from '../core/tools/nanoBananaTool.js';
 import { wikimediaTool } from '../core/tools/wikimediaTool.js';
 import { callGemini, TGP_SYSTEM_PROMPT, buildDensityInstruction } from '../ia/gemini.js';
@@ -481,7 +483,32 @@ const toolGenerateEssayDraft: ChatToolHandler = {
 
 // ── Registro Maestro de Herramientas ─────────────────────────────────────────
 
+const toolConsultarBitacora: ChatToolHandler = {
+  definition: {
+    name: 'consultar_bitacora_posteos',
+    description:
+      'Consulta la Bitácora Viva de Publicaciones de TGP (últimos posteos reales en Hemeroteca, Alternative y Redes) con sus URLs directas al artículo, página contenedora, portada WebP en R2 y fecha.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        destino: { type: 'STRING', description: 'Filtro opcional: all, hemeroteca, alternative.' },
+        busqueda: { type: 'STRING', description: 'Palabra clave opcional del post.' },
+        limite: { type: 'NUMBER', description: 'Máximo de resultados (1 a 15).' },
+      },
+    },
+  },
+  execute: async (args) => {
+    const listado = await ejecutarConsultarBitacora({
+      destino: args.destino as string | undefined,
+      busqueda: args.busqueda as string | undefined,
+      limite: args.limite as number | undefined,
+    });
+    return { success: true, bitacora: listado };
+  },
+};
+
 export const CHAT_TOOL_REGISTRY: Record<string, ChatToolHandler> = {
+  consultar_bitacora_posteos: toolConsultarBitacora,
   convert_and_upload_r2: toolConvertAndUploadR2,
   check_keystatic_post: toolCheckKeystaticPost,
   publish_keystatic_post: toolPublishKeystaticPost,

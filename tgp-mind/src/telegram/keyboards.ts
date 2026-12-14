@@ -171,53 +171,59 @@ export const BOTONERA_ACCIONES_REDES: InlineKeyboard = [
   ],
 ];
 
-// ── Menús Principales por Bot (/menu) ─────────────────────────────────────────
+// ── Menús Principales por Bot (/menu) · Todos callback_data <= 50 bytes ──────
 const MENU_OMNI: InlineKeyboard = [
   [
-    { text: '🏛️ Ensayo para Hemeroteca', callback_data: 'quiero crear un nuevo ensayo para la Hemeroteca' },
-    { text: '📜 Ensayo para Alternative', callback_data: 'quiero crear un ensayo para Historia Alternative' },
+    { text: '🏛️ Ensayo para Hemeroteca', callback_data: 'quiero crear un ensayo para Hemeroteca' },
+    { text: '📜 Ensayo para Alternative', callback_data: 'quiero crear un ensayo para Alternative' },
   ],
   [
     { text: '📘 Post Facebook', callback_data: 'quiero crear un post para Facebook' },
     { text: '🎵 Post TikTok', callback_data: 'quiero crear un post para TikTok' },
   ],
   [
-    { text: '🎥 Pipeline Cinemático', callback_data: 'quiero generar un pipeline cinemático' },
-    { text: '🕸️ Extraer Grafo Neo4j', callback_data: 'quiero extraer entidades para el grafo Neo4j' },
+    { text: '🎥 Pipeline Cinemático', callback_data: 'quiero generar un pipeline cinematico' },
+    { text: '🕸️ Puentes al Grafo TGP', callback_data: 'extraer puentes para el grafo' },
   ],
   [
+    { text: '🗂️ Últimos posteos (Bitácora)', callback_data: 'mostrame la bitacora de posteos' },
     { text: '🔄 Reiniciar sesión', callback_data: '/nuevo' },
   ],
 ];
 
 const MENU_REDES: InlineKeyboard = [
   [
+    { text: '♻️ Reciclar último post publicado', callback_data: 'reciclar ultimo post de la bitacora' },
+  ],
+  [
     { text: '📘 Post para Facebook', callback_data: 'quiero crear un post para Facebook' },
     { text: '🎵 Post para TikTok', callback_data: 'quiero crear un post para TikTok' },
   ],
   [
+    { text: '🗂️ Ver últimos posteos', callback_data: 'mostrame la bitacora de posteos' },
     { text: '🔄 Reiniciar sesión', callback_data: '/nuevo' },
   ],
 ];
 
 const MENU_ASSISTANT: InlineKeyboard = [
   [
-    { text: '📖 Nuevo Ensayo Histórico', callback_data: 'quiero crear un nuevo ensayo histórico' },
-    { text: '🕸️ Extraer Grafo Neo4j', callback_data: 'quiero extraer entidades para el grafo Neo4j' },
+    { text: '📖 Nuevo Ensayo Histórico', callback_data: 'quiero crear un nuevo ensayo historico' },
+    { text: '🕸️ Puentes al Grafo TGP', callback_data: 'extraer puentes para el grafo' },
   ],
   [
+    { text: '🗂️ Últimos posteos (Bitácora)', callback_data: 'mostrame la bitacora de posteos' },
     { text: '🔄 Reiniciar sesión', callback_data: '/nuevo' },
   ],
 ];
 
 const MENU_LIMINAL: InlineKeyboard = [
   [
-    { text: '🎬 Ensayo Cinemático', callback_data: 'quiero crear un nuevo ensayo cinemático' },
-    { text: '🗣️ Consulta Panlingua D1', callback_data: 'consultar la base lingüística Panlingua' },
+    { text: '🎬 Ensayo Cinemático', callback_data: 'quiero crear un nuevo ensayo cinematico' },
+    { text: '🗣️ Consulta Panlingua D1', callback_data: 'consultar la base Panlingua' },
   ],
   [
-    { text: '🎨 Portada Artística', callback_data: 'generar una portada artística con Nano Banana' },
-    { text: '🎧 Audio Documental', callback_data: 'sintetizar el audio documental' },
+    { text: '🎨 Portada Artística', callback_data: 'generar portada con Nano Banana' },
+    { text: '🗂️ Últimos posteos', callback_data: 'mostrame la bitacora de posteos' },
   ],
   [
     { text: '🔄 Reiniciar sesión', callback_data: '/nuevo' },

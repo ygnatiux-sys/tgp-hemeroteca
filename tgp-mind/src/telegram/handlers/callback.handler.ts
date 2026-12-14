@@ -35,6 +35,7 @@ import {
   markQuoteAsUsed,
   getMotherThreadById,
   approveConscienceSeed,
+  recordPublishedPost,
 } from '../../storage/conscience-memory.js';
 import { obtenerResguardoPorIdD1 } from '../../storage/d1.js';
 import { generarAudioDocumentalR2, sendTelegramNativeAudio } from '../telegram-tts.js';
@@ -656,6 +657,16 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
       const postUrl = `${buildPublicPostUrl('hemeroteca', slug, 'ensayos')}/`;
       const urlCheck = await verifyUrlOnline(postUrl, { maxAttempts: 1, timeoutMs: 5000 });
       const latestUrl = `https://thegreatpuzzleproject.com/latest-posts/`;
+      await recordPublishedPost({
+        title: titulo,
+        slug,
+        destination: 'hemeroteca',
+        directPostUrl: postUrl,
+        containerUrl: latestUrl,
+        r2CoverUrl: coverUrl || undefined,
+        commitUrl,
+        publishedByBot: botIdentity,
+      });
       const statusLabel =
         urlCheck.verified && !urlCheck.protectedByZeroTrust
           ? `Online ahora (${urlCheck.note})`
@@ -742,6 +753,16 @@ Arma un copy de alto impacto para redes sociales (ritmo flash, gancho somático 
       const commitUrl = commitSha.startsWith('http') ? commitSha : `https://github.com/${ghRepo}/commit/${commitSha}`;
       const postUrl = `${buildPublicPostUrl('alternative', slug)}/`;
       const coleccionUrl = `https://alternative.thegreatpuzzleproject.com/ensayos`;
+      await recordPublishedPost({
+        title: titulo,
+        slug,
+        destination: 'alternative',
+        directPostUrl: postUrl,
+        containerUrl: coleccionUrl,
+        r2CoverUrl: coverUrl || undefined,
+        commitUrl,
+        publishedByBot: botIdentity,
+      });
 
       const msgPublicado = [
         `✅ *¡Publicado en TGP Alternative (${ghRepo})!*`,

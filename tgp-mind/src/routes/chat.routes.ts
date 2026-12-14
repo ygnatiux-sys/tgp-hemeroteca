@@ -11,6 +11,7 @@ import {
   markQuoteAsUsed,
   getMotherThreadById,
   approveConscienceSeed,
+  recordPublishedPost,
 } from '../storage/conscience-memory.js';
 import { detectarAdjuntoImagen, procesarImagenGoogleChatAR2 } from '../chat/chat-attachment-service.js';
 import { sendAsyncGoogleChatCard, setLastKnownChatSpace } from '../chat/async-chat-notifier.js';
@@ -270,6 +271,20 @@ ${pHero ? `![${pTitle}](${pHero})\n\n` : ''}${pContent}
       }
 
       const isPublished = !!commitUrl && !pubError;
+      if (isPublished) {
+        await recordPublishedPost({
+          title: pTitle,
+          slug: pSlug,
+          destination: pSilo,
+          directPostUrl,
+          containerUrl: isAlt
+            ? 'https://alternative.thegreatpuzzleproject.com/ensayos'
+            : 'https://thegreatpuzzleproject.com/latest-posts/',
+          r2CoverUrl: pHero || undefined,
+          commitUrl,
+          publishedByBot: 'google_chat',
+        });
+      }
       const successCard = buildGoogleChatCardV2({
         status: isPublished ? 'published' : 'error',
         title: pTitle,
