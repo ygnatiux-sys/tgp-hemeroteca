@@ -65,7 +65,7 @@ export const GET: APIRoute = async ({ request, locals, cookies }) => {
 
     const listRes = await db
       .prepare(
-        'SELECT id, slug, coleccion, estado, titulo, subtitulo, estado_canales_json, actualizado_en, publicado_en FROM piezas_maestras ORDER BY actualizado_en DESC LIMIT 40'
+        'SELECT id, slug, coleccion, estado, titulo, subtitulo, piel_editorial, estado_canales_json, actualizado_en, publicado_en FROM piezas_maestras ORDER BY actualizado_en DESC LIMIT 40'
       )
       .all();
 
@@ -112,8 +112,8 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
         imagen_principal_id, galeria_ids_json, cuerpo_markdown,
         frontmatter_json, aparato_critico_json, schema_jsonld,
         bloque_audio_rss_json, bloque_remotion_json, bloque_veo_flow_json,
-        estado_canales_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        estado_canales_json, piel_editorial
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       p.id,
@@ -131,7 +131,8 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       p.bloque_audio_rss_json,
       p.bloque_remotion_json,
       p.bloque_veo_flow_json,
-      p.estado_canales_json
+      p.estado_canales_json,
+      p.piel_editorial || 'dark-academia'
     )
     .run();
 
@@ -182,6 +183,7 @@ export const PATCH: APIRoute = async ({ request, locals, cookies }) => {
     'bloque_remotion_json',
     'bloque_veo_flow_json',
     'estado_canales_json',
+    'piel_editorial',
   ] as const;
 
   const sets: string[] = [];
