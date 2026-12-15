@@ -12,7 +12,10 @@ const WIKI_UA =
   'TGP-Estudio-Studio/2.0 (https://thegreatpuzzleproject.com; contact@thegreatpuzzleproject.com)';
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const EXCLUDE_TITLE_RE =
-  /\b(flag|bandera|coat of arms|escudo|locator|location map|blank map|icon|icono|logo|symbol|diagram|seal of|floor plan|svg|pdf|djvu|tiff?)\b/i;
+  /\b(flag|bandera|coat of arms|escudo|locator|location map|blank map|icon|icono|logo|symbol|diagram|seal of|floor plan|svg|pdf|djvu|tiff?|universitesi|university|ferry|cruise|yacht|vessel|hotel|restaurant|cafe|metro station|airport|parking|graffiti|selfie)\b/i;
+
+const MODERN_NOISE_RE =
+  /\b(ferry|ship|boat|vessel|university|universitesi|campus|faculty|hotel|hostel|restaurant|cafe|bistro|shopping|mall|airport|highway|traffic|bus stop|subway|football|soccer|concert|festival|wedding|selfie)\b/i;
 
 function stripHtml(raw?: string): string {
   if (!raw) return '';
@@ -72,7 +75,11 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       }
     } catch {}
 
-    const cirrus = `${searchTermEnglish} filetype:bitmap fileres:>800 -intitle:map -intitle:svg -intitle:flag`;
+    const isMapQuery = /\b(piri reis|map|mapa|portolan|atlas|chart|cartograf)\b/i.test(
+      `${query} ${searchTermEnglish}`
+    );
+    const mapExclusion = isMapQuery ? '-intitle:"blank map" -intitle:"locator map"' : '-intitle:map';
+    const cirrus = `${searchTermEnglish} filetype:bitmap fileres:>800 ${mapExclusion} -intitle:svg -intitle:flag`;
     const params = new URLSearchParams({
       action: 'query',
       format: 'json',
@@ -100,6 +107,17 @@ export const GET: APIRoute = async ({ request, cookies }) => {
     const pages = Object.values(wikiJson?.query?.pages || {}) as any[];
     const items: any[] = [];
 
+    const queryTokens = Array.from(
+      new Set(
+        `${query} ${searchTermEnglish}`
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .split(/[^a-z0-9]+/)
+          .filter((t) => t.length >= 3)
+      )
+    );
+
     for (const page of pages) {
       const info = page?.imageinfo?.[0];
       if (!info) continue;
@@ -122,15 +140,39 @@ export const GET: APIRoute = async ({ request, cookies }) => {
         .replace(/[_-]+/g, ' ')
         .trim();
 
+      const haystack = `${cleanTitle} ${description}`
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      // Excluir ruido moderno (barcos, universidades, hoteles, etc.) salvo que el usuario lo pida
+      if (MODERN_NOISE_RE.test(haystack) && !MODERN_NOISE_RE.test(query.toLowerCase())) {
+        continue;
+      }
+
       const thumbUrl = String(info.thumburl || info.url || '');
       const ratio = width / Math.max(1, height);
-      let score = 50;
+      const isCC0 = /\b(cc0|public domain|pd|pdm)\b/i.test(license);
+      const isLandscape = ratio >= 1.15;
+
+      let score = 40;
+      const titleNorm = cleanTitle
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      const titleHits = queryTokens.filter((t) => titleNorm.includes(t)).length;
+      const bodyHits = queryTokens.filter((t) => haystack.includes(t)).length;
+      score += titleHits * 18 + bodyHits * 7;
+
       if (width >= 1600) score += 16;
       if (ratio >= 1.25 && ratio <= 2.35) score += 14;
       if (description.length > 35) score += 8;
-      const isCC0 = /\b(cc0|public domain|pd|pdm)\b/i.test(license);
-      const isLandscape = ratio >= 1.15;
       if (isCC0) score += 6;
+
+      // Modo Hero (limit <= 3): priorizar formato panorámico de alta resolución
+      if (limit <= 3 && (!isLandscape || width < 1200)) {
+        score -= 25;
+      }
 
       items.push({
         title: cleanTitle,

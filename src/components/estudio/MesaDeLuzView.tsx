@@ -197,12 +197,13 @@ export const MesaDeLuzView: React.FC<Props> = ({
   const rawVisibleCards = tab === 'borrador' ? draftCards : tab === 'wikimedia' ? wikiCards : vaultCards;
 
   const visibleCards = useMemo(() => {
-    return rawVisibleCards.filter((c) => {
+    const filtered = rawVisibleCards.filter((c) => {
       if (cardFilter === 'cc0') return /\b(cc0|public domain|pd|pdm)\b/i.test(c.licencia || '');
       if (cardFilter === 'landscape') return (c.ancho || 0) > (c.alto || 0);
       return true;
     });
-  }, [rawVisibleCards, cardFilter]);
+    return filtered.slice(0, wikiLimit);
+  }, [rawVisibleCards, cardFilter, wikiLimit]);
 
   const heroCards = useMemo(() => {
     if (customHeroKeys && customHeroKeys.length > 0) {
@@ -234,8 +235,8 @@ export const MesaDeLuzView: React.FC<Props> = ({
 
   async function runWikiSearch(e?: React.FormEvent, overrideLimit?: 40 | 12 | 3) {
     if (e) e.preventDefault();
-    const q = wikiQuery.trim();
-    if (!q) return;
+    const q = wikiQuery.trim() || 'Saqqara pyramid';
+    if (!wikiQuery.trim()) setWikiQuery(q);
     const effectiveLimit = overrideLimit ?? wikiLimit;
     setTab('wikimedia');
     setWikiLoading(true);
@@ -507,7 +508,12 @@ export const MesaDeLuzView: React.FC<Props> = ({
                         type="button"
                         onClick={() => {
                           setWikiLimit(opt.n);
-                          if (wikiQuery.trim()) runWikiSearch(undefined, opt.n);
+                          setHeroIdx(0);
+                          if (wikiQuery.trim() || tab === 'wikimedia') {
+                            runWikiSearch(undefined, opt.n);
+                          } else {
+                            setOptionsPopoverOpen(false);
+                          }
                         }}
                         className={`px-2 py-1.5 rounded-md border text-[11px] cursor-pointer transition ${
                           wikiLimit === opt.n
