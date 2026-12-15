@@ -8,12 +8,16 @@ export interface EvidenciaItem {
   r2_key?: string;
   url_publica: string;
   origen?: string;
+  fuente_original_url?: string | null;
   licencia?: string;
   atribucion?: string;
   ancho_px?: number | null;
   alto_px?: number | null;
   alt_text: string;
   caption_editorial?: string | null;
+  estado?: 'curada_externa' | 'archivada_r2' | string;
+  pieza_id?: string | null;
+  tesina_id?: string | null;
 }
 
 interface Props {

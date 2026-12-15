@@ -22,6 +22,14 @@ import {
   type PielEditorialId,
 } from './pieles-config';
 import { LienzoPielEditorial } from './LienzoPielEditorial';
+import { MesaDeLuzView } from './MesaDeLuzView';
+import {
+  buildStoryZipBlob,
+  deleteLocalPack,
+  loadLocalPack,
+  prepareLocalStoryPack,
+  type LocalStoryPack,
+} from '../../lib/estudio-pack-local';
 
 type VistaLienzo = 'hemeroteca' | 'zoom' | 'borradores' | 'grafo' | 'revista' | 'cytoscape';
 type InspectorTab =
@@ -65,7 +73,7 @@ const RAIL_VIEWS: Array<{ id: VistaLienzo; label: string; path: string }> = [
   { id: 'hemeroteca', label: 'Lienzo Hemeroteca', path: 'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14l-5-3-5 3-6-3V5z' },
   { id: 'zoom', label: 'Zoom OpenSeadragon (Láminas)', path: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.35-4.35M11 8v6M8 11h6' },
   { id: 'grafo', label: 'Grafo BentoCards', path: 'M6 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm12 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm-6 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7.8 6.5l3 8M16.2 6.5l-3 8' },
-  { id: 'revista', label: 'Revistero Visual', path: 'M3 5h8v14H3zM13 5h8v14h-8z' },
+  { id: 'revista', label: 'Mesa de Luz (D1 + R2)', path: 'M3 5h8v14H3zM13 5h8v14h-8z' },
   { id: 'cytoscape', label: 'TGP Grapher (+1.514)', path: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z' },
 ];
 
@@ -87,12 +95,17 @@ export const EstudioIDEReact: React.FC = () => {
   const [loadingDraft, setLoadingDraft] = useState(false);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
 
-  // Estado @visual / @wiki / OpenSeadragon
+  // Estado @visual / @wiki / OpenSeadragon / Mesa de Luz 2027 (IndexedDB + fflate)
   const [evidencias, setEvidencias] = useState<EvidenciaItem[]>([]);
   const [visualModalOpen, setVisualModalOpen] = useState(false);
   const [visualModalTab, setVisualModalTab] = useState<'upload' | 'wiki' | 'catalog'>('upload');
   const [visualWikiQuery, setVisualWikiQuery] = useState('');
   const [zoomImageUrl, setZoomImageUrl] = useState<string | undefined>(undefined);
+  const [localPack, setLocalPack] = useState<LocalStoryPack | null>(null);
+  const [packFormat, setPackFormat] = useState<'epub' | 'pdf'>('epub');
+  const [dispatchingPack, setDispatchingPack] = useState(false);
+  const [packResult, setPackResult] = useState<{ formato: string; url?: string; bytes?: number } | null>(null);
+  const [dismissedHitlDraft, setDismissedHitlDraft] = useState<string | null>(null);
 
   // Copiloto derecho (3 marchas + @ y /)
   const [chatInput, setChatInput] = useState('');
@@ -197,12 +210,93 @@ export const EstudioIDEReact: React.FC = () => {
     window.history.replaceState({}, '', url.toString());
   }
 
-  async function loadEvidencias() {
+  async function loadEvidencias(targetPiezaId?: string) {
     try {
-      const res = await fetch('/api/estudio/visual');
+      const pid = targetPiezaId ?? activePiece?.id ?? '';
+      const qs = pid ? `?pieza_id=${encodeURIComponent(pid)}` : '';
+      const res = await fetch(`/api/estudio/visual${qs}`);
       const data = await res.json();
       if (data.ok) setEvidencias(data.items || []);
     } catch {}
+  }
+
+  useEffect(() => {
+    const pid = activePiece?.id;
+    if (!pid) {
+      setLocalPack(null);
+      return;
+    }
+    loadEvidencias(pid);
+    loadLocalPack(pid).then((p) => setLocalPack(p));
+    setPackResult(null);
+  }, [activePiece?.id]);
+
+  const draftEvidencias = useMemo(
+    () => (activePiece?.id ? evidencias.filter((e) => e.pieza_id === activePiece.id) : []),
+    [evidencias, activePiece?.id]
+  );
+
+  async function dispatchLocalPackToCloudRun() {
+    if (!activePiece || dispatchingPack) return;
+    setDispatchingPack(true);
+    setPackResult(null);
+    try {
+      let packToSend = localPack;
+      if (!packToSend || packToSend.laminas.length === 0) {
+        if (draftEvidencias.length === 0) {
+          throw new Error('No hay láminas preparadas ni curadas en este borrador.');
+        }
+        setStatusBanner(`Comprimiendo ${draftEvidencias.length} láminas curadas en el navegador...`);
+        packToSend = await prepareLocalStoryPack(
+          activePiece.id,
+          draftEvidencias.map((ev) => ({
+            id: ev.id,
+            url: ev.fuente_original_url || ev.url_publica,
+            r2Key: ev.r2_key,
+            titulo: ev.alt_text || 'Lámina documental',
+            autor: ev.atribucion || 'Wikimedia Commons',
+            licencia: ev.licencia || 'CC BY-SA / Public Domain',
+            fuente: ev.origen || 'wikimedia',
+            ancho: ev.ancho_px,
+            alto: ev.alto_px,
+          }))
+        );
+        setLocalPack(packToSend);
+      }
+
+      setStatusBanner(`Empaquetando .zip con fflate (${packToSend.laminas.length} láminas) → Cloud Run (${packFormat.toUpperCase()})...`);
+      const zipBlob = buildStoryZipBlob({
+        piece: activePiece,
+        pielEditorial: activePiel,
+        formato: packFormat,
+        pack: packToSend,
+      });
+
+      const form = new FormData();
+      form.append('package', zipBlob, `${activePiece.slug || activePiece.id}.zip`);
+      form.append('pieza_id', activePiece.id);
+      form.append('formato', packFormat);
+
+      const res = await fetch('/api/estudio/empaquetar', { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Error HTTP ${res.status} en Cloud Run`);
+      }
+
+      if (data.piece) setActivePiece(data.piece);
+      setPackResult({
+        formato: packFormat.toUpperCase(),
+        url: data.url,
+        bytes: data.bytes,
+      });
+      await deleteLocalPack(activePiece.id);
+      setLocalPack(null);
+      setStatusBanner(`Entregable ${packFormat.toUpperCase()} generado en Cloud Run y archivado en R2.`);
+    } catch (err: any) {
+      setStatusBanner(`⚠️ ${err?.message || 'Error despachando paquete a Cloud Run'}`);
+    } finally {
+      setDispatchingPack(false);
+    }
   }
 
   async function loadDraftList(): Promise<Partial<PiezaMaestraRow>[]> {
@@ -857,10 +951,25 @@ export const EstudioIDEReact: React.FC = () => {
                   className="w-full h-full border-0 bg-[#131314]"
                 />
               ) : vista === 'revista' ? (
-                <iframe
-                  title="Revistero Visual"
-                  src="https://revistero.thegreatpuzzleproject.com/"
-                  className="w-full h-full border-0 bg-[#131314]"
+                <MesaDeLuzView
+                  piezaId={activePiece?.id || ''}
+                  evidencias={evidencias}
+                  localPack={localPack}
+                  onRefreshEvidencias={() => loadEvidencias(activePiece?.id)}
+                  onPackReady={(pack) => {
+                    setLocalPack(pack);
+                    setDismissedHitlDraft(null);
+                    setCopilotOpen(true);
+                  }}
+                  onInspectZoom={(ev) => {
+                    const src =
+                      ev.estado !== 'curada_externa' && ev.r2_key && !ev.r2_key.startsWith('ext:')
+                        ? `/api/estudio/media?key=${encodeURIComponent(ev.r2_key)}`
+                        : ev.url_publica;
+                    setZoomImageUrl(src);
+                    setVista('zoom');
+                  }}
+                  onStatusMessage={(msg) => setStatusBanner(msg)}
                 />
               ) : vista === 'cytoscape' ? (
                 <iframe
@@ -1039,6 +1148,95 @@ export const EstudioIDEReact: React.FC = () => {
                 </span>
               </div>
             )}
+
+            {/* TARJETA CONTEXTUAL INLINE (HITL) PARA DESPACHO EPUB / PDF A CLOUD RUN */}
+            {activePiece &&
+              dismissedHitlDraft !== activePiece.id &&
+              ((localPack && localPack.laminas.length > 0) ||
+                (draftEvidencias.length > 0 && !parsedCanales?.entregableEpub && !parsedCanales?.entregablePdf) ||
+                packResult) && (
+                <div className="rounded-xl bg-[#18191C] border border-white/[0.10] p-3.5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs text-[#E3E3E3] leading-relaxed">
+                      {packResult ? (
+                        <>
+                          Entregable <strong>{packResult.formato}</strong> generado en Cloud Run
+                          {packResult.bytes ? ` (${Math.round(packResult.bytes / 1024)} KB)` : ''}.
+                        </>
+                      ) : localPack && localPack.laminas.length > 0 ? (
+                        <>
+                          Tenés <strong>{localPack.laminas.length} láminas comprimidas</strong> listas para este
+                          borrador ({Math.round(localPack.totalBytes / 1024)} KB). ¿Armamos la secuencia del relato y
+                          enviamos a Cloud Run?
+                        </>
+                      ) : (
+                        <>
+                          Tenés <strong>{draftEvidencias.length} láminas curadas</strong> en este borrador sin
+                          producir. ¿Comprimimos localmente y enviamos el paquete a Cloud Run?
+                        </>
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPackResult(null);
+                        setDismissedHitlDraft(activePiece.id);
+                      }}
+                      className="text-[11px] text-[#747775] hover:text-white cursor-pointer shrink-0"
+                      title="Ocultar sugerencia"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  {packResult?.url ? (
+                    <a
+                      href={packResult.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-[#A8C7FA] hover:underline font-medium"
+                    >
+                      Descargar {packResult.formato} desde R2 →
+                    </a>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <div className="inline-flex rounded-md border border-white/[0.10] overflow-hidden text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() => setPackFormat('epub')}
+                          className={`px-2.5 py-1 cursor-pointer transition ${
+                            packFormat === 'epub'
+                              ? 'bg-white/[0.12] text-white font-medium'
+                              : 'text-[#8E918F] hover:text-white'
+                          }`}
+                        >
+                          EPUB
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPackFormat('pdf')}
+                          className={`px-2.5 py-1 border-l border-white/[0.10] cursor-pointer transition ${
+                            packFormat === 'pdf'
+                              ? 'bg-white/[0.12] text-white font-medium'
+                              : 'text-[#8E918F] hover:text-white'
+                          }`}
+                        >
+                          PDF
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={dispatchingPack}
+                        onClick={dispatchLocalPackToCloudRun}
+                        className="px-3 py-1.5 rounded-md bg-[#E3E3E3] hover:bg-white text-[#0E0F10] text-xs font-medium disabled:opacity-50 cursor-pointer transition"
+                      >
+                        {dispatchingPack ? 'Empaquetando...' : `Confirmar y enviar ${packFormat.toUpperCase()}`}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
           </div>
 
           {/* Compositor estilo Gemini App */}
