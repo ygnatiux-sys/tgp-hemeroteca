@@ -98,6 +98,7 @@ export const EstudioIDEReact: React.FC = () => {
 
   // Modal CTA "Crear / Producir"
   const [ctaModalOpen, setCtaModalOpen] = useState(false);
+  const [forceRegen, setForceRegen] = useState(false);
   const [selectedCanales, setSelectedCanales] = useState<Record<string, boolean>>({
     webAstro: true,
     keystaticRespaldo: true,
@@ -107,6 +108,20 @@ export const EstudioIDEReact: React.FC = () => {
   });
   const [producing, setProducing] = useState(false);
   const [produceReport, setProduceReport] = useState<any>(null);
+
+  function openCtaModal() {
+    const doneStates = new Set(['publicado', 'sincronizado', 'en_cola', 'storyboard_listo']);
+    setSelectedCanales({
+      webAstro: !doneStates.has(parsedCanales?.webAstro?.estado),
+      keystaticRespaldo: !doneStates.has(parsedCanales?.keystaticRespaldo?.estado),
+      rssAudio: !doneStates.has(parsedCanales?.rssAudio?.estado),
+      remotion: !doneStates.has(parsedCanales?.remotion?.estado),
+      veoFlow: !doneStates.has(parsedCanales?.veoFlow?.estado),
+    });
+    setForceRegen(false);
+    setProduceReport(null);
+    setCtaModalOpen(true);
+  }
 
   const parsedFrontmatter = useMemo(() => {
     try {
@@ -354,7 +369,7 @@ export const EstudioIDEReact: React.FC = () => {
 
     if (text === '/publicar') {
       setChatInput('');
-      setCtaModalOpen(true);
+      openCtaModal();
       return;
     }
 
@@ -470,7 +485,7 @@ export const EstudioIDEReact: React.FC = () => {
         body: JSON.stringify({
           pieza_id: activePiece.id,
           canales,
-          force: false,
+          force: forceRegen,
         }),
       });
       const data = await res.json();
@@ -706,7 +721,7 @@ export const EstudioIDEReact: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setCtaModalOpen(true)}
+                onClick={openCtaModal}
                 className="px-4 py-1.5 rounded-full bg-[#A8C7FA] hover:bg-[#C2E7FF] text-[#041E49] text-xs font-semibold tracking-wide cursor-pointer transition shadow-xs"
               >
                 Crear / Producir
@@ -1078,30 +1093,58 @@ export const EstudioIDEReact: React.FC = () => {
                       { id: 'webAstro', label: 'Web Astro (Hemeroteca / Alternative)' },
                       { id: 'keystaticRespaldo', label: 'Respaldo marginal Keystatic' },
                       { id: 'rssAudio', label: 'Audio Podcast RSS (es-ES-Studio-F -> R2)' },
-                      { id: 'remotion', label: 'Manifiesto Video Remotion 9:16 (R2)' },
-                      { id: 'veoFlow', label: 'Storyboard Documental Veo / Flow (R2)' },
-                    ].map((ch) => (
-                      <label
-                        key={ch.id}
-                        className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#131314] border border-white/[0.06] cursor-pointer hover:border-white/15 transition"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(selectedCanales[ch.id])}
-                            onChange={(e) =>
-                              setSelectedCanales((prev) => ({ ...prev, [ch.id]: e.target.checked }))
-                            }
-                            className="accent-[#A8C7FA]"
-                          />
-                          <span className="text-[#E3E3E3]">{ch.label}</span>
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#282A2C] font-mono text-[10px] text-[#A8C7FA]">
-                          {parsedCanales?.[ch.id]?.estado || 'pendiente'}
-                        </span>
-                      </label>
-                    ))}
+                    { id: 'remotion', label: 'Manifiesto Video Remotion 9:16 (R2)' },
+                    { id: 'veoFlow', label: 'Storyboard Documental Veo / Flow (R2)' },
+                  ].map((ch) => {
+                      const info = parsedCanales?.[ch.id];
+                      const estado = info?.estado || 'pendiente';
+                      const link = info?.directUrl || info?.r2AudioUrl || info?.manifestUrl || null;
+                      return (
+                        <label
+                          key={ch.id}
+                          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#131314] border border-white/[0.06] cursor-pointer hover:border-white/15 transition"
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(selectedCanales[ch.id])}
+                              onChange={(e) =>
+                                setSelectedCanales((prev) => ({ ...prev, [ch.id]: e.target.checked }))
+                              }
+                              className="accent-[#A8C7FA]"
+                            />
+                            <span className="text-[#E3E3E3] truncate">{ch.label}</span>
+                          </span>
+                          <span className="flex items-center gap-2 shrink-0">
+                            {link && (
+                              <a
+                                href={link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-[10px] font-mono text-[#A8C7FA] underline"
+                              >
+                                Ver ↗
+                              </a>
+                            )}
+                            <span className="px-2 py-0.5 rounded-full bg-[#282A2C] font-mono text-[10px] text-[#A8C7FA]">
+                              {estado}
+                            </span>
+                          </span>
+                        </label>
+                      );
+                    })}
                   </div>
+
+                  <label className="inline-flex items-center gap-2 text-[11px] text-[#9AA0A6] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={forceRegen}
+                      onChange={(e) => setForceRegen(e.target.checked)}
+                      className="accent-[#A8C7FA]"
+                    />
+                    <span>Forzar regeneración incluso en canales ya listos</span>
+                  </label>
 
                   {produceReport && (
                     <div
