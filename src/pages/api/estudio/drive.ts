@@ -30,7 +30,13 @@ export const GET: APIRoute = async ({ request, locals, cookies }) => {
       ? `${cloudRunBase}/api/drive/read/${encodeURIComponent(fileId)}?mimeType=${encodeURIComponent(mimeType)}`
       : `${cloudRunBase}/api/drive/files?q=${encodeURIComponent(q)}`;
 
-    const upstream = await fetch(target);
+    const masterKey = String(env.TGP_MIND_API_KEY || '2771').trim();
+    const upstream = await fetch(target, {
+      headers: {
+        'x-tgp-master-key': masterKey,
+        Authorization: `Bearer ${masterKey}`,
+      },
+    });
     const data: any = await upstream.json().catch(() => ({
       ok: false,
       error: `Cloud Run Drive respondió HTTP ${upstream.status}`,
