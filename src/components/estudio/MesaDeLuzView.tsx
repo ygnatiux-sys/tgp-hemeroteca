@@ -52,6 +52,7 @@ interface Props {
   piezaId: string;
   evidencias: EvidenciaItem[];
   localPack: LocalStoryPack | null;
+  showHero?: boolean;
   onRefreshEvidencias: () => Promise<void>;
   onPackReady: (pack: LocalStoryPack) => void;
   onInspectZoom: (ev: EvidenciaItem) => void;
@@ -77,12 +78,14 @@ export const MesaDeLuzView: React.FC<Props> = ({
   piezaId,
   evidencias,
   localPack,
+  showHero = false,
   onRefreshEvidencias,
   onPackReady,
   onInspectZoom,
   onStatusMessage,
 }) => {
   const [tab, setTab] = useState<'borrador' | 'wikimedia' | 'boveda'>('borrador');
+  const [heroIdx, setHeroIdx] = useState(0);
   const [wikiQuery, setWikiQuery] = useState('');
   const [wikiEnglish, setWikiEnglish] = useState('');
   const [wikiLoading, setWikiLoading] = useState(false);
@@ -444,8 +447,61 @@ export const MesaDeLuzView: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Grilla editorial limpia */}
-        <div className="flex-1 overflow-y-auto p-5 pb-24">
+        {/* Grilla editorial limpia (+ Hero monumental 82vh cuando showHero = true en Revistero Visual 2026) */}
+        <div className="flex-1 overflow-y-auto pb-24">
+          {showHero && visibleCards.length > 0 && (() => {
+            const safeIdx = heroIdx % visibleCards.length;
+            const activeHero = visibleCards[safeIdx];
+            return (
+              <section className="relative w-full h-[72vh] min-h-[420px] max-h-[680px] bg-[#08090A] overflow-hidden border-b border-white/[0.06] mb-2">
+                <img
+                  src={activeHero.thumbUrl}
+                  alt={activeHero.titulo}
+                  className="w-full h-full object-cover transition duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0E0F10] via-[#0E0F10]/35 to-black/20" />
+
+                {visibleCards.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setHeroIdx((i) => (i - 1 + visibleCards.length) % visibleCards.length)}
+                      aria-label="Lámina anterior"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 text-white text-lg flex items-center justify-center cursor-pointer transition"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroIdx((i) => (i + 1) % visibleCards.length)}
+                      aria-label="Lámina siguiente"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 text-white text-lg flex items-center justify-center cursor-pointer transition"
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
+
+                <div className="absolute inset-x-0 bottom-0 p-7 md:p-10 max-w-4xl">
+                  <div className="font-mono text-[11px] tracking-[0.16em] uppercase text-white/70 mb-2">
+                    Acervo TGP · {String(safeIdx + 1).padStart(2, '0')} / {String(visibleCards.length).padStart(2, '0')}
+                  </div>
+                  <h1
+                    className="text-3xl md:text-5xl font-bold text-white leading-[1.08] tracking-tight"
+                    style={{ fontFamily: "'Fraunces', 'Newsreader', Georgia, serif" }}
+                  >
+                    {activeHero.titulo}
+                  </h1>
+                  <p className="text-xs text-white/75 mt-3 font-mono">
+                    {activeHero.autor} · {activeHero.licencia}
+                    {activeHero.ancho && activeHero.alto ? ` · ${activeHero.ancho}×${activeHero.alto}px` : ''}
+                  </p>
+                </div>
+              </section>
+            );
+          })()}
+
+          <div className="p-5">
           {visibleCards.length === 0 ? (
             <div className="h-full min-h-[260px] flex flex-col items-center justify-center text-center max-w-md mx-auto">
               <p className="text-sm text-[#C4C7C5]">
@@ -566,6 +622,7 @@ export const MesaDeLuzView: React.FC<Props> = ({
               })}
             </div>
           )}
+          </div>
         </div>
 
         {/* FLOATING SELECTION DOCK (0 seleccionadas -> completamente oculto) */}

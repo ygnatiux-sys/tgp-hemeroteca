@@ -31,7 +31,7 @@ import {
   type LocalStoryPack,
 } from '../../lib/estudio-pack-local';
 
-type VistaLienzo = 'hemeroteca' | 'zoom' | 'borradores' | 'grafo' | 'revista' | 'cytoscape';
+type VistaLienzo = 'hemeroteca' | 'zoom' | 'borradores' | 'grafo' | 'revista' | 'revistero2026' | 'cytoscape';
 type InspectorTab =
   | 'frontmatter_json'
   | 'aparato_critico_json'
@@ -74,6 +74,7 @@ const RAIL_VIEWS: Array<{ id: VistaLienzo; label: string; path: string }> = [
   { id: 'zoom', label: 'Zoom OpenSeadragon (Láminas)', path: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.35-4.35M11 8v6M8 11h6' },
   { id: 'grafo', label: 'Grafo BentoCards', path: 'M6 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm12 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm-6 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7.8 6.5l3 8M16.2 6.5l-3 8' },
   { id: 'revista', label: 'Mesa de Luz (D1 + R2)', path: 'M3 5h8v14H3zM13 5h8v14h-8z' },
+  { id: 'revistero2026', label: 'Revistero Visual 2026', path: 'M3 4h18v10H3zM3 17h7v3H3zM14 17h7v3h-7z' },
   { id: 'cytoscape', label: 'TGP Grapher (+1.514)', path: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z' },
 ];
 
@@ -107,12 +108,13 @@ export const EstudioIDEReact: React.FC = () => {
   const [packResult, setPackResult] = useState<{ formato: string; url?: string; bytes?: number } | null>(null);
   const [dismissedHitlDraft, setDismissedHitlDraft] = useState<string | null>(null);
 
-  // Copiloto derecho (3 marchas + @ y /)
+  // Copiloto derecho (3 marchas + @ y / + contexto vivo en pantalla estilo Gemini)
   const [chatInput, setChatInput] = useState('');
   const [marcha, setMarcha] = useState<MarchaModelo>('estudio');
   const [estudioThinking, setEstudioThinking] = useState<'MEDIUM' | 'HIGH'>('MEDIUM');
   const [sendingChat, setSendingChat] = useState(false);
   const [lastModelUsed, setLastModelUsed] = useState('');
+  const [shareScreenContext, setShareScreenContext] = useState(true);
   const feedRef = useRef<HTMLDivElement | null>(null);
 
   // Modal CTA "Crear / Producir"
@@ -556,6 +558,19 @@ export const EstudioIDEReact: React.FC = () => {
     scrollFeed();
 
     try {
+      const vistaMeta = RAIL_VIEWS.find((v) => v.id === vista);
+      const liveScreenPayload = shareScreenContext
+        ? {
+            vista,
+            vistaLabel: vistaMeta?.label || vista,
+            pielEditorial: activePiel,
+            borradorTitulo: piece.titulo,
+            laminasEnPantalla: draftEvidencias.slice(0, 8).map((e) => `${e.alt_text} (${e.estado || 'R2'})`),
+            zoomImagen: zoomImageUrl || null,
+            paqueteLocalCount: localPack?.laminas.length || 0,
+          }
+        : null;
+
       const res = await fetch('/api/estudio/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -564,6 +579,7 @@ export const EstudioIDEReact: React.FC = () => {
           message: enrichedMessage,
           marcha,
           estudioThinking,
+          screenContext: liveScreenPayload,
         }),
       });
       const data = await res.json();
@@ -950,11 +966,12 @@ export const EstudioIDEReact: React.FC = () => {
                   src="https://grafo.thegreatpuzzleproject.com/tgp-app/bento-hubs/"
                   className="w-full h-full border-0 bg-[#131314]"
                 />
-              ) : vista === 'revista' ? (
+              ) : vista === 'revista' || vista === 'revistero2026' ? (
                 <MesaDeLuzView
                   piezaId={activePiece?.id || ''}
                   evidencias={evidencias}
                   localPack={localPack}
+                  showHero={vista === 'revistero2026'}
                   onRefreshEvidencias={() => loadEvidencias(activePiece?.id)}
                   onPackReady={(pack) => {
                     setLocalPack(pack);
@@ -1258,6 +1275,37 @@ export const EstudioIDEReact: React.FC = () => {
             )}
 
             <div className="rounded-2xl bg-[#1E1F20] border border-white/[0.08] focus-within:border-[#A8C7FA]/50 p-2.5 space-y-2 transition">
+              {/* Indicador vivo de pantalla compartida estilo Gemini (~120 tokens, $0 extra) */}
+              <div className="flex items-center justify-between gap-2 px-1 pb-1 border-b border-white/[0.06] text-[11px]">
+                {shareScreenContext ? (
+                  <>
+                    <span className="flex items-center gap-1.5 text-[#C4C7C5] truncate">
+                      <span className="text-[#A8C7FA]">✦</span>
+                      <span className="truncate">
+                        Compartiendo «{RAIL_VIEWS.find((v) => v.id === vista)?.label || vista}
+                        {draftEvidencias.length > 0 ? ` · ${draftEvidencias.length} láminas` : ''}»
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShareScreenContext(false)}
+                      title="Pausar lectura de pantalla activa"
+                      className="text-[#8E918F] hover:text-white cursor-pointer shrink-0 px-1"
+                    >
+                      ✕
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShareScreenContext(true)}
+                    className="text-[#8E918F] hover:text-[#A8C7FA] cursor-pointer transition"
+                  >
+                    + Compartir vista actual con el Copiloto
+                  </button>
+                )}
+              </div>
+
               <textarea
                 rows={2}
                 value={chatInput}

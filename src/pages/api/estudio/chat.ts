@@ -72,6 +72,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
     ? body.marcha
     : 'estudio') as MarchaModelo;
   const estudioThinking = body.estudioThinking === 'HIGH' ? 'HIGH' : 'MEDIUM';
+  const screenContext = body.screenContext && typeof body.screenContext === 'object' ? body.screenContext : null;
 
   if (!piezaId || !message) {
     return new Response(JSON.stringify({ ok: false, error: 'Faltan piezaId o message.' }), {
@@ -116,13 +117,21 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       parts: [{ text: h.contenido }],
     }));
 
+  const screenBlock = screenContext
+    ? `\n\n[PANTALLA ACTIVA DEL AUTOR EN ESTE INSTANTE — PRIORIZÁ ESTO SI PREGUNTA POR LO QUE VE]:
+- Vista abierta: ${screenContext.vistaLabel || screenContext.vista || 'Estudio'}
+- Piel editorial: ${screenContext.pielEditorial || 'dark-academia'}
+- Láminas visibles/curadas en pantalla: ${Array.isArray(screenContext.laminasEnPantalla) && screenContext.laminasEnPantalla.length > 0 ? screenContext.laminasEnPantalla.slice(0, 8).join(' | ') : '(ninguna)'}
+- Zoom activo: ${screenContext.zoomImagen || '(ninguno)'} · Paquete local IndexedDB: ${screenContext.paqueteLocalCount || 0} láminas`
+    : '';
+
   const contextHeader = `ESTADO ACTUAL DE LA PIEZA MAESTRA (${piece.id}):
 - Título: ${piece.titulo}
 - Subtítulo: ${piece.subtitulo || '(vacío)'}
 - Colección: ${piece.coleccion} · Estado: ${piece.estado}
 - Cuerpo Markdown (extracto): ${(piece.cuerpo_markdown || '').slice(0, 2200)}
 - Aparato Crítico JSON: ${(piece.aparato_critico_json || '{}').slice(0, 1200)}
-- Frontmatter JSON: ${(piece.frontmatter_json || '{}').slice(0, 800)}`;
+- Frontmatter JSON: ${(piece.frontmatter_json || '{}').slice(0, 800)}${screenBlock}`;
 
   const contents = [
     { role: 'user' as const, parts: [{ text: contextHeader }] },
