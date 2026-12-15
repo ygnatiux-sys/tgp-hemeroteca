@@ -50,13 +50,11 @@ export interface HiloChatRow {
   creado_en: string;
 }
 
-export function getRuntimeEnv(locals: any): Record<string, any> {
-  const runtimeEnv = locals?.runtime?.env;
+export function getRuntimeEnv(_locals?: any): Record<string, any> {
   const procEnv = typeof process !== 'undefined' ? process.env : undefined;
   return new Proxy({} as Record<string, any>, {
     get(_target, prop: string) {
       if (cfEnv && (cfEnv as any)[prop] !== undefined) return (cfEnv as any)[prop];
-      if (runtimeEnv && runtimeEnv[prop] !== undefined) return runtimeEnv[prop];
       if (procEnv && procEnv[prop] !== undefined) return procEnv[prop];
       return undefined;
     },
