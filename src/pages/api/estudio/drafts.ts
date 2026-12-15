@@ -13,65 +13,72 @@ export const prerender = false;
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 export const GET: APIRoute = async ({ request, locals, cookies }) => {
-  if (!isEstudioAuthorized(request, cookies)) {
-    return new Response(JSON.stringify({ ok: false, error: 'No autorizado' }), {
-      status: 401,
-      headers: JSON_HEADERS,
-    });
-  }
-
-  const env = getRuntimeEnv(locals);
-  const db = env.BENTO_DB;
-  if (!db) {
-    return new Response(JSON.stringify({ ok: false, error: 'Binding BENTO_DB no disponible en este runtime.' }), {
-      status: 500,
-      headers: JSON_HEADERS,
-    });
-  }
-
-  const url = new URL(request.url);
-  const id = url.searchParams.get('id')?.trim();
-
-  if (id) {
-    const piece = await db
-      .prepare('SELECT * FROM piezas_maestras WHERE id = ? LIMIT 1')
-      .bind(id)
-      .first();
-
-    if (!piece) {
-      return new Response(JSON.stringify({ ok: false, error: 'Borrador no encontrado' }), {
-        status: 404,
+  try {
+    if (!isEstudioAuthorized(request, cookies)) {
+      return new Response(JSON.stringify({ ok: false, error: 'No autorizado' }), {
+        status: 401,
         headers: JSON_HEADERS,
       });
     }
 
-    const hilosRes = await db
+    const env = getRuntimeEnv(locals);
+    const db = env.BENTO_DB;
+    if (!db) {
+      return new Response(JSON.stringify({ ok: false, error: 'Binding BENTO_DB no disponible en este runtime.' }), {
+        status: 500,
+        headers: JSON_HEADERS,
+      });
+    }
+
+    const url = new URL(request.url);
+    const id = url.searchParams.get('id')?.trim();
+
+    if (id) {
+      const piece = await db
+        .prepare('SELECT * FROM piezas_maestras WHERE id = ? LIMIT 1')
+        .bind(id)
+        .first();
+
+      if (!piece) {
+        return new Response(JSON.stringify({ ok: false, error: 'Borrador no encontrado' }), {
+          status: 404,
+          headers: JSON_HEADERS,
+        });
+      }
+
+      const hilosRes = await db
+        .prepare(
+          'SELECT id, pieza_id, rol, modelo_usado, marcha, contenido, creado_en FROM hilos_chat WHERE pieza_id = ? ORDER BY creado_en ASC LIMIT 80'
+        )
+        .bind(id)
+        .all();
+
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          piece,
+          messages: hilosRes.results || [],
+        }),
+        { status: 200, headers: JSON_HEADERS }
+      );
+    }
+
+    const listRes = await db
       .prepare(
-        'SELECT id, pieza_id, rol, modelo_usado, marcha, contenido, creado_en FROM hilos_chat WHERE pieza_id = ? ORDER BY creado_en ASC LIMIT 80'
+        'SELECT id, slug, coleccion, estado, titulo, subtitulo, estado_canales_json, actualizado_en, publicado_en FROM piezas_maestras ORDER BY actualizado_en DESC LIMIT 40'
       )
-      .bind(id)
       .all();
 
     return new Response(
-      JSON.stringify({
-        ok: true,
-        piece,
-        messages: hilosRes.results || [],
-      }),
+      JSON.stringify({ ok: true, drafts: listRes.results || [] }),
       { status: 200, headers: JSON_HEADERS }
     );
+  } catch (err: any) {
+    return new Response(JSON.stringify({ ok: false, error: err?.message || String(err) }), {
+      status: 500,
+      headers: JSON_HEADERS,
+    });
   }
-
-  const listRes = await db
-    .prepare(
-      'SELECT id, slug, coleccion, estado, titulo, subtitulo, estado_canales_json, actualizado_en, publicado_en FROM piezas_maestras ORDER BY actualizado_en DESC LIMIT 40'
-    )
-    .all();
-
-  return new Response(
-    JSON.stringify({ ok: true, drafts: listRes.results || [] }),
-    { status: 200, headers: JSON_HEADERS }
-  );
 };
 
 export const POST: APIRoute = async ({ request, locals, cookies }) => {
