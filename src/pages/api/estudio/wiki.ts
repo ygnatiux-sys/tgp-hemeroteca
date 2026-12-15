@@ -40,7 +40,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
 
     const url = new URL(request.url);
     const query = (url.searchParams.get('q') || '').trim();
-    const limit = Math.min(Number(url.searchParams.get('limit') || '24'), 24);
+    const limit = Math.min(Math.max(Number(url.searchParams.get('limit') || '24'), 1), 40);
     if (!query) {
       return new Response(JSON.stringify({ ok: true, query: '', searchTermEnglish: '', items: [] }), {
         status: 200,
@@ -79,7 +79,7 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       generator: 'search',
       gsrnamespace: '6',
       gsrsearch: cirrus,
-      gsrlimit: '36',
+      gsrlimit: '50',
       prop: 'imageinfo',
       iiprop: 'url|extmetadata|size|mime',
       iiurlwidth: '1600',
@@ -128,7 +128,9 @@ export const GET: APIRoute = async ({ request, cookies }) => {
       if (width >= 1600) score += 16;
       if (ratio >= 1.25 && ratio <= 2.35) score += 14;
       if (description.length > 35) score += 8;
-      if (/\b(cc0|public domain|pd|pdm)\b/i.test(license)) score += 6;
+      const isCC0 = /\b(cc0|public domain|pd|pdm)\b/i.test(license);
+      const isLandscape = ratio >= 1.15;
+      if (isCC0) score += 6;
 
       items.push({
         title: cleanTitle,
@@ -138,6 +140,8 @@ export const GET: APIRoute = async ({ request, cookies }) => {
         descriptionUrl: String(info.descriptionurl || ''),
         author,
         license,
+        isCC0,
+        isLandscape,
         description,
         width,
         height,
@@ -152,6 +156,8 @@ export const GET: APIRoute = async ({ request, cookies }) => {
         ok: true,
         query,
         searchTermEnglish,
+        englishQuery: searchTermEnglish,
+        totalFound: items.length,
         items: items.slice(0, limit).map(({ score: _s, ...rest }) => rest),
       }),
       { status: 200, headers: JSON_HEADERS }

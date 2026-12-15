@@ -56,6 +56,7 @@ interface Props {
   onRefreshEvidencias: () => Promise<void>;
   onPackReady: (pack: LocalStoryPack) => void;
   onInspectZoom: (ev: EvidenciaItem) => void;
+  onExportDocx?: () => void;
   onStatusMessage: (msg: string) => void;
 }
 
@@ -82,11 +83,17 @@ export const MesaDeLuzView: React.FC<Props> = ({
   onRefreshEvidencias,
   onPackReady,
   onInspectZoom,
+  onExportDocx,
   onStatusMessage,
 }) => {
   const [tab, setTab] = useState<'borrador' | 'wikimedia' | 'boveda'>('borrador');
   const [heroIdx, setHeroIdx] = useState(0);
+  const [heroAutoplay, setHeroAutoplay] = useState(true);
+  const [customHeroKeys, setCustomHeroKeys] = useState<string[] | null>(null);
   const [wikiQuery, setWikiQuery] = useState('');
+  const [wikiLimit, setWikiLimit] = useState<40 | 12 | 3>(12);
+  const [cardFilter, setCardFilter] = useState<'all' | 'cc0' | 'landscape'>('all');
+  const [optionsPopoverOpen, setOptionsPopoverOpen] = useState(false);
   const [wikiEnglish, setWikiEnglish] = useState('');
   const [wikiLoading, setWikiLoading] = useState(false);
   const [wikiItems, setWikiItems] = useState<WikiCandidate[]>([]);
@@ -187,7 +194,33 @@ export const MesaDeLuzView: React.FC<Props> = ({
     });
   }, [wikiItems, savedByUrl]);
 
-  const visibleCards = tab === 'borrador' ? draftCards : tab === 'wikimedia' ? wikiCards : vaultCards;
+  const rawVisibleCards = tab === 'borrador' ? draftCards : tab === 'wikimedia' ? wikiCards : vaultCards;
+
+  const visibleCards = useMemo(() => {
+    return rawVisibleCards.filter((c) => {
+      if (cardFilter === 'cc0') return /\b(cc0|public domain|pd|pdm)\b/i.test(c.licencia || '');
+      if (cardFilter === 'landscape') return (c.ancho || 0) > (c.alto || 0);
+      return true;
+    });
+  }, [rawVisibleCards, cardFilter]);
+
+  const heroCards = useMemo(() => {
+    if (customHeroKeys && customHeroKeys.length > 0) {
+      const map = new Map<string, UnifiedCard>();
+      for (const c of [...draftCards, ...wikiCards, ...vaultCards]) map.set(c.key, c);
+      const custom = customHeroKeys.map((k) => map.get(k)).filter((c): c is UnifiedCard => Boolean(c));
+      if (custom.length > 0) return custom;
+    }
+    return visibleCards;
+  }, [customHeroKeys, draftCards, wikiCards, vaultCards, visibleCards]);
+
+  useEffect(() => {
+    if (!showHero || !heroAutoplay || heroCards.length <= 1) return;
+    const id = window.setInterval(() => {
+      setHeroIdx((i) => (i + 1) % heroCards.length);
+    }, 4800);
+    return () => window.clearInterval(id);
+  }, [showHero, heroAutoplay, heroCards.length]);
 
   const selectedCards = useMemo(() => {
     const all = new Map<string, UnifiedCard>();
@@ -199,24 +232,41 @@ export const MesaDeLuzView: React.FC<Props> = ({
       .filter((c): c is UnifiedCard => Boolean(c));
   }, [selectedKeys, draftCards, wikiCards, vaultCards]);
 
-  async function runWikiSearch(e?: React.FormEvent) {
+  async function runWikiSearch(e?: React.FormEvent, overrideLimit?: 40 | 12 | 3) {
     if (e) e.preventDefault();
     const q = wikiQuery.trim();
     if (!q) return;
+    const effectiveLimit = overrideLimit ?? wikiLimit;
     setTab('wikimedia');
     setWikiLoading(true);
     setWikiEnglish('');
+    setOptionsPopoverOpen(false);
     try {
-      const res = await fetch(`/api/estudio/wiki?q=${encodeURIComponent(q)}&limit=30`);
+      const res = await fetch(`/api/estudio/wiki?q=${encodeURIComponent(q)}&limit=${effectiveLimit}`);
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'Error buscando en Wikimedia Commons');
       setWikiItems(data.items || []);
-      setWikiEnglish(data.englishQuery || '');
+      setWikiEnglish(data.englishQuery || data.searchTermEnglish || '');
+      setCustomHeroKeys(null);
+      setHeroIdx(0);
     } catch (err: any) {
       onStatusMessage(`⚠️ ${err?.message || 'Error consultando Wikimedia'}`);
     } finally {
       setWikiLoading(false);
     }
+  }
+
+  function copySelectedMarkdown() {
+    const target = selectedCards.length > 0 ? selectedCards : visibleCards.slice(0, 12);
+    if (target.length === 0) return;
+    const md = target
+      .map((c) => `![${c.titulo}](${c.fullUrl})\n*${c.titulo} — ${c.autor} (${c.licencia})*`)
+      .join('\n\n');
+    navigator.clipboard?.writeText(md).then(
+      () => onStatusMessage(`Markdown copiado (${target.length} láminas con créditos y licencias).`),
+      () => onStatusMessage('⚠️ No se pudo acceder al portapapeles.')
+    );
+    setOptionsPopoverOpen(false);
   }
 
   function toggleCard(key: string) {
@@ -410,12 +460,12 @@ export const MesaDeLuzView: React.FC<Props> = ({
             </nav>
           </div>
 
-          <form onSubmit={runWikiSearch} className="flex items-center gap-2 min-w-[240px] flex-1 max-w-md">
+          <form onSubmit={(e) => runWikiSearch(e)} className="relative flex items-center gap-2 min-w-[260px] flex-1 max-w-md">
             <input
               type="text"
               value={wikiQuery}
               onChange={(e) => setWikiQuery(e.target.value)}
-              placeholder="Buscar láminas en Wikimedia Commons (ej. Saqqara, Göbekli Tepe)..."
+              placeholder="Buscar en Wikimedia Commons (Soma-Wiki Gold)..."
               className="w-full bg-transparent border border-white/[0.10] focus:border-white/[0.28] rounded-md px-3 py-1.5 text-xs text-[#E3E3E3] placeholder-[#6E7072] outline-none transition"
             />
             <button
@@ -423,8 +473,172 @@ export const MesaDeLuzView: React.FC<Props> = ({
               disabled={wikiLoading}
               className="px-3 py-1.5 rounded-md border border-white/[0.12] hover:border-white/[0.28] text-xs text-[#E3E3E3] disabled:opacity-40 cursor-pointer transition shrink-0"
             >
-              {wikiLoading ? '...' : 'Buscar'}
+              {wikiLoading ? '...' : `Buscar (${wikiLimit})`}
             </button>
+
+            {/* Botón minimalista ( ? ) que despliega opciones de búsqueda (40 / 12 / 3 Hero WOW), filtros y widgets */}
+            <button
+              type="button"
+              onClick={() => setOptionsPopoverOpen((v) => !v)}
+              title="Opciones de búsqueda (40 / 12 / 3 Hero WOW), filtros y widgets"
+              className={`w-7 h-7 rounded-full border text-xs font-mono flex items-center justify-center shrink-0 cursor-pointer transition ${
+                optionsPopoverOpen
+                  ? 'border-[#A8C7FA]/60 text-[#A8C7FA] bg-white/[0.06]'
+                  : 'border-white/[0.12] text-[#8E918F] hover:text-white hover:border-white/[0.25]'
+              }`}
+            >
+              ?
+            </button>
+
+            {optionsPopoverOpen && (
+              <div className="absolute right-0 top-10 w-72 rounded-xl bg-[#18191C]/95 backdrop-blur-md border border-white/[0.12] shadow-2xl p-3.5 z-50 space-y-3 text-xs">
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#8E918F] mb-1.5">
+                    Modo de búsqueda Soma-Wiki Gold
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {([
+                      { n: 40 as const, label: '40 Lote' },
+                      { n: 12 as const, label: '12 Top' },
+                      { n: 3 as const, label: '3 Hero' },
+                    ]).map((opt) => (
+                      <button
+                        key={opt.n}
+                        type="button"
+                        onClick={() => {
+                          setWikiLimit(opt.n);
+                          if (wikiQuery.trim()) runWikiSearch(undefined, opt.n);
+                        }}
+                        className={`px-2 py-1.5 rounded-md border text-[11px] cursor-pointer transition ${
+                          wikiLimit === opt.n
+                            ? 'border-[#A8C7FA]/60 bg-white/[0.08] text-white font-medium'
+                            : 'border-white/[0.08] text-[#9AA0A6] hover:text-white'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-white/[0.07] pt-2.5">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#8E918F] mb-1.5">
+                    Filtro de grilla
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {([
+                      { id: 'all' as const, label: 'Todas' },
+                      { id: 'cc0' as const, label: 'Solo CC0' },
+                      { id: 'landscape' as const, label: 'Panorámicas' },
+                    ]).map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setCardFilter(f.id)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] cursor-pointer transition ${
+                          cardFilter === f.id
+                            ? 'bg-white/[0.12] text-white'
+                            : 'text-[#8E918F] hover:text-white'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-white/[0.07] pt-2.5">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#8E918F] mb-1.5">
+                    Selección rápida
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedKeys(new Set(visibleCards.slice(0, 12).map((c) => c.key)));
+                        setOptionsPopoverOpen(false);
+                      }}
+                      className="px-2.5 py-1 rounded-md border border-white/[0.08] text-[11px] text-[#C4C7C5] hover:text-white cursor-pointer"
+                    >
+                      Top 12
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedKeys(new Set(visibleCards.map((c) => c.key)));
+                        setOptionsPopoverOpen(false);
+                      }}
+                      className="px-2.5 py-1 rounded-md border border-white/[0.08] text-[11px] text-[#C4C7C5] hover:text-white cursor-pointer"
+                    >
+                      Todas
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedKeys(new Set());
+                        setOptionsPopoverOpen(false);
+                      }}
+                      className="px-2.5 py-1 rounded-md border border-white/[0.08] text-[11px] text-[#8E918F] hover:text-white cursor-pointer"
+                    >
+                      Limpiar
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-white/[0.07] pt-2.5 space-y-1">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#8E918F] mb-1">
+                    Widgets editoriales
+                  </div>
+                  {showHero && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectedCards.length > 0) {
+                          setCustomHeroKeys(selectedCards.map((c) => c.key));
+                          setHeroIdx(0);
+                          onStatusMessage(`Hero actualizado con ${selectedCards.length} láminas seleccionadas.`);
+                        } else {
+                          setCustomHeroKeys(null);
+                          onStatusMessage('Hero restaurado a la vista actual.');
+                        }
+                        setOptionsPopoverOpen(false);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-white/[0.06] text-[#E3E3E3] cursor-pointer transition"
+                    >
+                      Empujar selección al Hero monumental
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={copySelectedMarkdown}
+                    className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-white/[0.06] text-[#E3E3E3] cursor-pointer transition"
+                  >
+                    Copiar Markdown con licencias
+                  </button>
+                  {onExportDocx && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onExportDocx();
+                        setOptionsPopoverOpen(false);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-white/[0.06] text-[#E3E3E3] cursor-pointer transition"
+                    >
+                      Exportar Soma-Wiki (.DOCX)
+                    </button>
+                  )}
+                </div>
+
+                <div className="border-t border-white/[0.07] pt-2 text-[10px] text-[#747775] flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#A8C7FA]" /> R2 permanente
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#E5C158]" /> URL D1
+                  </span>
+                </div>
+              </div>
+            )}
           </form>
         </div>
 
@@ -449,9 +663,9 @@ export const MesaDeLuzView: React.FC<Props> = ({
 
         {/* Grilla editorial limpia (+ Hero monumental 82vh cuando showHero = true en Revistero Visual 2026) */}
         <div className="flex-1 overflow-y-auto pb-24">
-          {showHero && visibleCards.length > 0 && (() => {
-            const safeIdx = heroIdx % visibleCards.length;
-            const activeHero = visibleCards[safeIdx];
+          {showHero && heroCards.length > 0 && (() => {
+            const safeIdx = heroIdx % heroCards.length;
+            const activeHero = heroCards[safeIdx];
             return (
               <section className="relative w-full h-[72vh] min-h-[420px] max-h-[680px] bg-[#08090A] overflow-hidden border-b border-white/[0.06] mb-2">
                 <img
@@ -461,11 +675,11 @@ export const MesaDeLuzView: React.FC<Props> = ({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0E0F10] via-[#0E0F10]/35 to-black/20" />
 
-                {visibleCards.length > 1 && (
+                {heroCards.length > 1 && (
                   <>
                     <button
                       type="button"
-                      onClick={() => setHeroIdx((i) => (i - 1 + visibleCards.length) % visibleCards.length)}
+                      onClick={() => setHeroIdx((i) => (i - 1 + heroCards.length) % heroCards.length)}
                       aria-label="Lámina anterior"
                       className="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 text-white text-lg flex items-center justify-center cursor-pointer transition"
                     >
@@ -473,18 +687,26 @@ export const MesaDeLuzView: React.FC<Props> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setHeroIdx((i) => (i + 1) % visibleCards.length)}
+                      onClick={() => setHeroIdx((i) => (i + 1) % heroCards.length)}
                       aria-label="Lámina siguiente"
                       className="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 text-white text-lg flex items-center justify-center cursor-pointer transition"
                     >
                       ›
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroAutoplay((v) => !v)}
+                      title={heroAutoplay ? 'Pausar carrusel' : 'Reanudar carrusel'}
+                      className="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 text-[10px] font-mono text-white/80 cursor-pointer transition"
+                    >
+                      {heroAutoplay ? '⏸ Auto' : '▶ Auto'}
                     </button>
                   </>
                 )}
 
                 <div className="absolute inset-x-0 bottom-0 p-7 md:p-10 max-w-4xl">
                   <div className="font-mono text-[11px] tracking-[0.16em] uppercase text-white/70 mb-2">
-                    Acervo TGP · {String(safeIdx + 1).padStart(2, '0')} / {String(visibleCards.length).padStart(2, '0')}
+                    Acervo TGP · {String(safeIdx + 1).padStart(2, '0')} / {String(heroCards.length).padStart(2, '0')}
                   </div>
                   <h1
                     className="text-3xl md:text-5xl font-bold text-white leading-[1.08] tracking-tight"

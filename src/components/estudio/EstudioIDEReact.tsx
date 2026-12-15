@@ -986,6 +986,12 @@ export const EstudioIDEReact: React.FC = () => {
                     setZoomImageUrl(src);
                     setVista('zoom');
                   }}
+                  onExportDocx={() => {
+                    if (activePiece) {
+                      const fname = downloadPieceAsDocx(activePiece);
+                      setStatusBanner(`📄 Exportado a Word (.doc): ${fname}`);
+                    }
+                  }}
                   onStatusMessage={(msg) => setStatusBanner(msg)}
                 />
               ) : vista === 'cytoscape' ? (
