@@ -14,6 +14,12 @@ import type { HiloChatRow, MarchaModelo, PiezaMaestraRow } from '../../lib/estud
 import { downloadPieceAsDocx } from '../../lib/estudio-docx';
 import { OpenSeadragonViewer, type EvidenciaItem } from './OpenSeadragonViewer';
 import { VisualIngestModalReact } from './VisualIngestModalReact';
+import {
+  PIELES_EDITORIALES,
+  normalizePielEditorial,
+  type PielEditorialId,
+} from './pieles-config';
+import { LienzoPielEditorial } from './LienzoPielEditorial';
 
 type VistaLienzo = 'hemeroteca' | 'zoom' | 'borradores' | 'grafo' | 'revista' | 'cytoscape';
 type InspectorTab =
@@ -232,6 +238,27 @@ export const EstudioIDEReact: React.FC = () => {
     } finally {
       setLoadingDraft(false);
     }
+  }
+
+  const activePiel: PielEditorialId = useMemo(
+    () => normalizePielEditorial(activePiece?.piel_editorial),
+    [activePiece?.piel_editorial]
+  );
+
+  async function savePielEditorial(nextPiel: PielEditorialId) {
+    if (!activePiece) return;
+    setActivePiece({ ...activePiece, piel_editorial: nextPiel });
+    try {
+      const res = await fetch('/api/estudio/drafts', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: activePiece.id, piel_editorial: nextPiel }),
+      });
+      const data = await res.json();
+      if (data.ok && data.piece) {
+        setActivePiece(data.piece);
+      }
+    } catch {}
   }
 
   async function saveTitleOrCollection(titulo: string, coleccion: string) {
@@ -613,6 +640,22 @@ export const EstudioIDEReact: React.FC = () => {
                     className="bg-transparent text-sm font-medium text-white outline-none border-b border-transparent focus:border-[#A8C7FA]/50 truncate min-w-[140px] flex-1 max-w-md"
                   />
                   <select
+                    aria-label="Piel Editorial"
+                    value={activePiel}
+                    onChange={(e) => {
+                      savePielEditorial(e.target.value as PielEditorialId);
+                      if (vista !== 'hemeroteca') setVista('hemeroteca');
+                    }}
+                    title="Piel Editorial del lienzo (7 estilos modernos)"
+                    className="bg-[#1E1F20] border border-[#A8C7FA]/25 rounded-full px-2.5 py-1 text-[11px] text-[#E3E3E3] outline-none cursor-pointer max-w-[185px] truncate"
+                  >
+                    {PIELES_EDITORIALES.map((p) => (
+                      <option key={p.id} value={p.id} className="bg-[#1E1F20] text-[#E3E3E3]">
+                        {p.nombre}
+                      </option>
+                    ))}
+                  </select>
+                  <select
                     value={activePiece.coleccion}
                     onChange={(e) => {
                       const nextCol = e.target.value;
@@ -743,102 +786,23 @@ export const EstudioIDEReact: React.FC = () => {
                   className="w-full h-full border-0 bg-[#131314]"
                 />
               ) : (
-                <div className="flex-1 overflow-y-auto px-8 py-8 select-text">
-                  {loadingDraft ? (
-                    <div className="text-xs text-[#9AA0A6]">Cargando pieza maestra desde D1...</div>
-                  ) : activePiece ? (
-                    <article className="max-w-3xl mx-auto space-y-6">
-                      {parsedFrontmatter?.heroImage && (
-                        <figure className="relative group rounded-2xl overflow-hidden border border-white/[0.08] bg-black">
-                          <img
-                            src={parsedFrontmatter.heroImage}
-                            alt={activePiece.titulo}
-                            className="w-full max-h-[380px] object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setZoomImageUrl(parsedFrontmatter.heroImage);
-                              setVista('zoom');
-                            }}
-                            className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-black/75 hover:bg-black text-[11px] text-[#A8C7FA] border border-white/15 cursor-pointer opacity-90 group-hover:opacity-100 transition"
-                          >
-                            Zoom OpenSeadragon ↗
-                          </button>
-                        </figure>
-                      )}
-
-                      <div className="space-y-2 border-b border-white/[0.08] pb-5">
-                        <div className="flex items-center gap-2 text-[11px] font-mono text-[#A8C7FA] uppercase tracking-wider">
-                          <span>{activePiece.coleccion}</span>
-                          <span className="text-[#9AA0A6]">·</span>
-                          <span className="text-[#9AA0A6]">{activePiece.estado}</span>
-                        </div>
-                        <h1
-                          className="text-3xl sm:text-4xl font-bold text-white leading-tight"
-                          style={{ fontFamily: "'Newsreader', 'Fraunces', serif" }}
-                        >
-                          {activePiece.titulo}
-                        </h1>
-                        {activePiece.subtitulo && (
-                          <p className="text-base text-[#C4C7C5]">{activePiece.subtitulo}</p>
-                        )}
-                      </div>
-
-                      <div
-                        className="prose prose-invert prose-stone max-w-none text-[#E3E3E3] leading-relaxed"
-                        dangerouslySetInnerHTML={{ __html: renderedPreviewHtml }}
-                      />
-
-                      {(parsedAparato?.anclajeEspacioTemporal?.periodo ||
-                        parsedAparato?.etimologias?.length > 0 ||
-                        parsedAparato?.fuentes?.length > 0) && (
-                        <section className="mt-8 pt-6 border-t border-white/[0.08] space-y-4">
-                          <div className="text-[11px] font-mono uppercase tracking-wider text-[#A8C7FA]">
-                            Aparato Crítico Verificado
-                          </div>
-                          {parsedAparato?.anclajeEspacioTemporal?.periodo && (
-                            <div className="p-3.5 rounded-xl bg-[#1E1F20] border border-white/[0.06] text-xs text-[#E3E3E3] flex flex-wrap gap-3">
-                              <span>
-                                <strong>Período:</strong> {parsedAparato.anclajeEspacioTemporal.periodo}
-                              </span>
-                              {parsedAparato.anclajeEspacioTemporal.datacion && (
-                                <span>
-                                  · <strong>Datación:</strong> {parsedAparato.anclajeEspacioTemporal.datacion}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                          {parsedAparato?.etimologias?.length > 0 && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                              {parsedAparato.etimologias.map((et: any, i: number) => (
-                                <div key={i} className="p-3 rounded-xl bg-[#1E1F20] border border-white/[0.06] text-xs space-y-1">
-                                  <div className="font-medium text-white">
-                                    {et.termino}{' '}
-                                    <span className="text-[#9AA0A6] font-normal">({et.lenguaOrigen})</span>
-                                  </div>
-                                  <div className="font-mono text-[11px] text-[#A8C7FA]">{et.raices}</div>
-                                  <div className="text-[#C4C7C5]">{et.sentidoEnTexto}</div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {parsedAparato?.fuentes?.length > 0 && (
-                            <ul className="space-y-1.5 text-xs text-[#C4C7C5]">
-                              {parsedAparato.fuentes.map((f: any, i: number) => (
-                                <li key={i} className="p-2.5 rounded-xl bg-[#1E1F20] border border-white/[0.06]">
-                                  <strong className="text-white">{f.autor}</strong> ({f.anio || 's/f'}).{' '}
-                                  <em>{f.obra}</em>
-                                  {f.editorial ? `, ${f.editorial}` : ''}.
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </section>
-                      )}
-                    </article>
-                  ) : null}
-                </div>
+                loadingDraft ? (
+                  <div className="flex-1 flex items-center justify-center text-xs text-[#9AA0A6]">
+                    Cargando pieza maestra desde D1...
+                  </div>
+                ) : activePiece ? (
+                  <LienzoPielEditorial
+                    piece={activePiece}
+                    piel={activePiel}
+                    frontmatter={parsedFrontmatter}
+                    aparato={parsedAparato}
+                    renderedHtml={renderedPreviewHtml}
+                    onOpenZoom={(url) => {
+                      setZoomImageUrl(url);
+                      setVista('zoom');
+                    }}
+                  />
+                ) : null
               )}
 
               {/* INSPECTOR TÉCNICO DESLIZABLE CON RADIX TABS */}

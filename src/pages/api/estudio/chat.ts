@@ -25,6 +25,9 @@ Dominio público R2: https://storage.thegreatpuzzleproject.com/
 Voz oficial por defecto para guiones RSS: Google Cloud TTS es-ES-Studio-F (speakingRate 0.96, pitch -1.0, voseo rioplatense).
 
 CUANDO EL USUARIO USE UN COMANDO SLASH (/estructurar, /seo, /audio, /remotion, /veo) o pida explícitamente actualizar el borrador:
+- Si usa **/estructurar**: redactá cuerpo_markdown siguiendo la arquitectura TGP de 7 pasos (apertura por anomalía material, anclaje histórico, tesis de fricción, desglose estratigráfico, tensión historiográfica, puente humano, cierre filosófico) con subtítulos ##, y completá aparato_critico_json con { anclajeEspacioTemporal: { periodo, datacion, lugares: [{ nombre, coordenadas: [lat, lng], wikidataId }] }, etimologias: [{ termino, lenguaOrigen, raices, sentidoEnTexto }], fuentes: [{ autor, anio, obra, editorial, notaVerificacion }] }.
+- Si usa **/seo**: derivá frontmatter_json (incluyendo bentoHub: { era, rangoAnios, ejeTematico, prioridadVisual }, readingTimeMin, syncKeystatic) y schema_jsonld (@graph con @type "ScholarlyArticle", inLanguage "es-AR", author Xavier Benítez, publisher The Great Puzzle Project, image ImageObject, temporalCoverage, spatialCoverage con sameAs de Wikidata, about: DefinedTerm[] desde etimologias y citation[] desde fuentes) sin inventar datos.
+
 Devolvé un JSON válido con esta forma exacta:
 {
   "respuesta": "Tu respuesta clara al autor explicando qué actualizaste en la pieza maestra",
