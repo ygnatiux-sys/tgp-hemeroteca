@@ -79,7 +79,6 @@ export default defineConfig({
           '/outro_cinematic.wav',
           // Páginas con export const prerender = true → archivos HTML estáticos
           '/hemeroteca/*',
-          '/ensayos-cinematicos/*',
         ],
       },
     }

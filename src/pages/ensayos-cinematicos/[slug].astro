@@ -7,15 +7,8 @@
  */
 import { getCollection } from 'astro:content';
 
-export const prerender = true;
+export const prerender = false;
 
-export async function getStaticPaths() {
-  const ensayos = await getCollection('ensayosCinematicos').catch(() => []);
-  return ensayos.map((entry) => ({
-    params: { slug: entry.id.replace(/\/index$/, '') },
-  }));
-}
-
-const slug = Astro.params.slug as string;
-return Astro.redirect(`/hemeroteca/${slug}/`);
+const slug = String(Astro.params.slug || '').replace(/\/+$/, '');
+return Astro.redirect(`/hemeroteca/${slug}/`, 301);
 ---

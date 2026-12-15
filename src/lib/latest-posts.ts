@@ -6,6 +6,7 @@ import {
   formatCategory,
   formatDate,
   resolveEssayImage,
+  sanitizeImageUrl,
   isValidImageSrc,
 } from './content-filter';
 
@@ -90,7 +91,7 @@ export async function getLatestPostsChronological(isProd = import.meta.env.PROD)
     const data = item.data as any;
     if (isProd && data.draft === true) continue;
 
-    const canonicalPath = `/ensayos-cinematicos/${slug}`;
+    const canonicalPath = `/hemeroteca/${slug}`;
     if (seenPaths.has(canonicalPath)) continue;
     seenPaths.add(canonicalPath);
 
@@ -126,6 +127,7 @@ export async function getLatestPostsChronological(isProd = import.meta.env.PROD)
       .replace(/\s+/g, ' ')
       .trim();
 
+    const resolvedCover = sanitizeImageUrl(coverCandidate);
     items.push({
       slug,
       title: String(data.title || slug),
@@ -136,7 +138,7 @@ export async function getLatestPostsChronological(isProd = import.meta.env.PROD)
       dateIso: iso,
       dateFormatted: formatDate(iso),
       timestamp: ts,
-      image: isValidImageSrc(coverCandidate) ? coverCandidate : '/images/favicon.TGP.webp',
+      image: resolvedCover && isValidImageSrc(resolvedCover) ? resolvedCover : '/images/favicon.TGP.webp',
     });
   }
 
