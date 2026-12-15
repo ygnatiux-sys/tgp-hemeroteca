@@ -1,8 +1,81 @@
 import type { APIRoute } from 'astro';
+import { getRuntimeEnv } from '../lib/estudio-core';
 
-export const prerender = true;
+export const prerender = false;
 
-export const GET: APIRoute = async () => {
+function escapeXml(s: string): string {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+export const GET: APIRoute = async ({ locals }) => {
+  let dynamicItemsXml = '';
+
+  try {
+    const env = getRuntimeEnv(locals);
+    const db = env.BENTO_DB;
+    if (db) {
+      const res = await db
+        .prepare(
+          `SELECT id, slug, coleccion, titulo, subtitulo, cuerpo_markdown, frontmatter_json, bloque_audio_rss_json, publicado_en
+           FROM piezas_maestras
+           WHERE bloque_audio_rss_json LIKE '%"r2AudioUrl":"https://%'
+           ORDER BY COALESCE(publicado_en, actualizado_en) DESC
+           LIMIT 30`
+        )
+        .all();
+
+      const rows = (res.results || []) as any[];
+      dynamicItemsXml = rows
+        .map((row, idx) => {
+          let audio: any = {};
+          let fm: any = {};
+          try {
+            audio = JSON.parse(row.bloque_audio_rss_json || '{}');
+          } catch {}
+          try {
+            fm = JSON.parse(row.frontmatter_json || '{}');
+          } catch {}
+
+          const meta = audio?.rssMetadata || {};
+          if (!meta.r2AudioUrl) return '';
+          const epNum = rows.length - idx + 1;
+          const title = escapeXml(meta.tituloEpisodio || row.titulo || 'Episodio TGP');
+          const link = `https://thegreatpuzzleproject.com/hemeroteca/${encodeURIComponent(row.slug)}/`;
+          const pubDate = new Date(row.publicado_en || Date.now()).toUTCString();
+          const desc = escapeXml(row.subtitulo || fm.subtitle || String(row.cuerpo_markdown || '').slice(0, 260));
+          const cover = escapeXml(fm.heroImage || 'https://storage.thegreatpuzzleproject.com/enigmas-rss/portada-enigmas.jpg');
+          const length = Number(meta.tamanoBytes) || 512000;
+          const duration = Number(meta.duracionSegundos) || 120;
+
+          return `
+    <item>
+      <title>${title}</title>
+      <itunes:title>${title}</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>${epNum}</itunes:episode>
+      <itunes:season>1</itunes:season>
+      <pubDate>${pubDate}</pubDate>
+      <link>${link}</link>
+      <guid isPermaLink="true">${link}</guid>
+      <description>${desc}</description>
+      <enclosure url="${escapeXml(meta.r2AudioUrl)}" length="${length}" type="${escapeXml(meta.mimeType || 'audio/mpeg')}" />
+      <itunes:image href="${cover}" />
+      <itunes:duration>${duration}</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>`;
+        })
+        .filter(Boolean)
+        .join('\n');
+    }
+  } catch {
+    // Si D1 no responde momentáneamente, servimos el episodio fundacional intacto
+  }
+
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"
   xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
@@ -28,8 +101,8 @@ export const GET: APIRoute = async () => {
     <itunes:category text="History" />
     <itunes:category text="Science" />
     <itunes:explicit>false</itunes:explicit>
-
-    <!-- Episodio 1: Newgrange -->
+${dynamicItemsXml}
+    <!-- Episodio 1 Fundacional: Newgrange -->
     <item>
       <title>Newgrange y el solsticio de invierno: el corredor neolítico de Irlanda</title>
       <itunes:title>Newgrange y el solsticio de invierno: el corredor neolítico de Irlanda</itunes:title>
@@ -53,7 +126,7 @@ export const GET: APIRoute = async () => {
     status: 200,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      'Cache-Control': 'public, max-age=600, s-maxage=3600',
     },
   });
 };

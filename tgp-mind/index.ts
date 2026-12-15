@@ -58,8 +58,10 @@ if (ROLE === 'all' || ROLE === 'gchat' || ROLE === 'chat') {
 if (ROLE === 'all' || ROLE === 'core' || ROLE === 'cognitive') {
   const { cognitiveRoutes } = await import('./src/routes/cognitive.routes.js');
   const { pickerRoutes } = await import('./src/routes/picker.routes.js');
+  const { estudioRoutes } = await import('./src/routes/estudio.routes.js');
   app.route('/', cognitiveRoutes);
   app.route('/', pickerRoutes);
+  app.route('/', estudioRoutes);
 }
 if (ROLE === 'all' || ROLE === 'twilio') {
   const { twilioRoutes } = await import('./src/routes/twilio.routes.js');

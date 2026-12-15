@@ -26,6 +26,47 @@
   let inspectorError: string | null = null;
   let visualDrawerOpen = false;
   let ctaModalOpen = false;
+  let selectedCanales: Record<string, boolean> = {
+    webAstro: true,
+    rssAudio: false,
+    remotion: false,
+    veoFlow: false,
+    keystaticRespaldo: true,
+  };
+  let producing = false;
+  let produceReport: any = null;
+
+  async function runProductionFanOut() {
+    if (!activePiece || producing) return;
+    const canales = Object.entries(selectedCanales)
+      .filter(([, on]) => on)
+      .map(([k]) => k);
+    if (!canales.length) return;
+
+    producing = true;
+    produceReport = null;
+    try {
+      const res = await fetch('/api/estudio/producir', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pieza_id: activePiece.id,
+          canales,
+          force: false,
+        }),
+      });
+      const data = await res.json();
+      produceReport = data;
+      if (data.ok && data.piece) {
+        activePiece = data.piece;
+        await loadDraftList();
+      }
+    } catch (err: any) {
+      produceReport = { ok: false, error: err?.message || 'Fallo al despachar a Cloud Run' };
+    } finally {
+      producing = false;
+    }
+  }
 
   // Estado D1 (piezas_maestras + hilos_chat)
   let drafts: Partial<PiezaMaestraRow>[] = [];
@@ -844,32 +885,61 @@
     onInsertMarkdown={handleInsertVisualMarkdown}
   />
 
-  <!-- MODAL CTA "CREAR / PRODUCIR" (TABLERO DE CANALES — CONEXIÓN CLOUD RUN EN FASE 3) -->
+  <!-- MODAL CTA "CREAR / PRODUCIR" (FAN-OUT CLOUD RUN EN PARALELO) -->
   {#if ctaModalOpen && activePiece}
     <div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-md rounded-2xl bg-[#1E1F20] border border-white/10 p-5 space-y-4 shadow-2xl">
+      <div class="w-full max-w-lg rounded-2xl bg-[#1E1F20] border border-white/10 p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between">
           <div>
-            <div class="text-[10px] font-mono uppercase tracking-wider text-[#A8C7FA]">Despacho Multicanal (Fase 3)</div>
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#A8C7FA]">Despacho Multicanal · Cloud Run</div>
             <h3 class="text-base font-medium text-white mt-0.5">Crear / Producir desde D1</h3>
           </div>
           <button type="button" on:click={() => (ctaModalOpen = false)} class="text-[#9AA0A6] hover:text-white cursor-pointer">✕</button>
         </div>
 
         <p class="text-xs text-[#9AA0A6] leading-relaxed">
-          Pieza maestra <code class="text-[#E3E3E3]">{activePiece.id}</code>. En Fase 3 este botón enviará únicamente este ID a Cloud Run (`POST /api/estudio/producir`) para procesar solo los canales pendientes:
+          Envía únicamente <code class="text-[#E3E3E3]">{activePiece.id}</code> a Cloud Run (<code class="text-[#A8C7FA]">/api/estudio/producir</code>). Los canales ya producidos se omiten automáticamente para cuidar tus créditos.
         </p>
 
         <div class="space-y-2 text-xs">
-          {#each Object.entries(parsedCanales) as [canal, info]}
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#131314] border border-white/[0.06]">
-              <span class="font-mono text-[#E3E3E3]">{canal}</span>
-              <span class="px-2 py-0.5 rounded-full bg-[#282A2C] text-[10px] text-[#A8C7FA]">
-                {(info as any)?.estado || 'pendiente'}
+          {#each [
+            { id: 'webAstro', label: 'Web Astro (Hemeroteca / Alternative)' },
+            { id: 'keystaticRespaldo', label: 'Respaldo marginal Keystatic' },
+            { id: 'rssAudio', label: 'Audio Podcast RSS (es-ES-Studio-F -> R2)' },
+            { id: 'remotion', label: 'Manifiesto Video Remotion 9:16 (R2)' },
+            { id: 'veoFlow', label: 'Storyboard Documental Veo / Flow (R2)' }
+          ] as ch}
+            <label class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#131314] border border-white/[0.06] cursor-pointer hover:border-white/15 transition">
+              <span class="flex items-center gap-2.5">
+                <input type="checkbox" bind:checked={selectedCanales[ch.id]} class="accent-[#A8C7FA]" />
+                <span class="text-[#E3E3E3]">{ch.label}</span>
               </span>
-            </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#282A2C] font-mono text-[10px] text-[#A8C7FA]">
+                {parsedCanales?.[ch.id]?.estado || 'pendiente'}
+              </span>
+            </label>
           {/each}
         </div>
+
+        {#if produceReport}
+          <div class="p-3 rounded-xl text-xs border {produceReport.ok ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200' : 'bg-red-950/30 border-red-500/30 text-red-200'} space-y-1.5">
+            <div class="font-medium">{produceReport.ok ? '✅ Producción ejecutada en Cloud Run' : `⚠️ ${produceReport.error || 'Error'}`}</div>
+            {#if produceReport.results}
+              {#each Object.entries(produceReport.results) as [k, r]}
+                <div class="font-mono text-[11px] flex items-center justify-between gap-2">
+                  <span>{k}: {(r as any)?.skipped ? 'omitido (ya listo)' : (r as any)?.ok ? 'OK' : (r as any)?.error}</span>
+                  {#if (r as any)?.directUrl}
+                    <a href={(r as any).directUrl} target="_blank" class="text-[#A8C7FA] underline">Abrir ↗</a>
+                  {:else if (r as any)?.r2AudioUrl}
+                    <a href={(r as any).r2AudioUrl} target="_blank" class="text-[#A8C7FA] underline">MP3 ↗</a>
+                  {:else if (r as any)?.manifestUrl}
+                    <a href={(r as any).manifestUrl} target="_blank" class="text-[#A8C7FA] underline">JSON ↗</a>
+                  {/if}
+                </div>
+              {/each}
+            {/if}
+          </div>
+        {/if}
 
         <div class="flex justify-end gap-2 pt-2">
           <button
@@ -877,7 +947,15 @@
             on:click={() => (ctaModalOpen = false)}
             class="px-4 py-1.5 rounded-full bg-[#282A2C] text-xs text-[#E3E3E3] hover:bg-[#33363A] cursor-pointer"
           >
-            Volver al borrador
+            Cerrar
+          </button>
+          <button
+            type="button"
+            disabled={producing}
+            on:click={runProductionFanOut}
+            class="px-5 py-1.5 rounded-full bg-[#A8C7FA] hover:bg-[#C2E7FF] text-[#041E49] text-xs font-semibold cursor-pointer transition disabled:opacity-50"
+          >
+            {producing ? 'Produciendo en Cloud Run...' : 'Ejecutar Fan-Out'}
           </button>
         </div>
       </div>
