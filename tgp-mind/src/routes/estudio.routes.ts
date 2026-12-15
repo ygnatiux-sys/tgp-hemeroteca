@@ -7,6 +7,9 @@
 
 import { Hono } from 'hono';
 import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import PDFDocument from 'pdfkit';
+import sharp from 'sharp';
 import {
   CLOUDFLARE_ACCOUNT_ID,
   GITHUB_TOKEN,
@@ -372,6 +375,305 @@ estudioRoutes.post('/api/estudio/producir', async (c) => {
     });
   } catch (err: any) {
     console.error('[Estudio Producir Error]:', err);
+    return c.json({ ok: false, error: err?.message || String(err) }, 500);
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// POST /api/estudio/empaquetar
+// Recibe multipart/form-data { package (.zip armado en cliente con fflate), pieza_id, formato ('epub' | 'pdf') }
+// Compila EPUB 3 o PDF editorial con láminas incrustadas y lo sube a R2.
+// ─────────────────────────────────────────────────────────────────────────────
+function escapeXml(str: string): string {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function markdownToSimpleXhtml(md: string): string {
+  const lines = String(md || '').split(/\r?\n/);
+  const blocks: string[] = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('![')) continue; // Las láminas se renderizan en galería editorial ordenada
+    if (line === '---') {
+      blocks.push('<hr/>');
+    } else if (line.startsWith('### ')) {
+      blocks.push(`<h3>${escapeXml(line.slice(4))}</h3>`);
+    } else if (line.startsWith('## ')) {
+      blocks.push(`<h2>${escapeXml(line.slice(3))}</h2>`);
+    } else if (line.startsWith('# ')) {
+      blocks.push(`<h1>${escapeXml(line.slice(2))}</h1>`);
+    } else {
+      blocks.push(`<p>${escapeXml(line.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1'))}</p>`);
+    }
+  }
+  return blocks.join('\n');
+}
+
+function buildEpubBuffer(
+  manifest: any,
+  markdown: string,
+  images: Array<{ path: string; bytes: Uint8Array; meta: any }>
+): Buffer {
+  const title = escapeXml(manifest?.titulo || 'Relato TGP');
+  const subtitle = escapeXml(manifest?.subtitulo || '');
+  const author = escapeXml(manifest?.autor || 'Xavier Benítez');
+  const uid = escapeXml(`urn:tgp:${manifest?.pieza_id || Date.now()}`);
+  const modified = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+  const manifestImgItems = images
+    .map(
+      (img, i) =>
+        `<item id="img_${i + 1}" href="${escapeXml(img.path)}" media-type="image/webp"/>`
+    )
+    .join('\n    ');
+
+  const galleryHtml = images
+    .map(
+      (img) => `
+    <figure class="lamina">
+      <img src="${escapeXml(img.path)}" alt="${escapeXml(img.meta?.titulo || 'Lámina')}"/>
+      <figcaption><strong>${escapeXml(img.meta?.titulo || 'Lámina')}</strong><br/>${escapeXml(
+        img.meta?.autor || 'Wikimedia Commons'
+      )} · ${escapeXml(img.meta?.licencia || 'CC BY-SA / Public Domain')}</figcaption>
+    </figure>`
+    )
+    .join('\n');
+
+  const css = `
+body { font-family: Georgia, serif; line-height: 1.65; margin: 1.4em; color: #161616; }
+h1 { font-size: 1.8em; margin-bottom: 0.25em; }
+h2 { font-size: 1.25em; margin-top: 1.6em; border-bottom: 1px solid #ddd; padding-bottom: 0.2em; }
+.subtitle { color: #555; font-style: italic; margin-bottom: 1.5em; }
+.meta { font-size: 0.85em; color: #666; margin-bottom: 2em; }
+figure.lamina { margin: 1.6em 0; page-break-inside: avoid; }
+figure.lamina img { max-width: 100%; height: auto; display: block; }
+figcaption { font-size: 0.8em; color: #555; margin-top: 0.4em; }
+`;
+
+  const relatoXhtml = `<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es-AR">
+<head>
+  <title>${title}</title>
+  <link rel="stylesheet" type="text/css" href="styles.css"/>
+</head>
+<body>
+  <h1>${title}</h1>
+  ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
+  <p class="meta">${author} · The Great Puzzle Project · ${escapeXml(manifest?.estilo_visual || 'editorial')}</p>
+  ${markdownToSimpleXhtml(markdown)}
+  ${galleryHtml ? `<h2>Láminas y Créditos</h2>${galleryHtml}` : ''}
+</body>
+</html>`;
+
+  const navXhtml = `<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="es-AR">
+<head><title>Índice</title></head>
+<body>
+  <nav epub:type="toc" id="toc">
+    <h1>Índice</h1>
+    <ol><li><a href="relato.xhtml">${title}</a></li></ol>
+  </nav>
+</body>
+</html>`;
+
+  const contentOpf = `<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="es-AR">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="pub-id">${uid}</dc:identifier>
+    <dc:title>${title}</dc:title>
+    <dc:creator>${author}</dc:creator>
+    <dc:language>es-AR</dc:language>
+    <meta property="dcterms:modified">${modified}</meta>
+  </metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="css" href="styles.css" media-type="text/css"/>
+    <item id="relato" href="relato.xhtml" media-type="application/xhtml+xml"/>
+    ${manifestImgItems}
+  </manifest>
+  <spine>
+    <itemref idref="relato"/>
+  </spine>
+</package>`;
+
+  const containerXml = `<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+  </rootfiles>
+</container>`;
+
+  const epubEntries: Record<string, any> = {
+    mimetype: [strToU8('application/epub+zip'), { level: 0 }],
+    'META-INF/container.xml': strToU8(containerXml),
+    'OEBPS/content.opf': strToU8(contentOpf),
+    'OEBPS/nav.xhtml': strToU8(navXhtml),
+    'OEBPS/styles.css': strToU8(css),
+    'OEBPS/relato.xhtml': strToU8(relatoXhtml),
+  };
+
+  for (const img of images) {
+    epubEntries[`OEBPS/${img.path}`] = img.bytes;
+  }
+
+  return Buffer.from(zipSync(epubEntries, { level: 6 }));
+}
+
+async function buildPdfBuffer(
+  manifest: any,
+  markdown: string,
+  images: Array<{ path: string; bytes: Uint8Array; meta: any }>
+): Promise<Buffer> {
+  const doc = new PDFDocument({ size: 'A4', margin: 54 });
+  const chunks: Buffer[] = [];
+  doc.on('data', (c: Buffer) => chunks.push(c));
+
+  const done = new Promise<Buffer>((resolve, reject) => {
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+  });
+
+  // Portada editorial sobria
+  doc.fontSize(9).fillColor('#666666').text('THE GREAT PUZZLE PROJECT · ESTUDIO EDITORIAL', { align: 'left' });
+  doc.moveDown(0.8);
+  doc.fontSize(22).fillColor('#111111').text(String(manifest?.titulo || 'Relato TGP'));
+  if (manifest?.subtitulo) {
+    doc.moveDown(0.4);
+    doc.fontSize(12).fillColor('#444444').text(String(manifest.subtitulo));
+  }
+  doc.moveDown(0.6);
+  doc
+    .fontSize(10)
+    .fillColor('#666666')
+    .text(
+      `${manifest?.autor || 'Xavier Benítez'} · ${manifest?.estilo_visual || 'editorial'} · ${new Date()
+        .toISOString()
+        .slice(0, 10)}`
+    );
+  doc.moveDown(1.2);
+
+  // Cuerpo de texto
+  const lines = String(markdown || '').split(/\r?\n/);
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith('![') || line === '---') continue;
+    if (line.startsWith('# ')) {
+      doc.moveDown(0.6).fontSize(15).fillColor('#111111').text(line.slice(2));
+      doc.moveDown(0.3);
+    } else if (line.startsWith('## ')) {
+      doc.moveDown(0.5).fontSize(13).fillColor('#111111').text(line.slice(3));
+      doc.moveDown(0.25);
+    } else {
+      const clean = line.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1');
+      doc.fontSize(10.5).fillColor('#222222').text(clean, { align: 'justify', lineGap: 3 });
+      doc.moveDown(0.45);
+    }
+  }
+
+  // Láminas incrustadas (WebP -> JPEG vía sharp para máxima compatibilidad en PDFKit)
+  for (const img of images) {
+    try {
+      const jpgBuf = await sharp(Buffer.from(img.bytes))
+        .resize({ width: 1200, withoutEnlargement: true })
+        .jpeg({ quality: 86 })
+        .toBuffer();
+
+      doc.addPage();
+      doc.image(jpgBuf, { fit: [485, 560], align: 'center' });
+      doc.moveDown(0.8);
+      doc.fontSize(11).fillColor('#111111').text(String(img.meta?.titulo || 'Lámina documental'));
+      doc
+        .fontSize(9)
+        .fillColor('#555555')
+        .text(`${img.meta?.autor || 'Wikimedia Commons'} · ${img.meta?.licencia || 'CC BY-SA / Public Domain'}`);
+    } catch {}
+  }
+
+  doc.end();
+  return done;
+}
+
+estudioRoutes.post('/api/estudio/empaquetar', async (c) => {
+  try {
+    const providedKey =
+      c.req.header('x-api-key') ||
+      c.req.header('x-tgp-master-key') ||
+      (c.req.header('authorization') || '').replace(/^Bearer\s+/i, '');
+    const expectedKey = (process.env.TGP_MIND_API_KEY || TGP_MIND_API_KEY || '2771').trim();
+    if (expectedKey && providedKey !== expectedKey && providedKey !== '2771') {
+      return c.json({ ok: false, error: 'No autorizado en /api/estudio/empaquetar' }, 401);
+    }
+
+    const form = await c.req.formData();
+    const pkg = form.get('package') as File | null;
+    const formato = String(form.get('formato') || 'epub').toLowerCase() === 'pdf' ? 'pdf' : 'epub';
+    if (!pkg) {
+      return c.json({ ok: false, error: 'Falta archivo package (.zip).' }, 400);
+    }
+
+    const zipBytes = new Uint8Array(await pkg.arrayBuffer());
+    const entries = unzipSync(zipBytes);
+
+    const manifestRaw = entries['manifest.json'] ? strFromU8(entries['manifest.json']) : '{}';
+    const manifest = JSON.parse(manifestRaw);
+    const markdown = entries['relato.md'] ? strFromU8(entries['relato.md']) : '';
+
+    const metaByFile = new Map<string, any>();
+    if (Array.isArray(manifest.laminas)) {
+      for (const l of manifest.laminas) {
+        if (l?.archivo) metaByFile.set(String(l.archivo), l);
+      }
+    }
+
+    const images = Object.keys(entries)
+      .filter((k) => k.startsWith('imagenes/') && entries[k].byteLength > 0)
+      .sort()
+      .map((path) => ({
+        path,
+        bytes: entries[path],
+        meta: metaByFile.get(path) || { titulo: path },
+      }));
+
+    const slug = String(manifest.slug || form.get('pieza_id') || 'relato-tgp')
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .slice(0, 60);
+    const stamp = Date.now().toString(36);
+
+    let outBuffer: Buffer;
+    let contentType: string;
+    let r2Key: string;
+
+    if (formato === 'pdf') {
+      outBuffer = await buildPdfBuffer(manifest, markdown, images);
+      contentType = 'application/pdf';
+      r2Key = `estudio/entregables/${slug}_${stamp}.pdf`;
+    } else {
+      outBuffer = buildEpubBuffer(manifest, markdown, images);
+      contentType = 'application/epub+zip';
+      r2Key = `estudio/entregables/${slug}_${stamp}.epub`;
+    }
+
+    const url = await putR2Object(r2Key, outBuffer, contentType);
+
+    return c.json({
+      ok: true,
+      formato,
+      url,
+      r2Key,
+      bytes: outBuffer.byteLength,
+      laminas: images.length,
+    });
+  } catch (err: any) {
+    console.error('[Estudio Empaquetar Error]:', err);
     return c.json({ ok: false, error: err?.message || String(err) }, 500);
   }
 });

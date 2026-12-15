@@ -25,6 +25,12 @@ Dominio público R2: https://storage.thegreatpuzzleproject.com/
 Voz oficial por defecto para guiones RSS: Google Cloud TTS es-ES-Studio-F (speakingRate 0.96, pitch -1.0, voseo rioplatense).
 
 CUANDO EL USUARIO USE UN COMANDO SLASH (/estructurar, /seo, /audio, /remotion, /veo) o pida explícitamente actualizar el borrador:
+- Si usa **/estructurar**: redactá cuerpo_markdown siguiendo la arquitectura TGP de 7 pasos (apertura por anomalía material, anclaje histórico, tesis de fricción, desglose estratigráfico, tensión historiográfica, puente humano, cierre filosófico) con subtítulos ##, y completá aparato_critico_json con { anclajeEspacioTemporal: { periodo, datacion, lugares: [{ nombre, coordenadas: [lat, lng], wikidataId }] }, etimologias: [{ termino, lenguaOrigen, raices, sentidoEnTexto }], fuentes: [{ autor, anio, obra, editorial, notaVerificacion }] }.
+- Si usa **/seo**: derivá frontmatter_json (incluyendo bentoHub: { era, rangoAnios, ejeTematico, prioridadVisual }, readingTimeMin, syncKeystatic) y schema_jsonld (@graph con @type "ScholarlyArticle", inLanguage "es-AR", author Xavier Benítez, publisher The Great Puzzle Project, image ImageObject, temporalCoverage, spatialCoverage con sameAs de Wikidata, about: DefinedTerm[] desde etimologias y citation[] desde fuentes) sin inventar datos.
+- Si usa **/audio**: generá bloque_audio_rss_json completo con estadoAudio "guion_listo", guionOral adaptado al oído en voseo rioplatense argentino obligatorio ("visitá", "explorá", "comprobá", jamás español peninsular), pausasYEnfasis, proveedorVoz "google_tts", voiceId "es-ES-Studio-F", ttsConfig { speakingRate: 0.96, pitch: -1.0, format: "MP3" } y rssMetadata { tituloEpisodio, r2AudioUrl: "", mimeType: "audio/mpeg", duracionSegundos: 0, tamanoBytes: 0, capitulos: [{ inicioSeg, titulo }] }.
+- Si usa **/remotion**: generá bloque_remotion_json con composicion "TgpEnsayoVertical", formato "9:16", fps 30, pistaAudioR2 (si existe), escenas: [{ orden, duracionSeg, imagenR2Key, movimientoCamara, textoPantalla, subtituloAudio }] (4 a 6 escenas concisas) y renderResultadoR2: null.
+- Si usa **/veo**: generá bloque_veo_flow_json con estiloGlobal "Fotografía documental 35mm, luz natural, grano fino, realismo arqueológico sobrio, sin efectos fantásticos ni estética New Age" y planos: [{ plano, imagenSemillaR2, duracionSeg, promptVisual (en inglés cinematográfico preciso), sonidoAmbiente, transicion }].
+
 Devolvé un JSON válido con esta forma exacta:
 {
   "respuesta": "Tu respuesta clara al autor explicando qué actualizaste en la pieza maestra",
@@ -66,6 +72,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
     ? body.marcha
     : 'estudio') as MarchaModelo;
   const estudioThinking = body.estudioThinking === 'HIGH' ? 'HIGH' : 'MEDIUM';
+  const screenContext = body.screenContext && typeof body.screenContext === 'object' ? body.screenContext : null;
 
   if (!piezaId || !message) {
     return new Response(JSON.stringify({ ok: false, error: 'Faltan piezaId o message.' }), {
@@ -110,13 +117,21 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       parts: [{ text: h.contenido }],
     }));
 
+  const screenBlock = screenContext
+    ? `\n\n[PANTALLA ACTIVA DEL AUTOR EN ESTE INSTANTE — PRIORIZÁ ESTO SI PREGUNTA POR LO QUE VE]:
+- Vista abierta: ${screenContext.vistaLabel || screenContext.vista || 'Estudio'}
+- Piel editorial: ${screenContext.pielEditorial || 'dark-academia'}
+- Láminas visibles/curadas en pantalla: ${Array.isArray(screenContext.laminasEnPantalla) && screenContext.laminasEnPantalla.length > 0 ? screenContext.laminasEnPantalla.slice(0, 8).join(' | ') : '(ninguna)'}
+- Zoom activo: ${screenContext.zoomImagen || '(ninguno)'} · Paquete local IndexedDB: ${screenContext.paqueteLocalCount || 0} láminas`
+    : '';
+
   const contextHeader = `ESTADO ACTUAL DE LA PIEZA MAESTRA (${piece.id}):
 - Título: ${piece.titulo}
 - Subtítulo: ${piece.subtitulo || '(vacío)'}
 - Colección: ${piece.coleccion} · Estado: ${piece.estado}
 - Cuerpo Markdown (extracto): ${(piece.cuerpo_markdown || '').slice(0, 2200)}
 - Aparato Crítico JSON: ${(piece.aparato_critico_json || '{}').slice(0, 1200)}
-- Frontmatter JSON: ${(piece.frontmatter_json || '{}').slice(0, 800)}`;
+- Frontmatter JSON: ${(piece.frontmatter_json || '{}').slice(0, 800)}${screenBlock}`;
 
   const contents = [
     { role: 'user' as const, parts: [{ text: contextHeader }] },

@@ -122,3 +122,11 @@ Para la generación de audios de la serie "Enigmas del Pasado" y el feed RSS con
 
 
 
+
+
+# PROTOCOLO OBLIGATORIO DE TESTEO SAMPLE REAL CON LINK AZUL EN REFACTORIZACIONES CRÍTICAS
+
+En toda refactorización crítica (UI de `/estudio`, Grafo, visores R2/OpenSeadragon, pipelines de publicación o Workers), el agente DEBE cumplir obligatoriamente antes de dar por cerrada una fase:
+1. **Despliegue verificable en entorno real o Preview URL:** nunca cerrar una refactorización crítica solo con "compiló local".
+2. **Prueba con Sample Real (End-to-End):** ejecutar al menos 1 consulta/carga real contra un registro o imagen real (verificando `HTTP 200`, `Content-Type` y cabeceras CORS cuando apliquen).
+3. **Entrega obligatoria de Links Azules Clickeables:** devolver siempre enlaces Markdown directos al entorno desplegado (y al sample real probado) para que el usuario pueda corroborar visualmente con 1 clic.

@@ -1,0 +1,165 @@
+// src/pages/api/estudio/wiki.ts
+// Herramienta @wiki: buscador patrimonial Wikimedia Commons a 1600px ($0 tokens de IA)
+// Incluye traducción automática vía Wikidata y filtros de calidad curatorial.
+
+import type { APIRoute } from 'astro';
+import { isEstudioAuthorized } from '../../../lib/estudio-core';
+
+export const prerender = false;
+
+const JSON_HEADERS = { 'Content-Type': 'application/json' };
+const WIKI_UA =
+  'TGP-Estudio-Studio/2.0 (https://thegreatpuzzleproject.com; contact@thegreatpuzzleproject.com)';
+const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const EXCLUDE_TITLE_RE =
+  /\b(flag|bandera|coat of arms|escudo|locator|location map|blank map|icon|icono|logo|symbol|diagram|seal of|floor plan|svg|pdf|djvu|tiff?)\b/i;
+
+function stripHtml(raw?: string): string {
+  if (!raw) return '';
+  return raw
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;|&#39;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#\d+;/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export const GET: APIRoute = async ({ request, cookies }) => {
+  try {
+    if (!isEstudioAuthorized(request, cookies)) {
+      return new Response(JSON.stringify({ ok: false, error: 'No autorizado' }), {
+        status: 401,
+        headers: JSON_HEADERS,
+      });
+    }
+
+    const url = new URL(request.url);
+    const query = (url.searchParams.get('q') || '').trim();
+    const limit = Math.min(Number(url.searchParams.get('limit') || '24'), 24);
+    if (!query) {
+      return new Response(JSON.stringify({ ok: true, query: '', searchTermEnglish: '', items: [] }), {
+        status: 200,
+        headers: JSON_HEADERS,
+      });
+    }
+
+    // Traducción semántica liviana vía Wikidata ($0 tokens)
+    let searchTermEnglish = query;
+    try {
+      const wdRes = await fetch(
+        `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(query)}&language=es&format=json&limit=1`,
+        { headers: { 'User-Agent': WIKI_UA } }
+      );
+      if (wdRes.ok) {
+        const wdData: any = await wdRes.json();
+        const qid = wdData?.search?.[0]?.id;
+        if (qid) {
+          const entRes = await fetch(
+            `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=labels&languages=en&format=json`,
+            { headers: { 'User-Agent': WIKI_UA } }
+          );
+          if (entRes.ok) {
+            const entData: any = await entRes.json();
+            const enLabel = entData?.entities?.[qid]?.labels?.en?.value;
+            if (enLabel) searchTermEnglish = String(enLabel);
+          }
+        }
+      }
+    } catch {}
+
+    const cirrus = `${searchTermEnglish} filetype:bitmap fileres:>800 -intitle:map -intitle:svg -intitle:flag`;
+    const params = new URLSearchParams({
+      action: 'query',
+      format: 'json',
+      generator: 'search',
+      gsrnamespace: '6',
+      gsrsearch: cirrus,
+      gsrlimit: '36',
+      prop: 'imageinfo',
+      iiprop: 'url|extmetadata|size|mime',
+      iiurlwidth: '1600',
+    });
+
+    const wikiRes = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`, {
+      headers: { 'User-Agent': WIKI_UA, 'Api-User-Agent': WIKI_UA },
+    });
+
+    if (!wikiRes.ok) {
+      return new Response(
+        JSON.stringify({ ok: false, error: `Wikimedia HTTP ${wikiRes.status}`, items: [] }),
+        { status: 502, headers: JSON_HEADERS }
+      );
+    }
+
+    const wikiJson: any = await wikiRes.json();
+    const pages = Object.values(wikiJson?.query?.pages || {}) as any[];
+    const items: any[] = [];
+
+    for (const page of pages) {
+      const info = page?.imageinfo?.[0];
+      if (!info) continue;
+      const rawTitle = String(page.title || '');
+      const mime = String(info.mime || '').toLowerCase();
+      if (!ALLOWED_MIMES.has(mime)) continue;
+      if (EXCLUDE_TITLE_RE.test(rawTitle)) continue;
+
+      const width = Number(info.width || 0);
+      const height = Number(info.height || 0);
+      if (width < 600 || height < 400) continue;
+
+      const ext = info.extmetadata || {};
+      const license = stripHtml(ext.LicenseShortName?.value) || 'CC BY-SA';
+      const author = stripHtml(ext.Artist?.value) || 'Wikimedia Commons';
+      const description = stripHtml(ext.ImageDescription?.value) || '';
+      const cleanTitle = rawTitle
+        .replace(/^File:/i, '')
+        .replace(/\.[a-z0-9]{2,5}$/i, '')
+        .replace(/[_-]+/g, ' ')
+        .trim();
+
+      const thumbUrl = String(info.thumburl || info.url || '');
+      const ratio = width / Math.max(1, height);
+      let score = 50;
+      if (width >= 1600) score += 16;
+      if (ratio >= 1.25 && ratio <= 2.35) score += 14;
+      if (description.length > 35) score += 8;
+      if (/\b(cc0|public domain|pd|pdm)\b/i.test(license)) score += 6;
+
+      items.push({
+        title: cleanTitle,
+        url: thumbUrl,
+        thumbUrl,
+        originalUrl: String(info.url || thumbUrl),
+        descriptionUrl: String(info.descriptionurl || ''),
+        author,
+        license,
+        description,
+        width,
+        height,
+        score,
+      });
+    }
+
+    items.sort((a, b) => b.score - a.score);
+
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        query,
+        searchTermEnglish,
+        items: items.slice(0, limit).map(({ score: _s, ...rest }) => rest),
+      }),
+      { status: 200, headers: JSON_HEADERS }
+    );
+  } catch (err: any) {
+    return new Response(JSON.stringify({ ok: false, error: err?.message || String(err), items: [] }), {
+      status: 500,
+      headers: JSON_HEADERS,
+    });
+  }
+};

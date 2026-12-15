@@ -4,7 +4,8 @@
 // Protegida por Cloudflare Zero Trust (cf-access-authenticated-user-email) o PIN maestro (2771).
 
 import '../styles/global.css';
-import EstudioIDE from '../components/estudio/EstudioIDE.svelte';
+import { ClientRouter } from 'astro:transitions';
+import EstudioIDEReact from '../components/estudio/EstudioIDEReact';
 import {
   AUTHORIZED_ESTUDIO_EMAILS,
   ESTUDIO_MASTER_PIN,
@@ -50,11 +51,12 @@ if (!isDev) {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..900&family=Geist:wght@300..700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap"
       rel="stylesheet"
     />
+    <ClientRouter />
   </head>
-  <body class="h-screen w-screen overflow-hidden bg-[#131314] text-[#E3E3E3] antialiased">
-    <EstudioIDE client:only="svelte" />
+  <body class="h-screen w-screen overflow-hidden bg-[#131314] text-[#E3E3E3] antialiased" style="font-family: 'Inter', 'Geist', system-ui, sans-serif;">
+    <EstudioIDEReact client:only="react" />
   </body>
 </html>

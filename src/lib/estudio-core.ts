@@ -36,6 +36,7 @@ export interface PiezaMaestraRow {
   bloque_remotion_json: string | null;
   bloque_veo_flow_json: string | null;
   estado_canales_json: string;
+  piel_editorial?: string;
   actualizado_en: string;
   publicado_en: string | null;
 }
@@ -215,6 +216,7 @@ export function buildInitialPiece(params: {
     bloque_remotion_json: JSON.stringify(bloqueRemotion, null, 2),
     bloque_veo_flow_json: JSON.stringify(bloqueVeoFlow, null, 2),
     estado_canales_json: JSON.stringify(estadoCanales, null, 2),
+    piel_editorial: 'dark-academia',
   };
 }
 
