@@ -972,6 +972,25 @@ export const EstudioIDEReact: React.FC = () => {
                   evidencias={evidencias}
                   localPack={localPack}
                   showHero={vista === 'revistero2026'}
+                  pieceTitle={activePiece?.titulo || ''}
+                  pieceMarkdown={activePiece?.cuerpo_markdown || ''}
+                  onSaveMarkdown={async (nextMd) => {
+                    if (!activePiece) return;
+                    setActivePiece({ ...activePiece, cuerpo_markdown: nextMd });
+                    await fetch('/api/estudio/drafts', {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ id: activePiece.id, cuerpo_markdown: nextMd }),
+                    });
+                    setStatusBanner('Tramo Bento guardado en D1.');
+                  }}
+                  onPolishSegment={(idx, text) => {
+                    setCopilotOpen(true);
+                    setMarcha('borrador');
+                    setChatInput(
+                      `Pulí y mejorá con claridad editorial (manteniendo máximo 2 párrafos) el Tramo ${idx + 1} de mi borrador:\n\n${text}`
+                    );
+                  }}
                   onRefreshEvidencias={() => loadEvidencias(activePiece?.id)}
                   onPackReady={(pack) => {
                     setLocalPack(pack);
@@ -1222,40 +1241,72 @@ export const EstudioIDEReact: React.FC = () => {
                       Descargar {packResult.formato} desde R2 →
                     </a>
                   ) : (
-                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <div className="inline-flex rounded-md border border-white/[0.10] overflow-hidden text-[11px]">
+                    <div className="space-y-2.5 pt-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setPackFormat('epub')}
-                          className={`px-2.5 py-1 cursor-pointer transition ${
-                            packFormat === 'epub'
-                              ? 'bg-white/[0.12] text-white font-medium'
-                              : 'text-[#8E918F] hover:text-white'
-                          }`}
+                          onClick={() => {
+                            if (vista !== 'revista' && vista !== 'revistero2026') setVista('revista');
+                            setTimeout(() => {
+                              document
+                                .getElementById('tgp-bento-relato-section')
+                                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 80);
+                            if (!activePiece?.cuerpo_markdown || activePiece.cuerpo_markdown.trim().length < 60) {
+                              setChatInput(
+                                '/estructurar Armá el relato/guion en tramos cortos de máximo 2 párrafos para las láminas seleccionadas antes de exportar a EPUB/PDF.'
+                              );
+                            }
+                          }}
+                          className="px-2.5 py-1 rounded-md border border-[#A8C7FA]/40 bg-[#A8C7FA]/10 text-[#A8C7FA] hover:bg-[#A8C7FA]/20 text-[11px] font-medium cursor-pointer transition"
                         >
-                          EPUB
+                          1. Ver / Armar relato antes
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setPackFormat('pdf')}
-                          className={`px-2.5 py-1 border-l border-white/[0.10] cursor-pointer transition ${
-                            packFormat === 'pdf'
-                              ? 'bg-white/[0.12] text-white font-medium'
-                              : 'text-[#8E918F] hover:text-white'
-                          }`}
+                        <a
+                          href="/keystatic"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded-md border border-white/[0.10] text-[#9AA0A6] hover:text-white text-[11px] transition"
                         >
-                          PDF
-                        </button>
+                          Seguir en Keystatic →
+                        </a>
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={dispatchingPack}
-                        onClick={dispatchLocalPackToCloudRun}
-                        className="px-3 py-1.5 rounded-md bg-[#E3E3E3] hover:bg-white text-[#0E0F10] text-xs font-medium disabled:opacity-50 cursor-pointer transition"
-                      >
-                        {dispatchingPack ? 'Empaquetando...' : `Confirmar y enviar ${packFormat.toUpperCase()}`}
-                      </button>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="inline-flex rounded-md border border-white/[0.10] overflow-hidden text-[11px]">
+                          <button
+                            type="button"
+                            onClick={() => setPackFormat('epub')}
+                            className={`px-2.5 py-1 cursor-pointer transition ${
+                              packFormat === 'epub'
+                                ? 'bg-white/[0.12] text-white font-medium'
+                                : 'text-[#8E918F] hover:text-white'
+                            }`}
+                          >
+                            EPUB
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPackFormat('pdf')}
+                            className={`px-2.5 py-1 border-l border-white/[0.10] cursor-pointer transition ${
+                              packFormat === 'pdf'
+                                ? 'bg-white/[0.12] text-white font-medium'
+                                : 'text-[#8E918F] hover:text-white'
+                            }`}
+                          >
+                            PDF
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={dispatchingPack}
+                          onClick={dispatchLocalPackToCloudRun}
+                          className="px-3 py-1.5 rounded-md bg-[#E3E3E3] hover:bg-white text-[#0E0F10] text-xs font-medium disabled:opacity-50 cursor-pointer transition"
+                        >
+                          {dispatchingPack ? 'Empaquetando...' : `2. Enviar ${packFormat.toUpperCase()}`}
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>

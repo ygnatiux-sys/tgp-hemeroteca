@@ -16,6 +16,7 @@ import PolvoDorado from "../../components/PolvoDorado.astro";
 import RelatedReading from "../../components/RelatedReading.astro";
 import ExploreMore from "../../components/ExploreMore.astro";
 import InteriorHero from "../../components/InteriorHero.astro";
+import AbanicoCartasAutores, { type AbanicoCard } from "../../components/AbanicoCartasAutores.astro";
 import {
   resolveEssayImage,
   resolveAllPostGalleryImages,
@@ -379,6 +380,19 @@ const { gradientClass: heroGradientClass, strokeClass: heroStrokeClass } = recom
   doc.metallicGradient || doc.gradientVariant || null
 );
 const heroTitleClass = `text-[clamp(2.25rem,5vw,4.5rem)] font-cinzel font-extrabold tracking-tight leading-[1.05] ${heroGradientClass} ${heroStrokeClass} text-center mx-auto`;
+
+// Abanico de Cartas editorial para ensayos nacidos de un racimo del Grafo TGP
+let abanicoAutores: AbanicoCard[] = [];
+if (typeof doc.notasInvestigador === "string" && doc.notasInvestigador.trim().startsWith("{")) {
+  try {
+    const parsedNotes = JSON.parse(doc.notasInvestigador);
+    if (Array.isArray(parsedNotes?.abanicoAutores)) {
+      abanicoAutores = parsedNotes.abanicoAutores
+        .filter((c: any) => c && typeof c.image === "string" && c.image.startsWith("http"))
+        .slice(0, 4);
+    }
+  } catch {}
+}
 ---
 
 <Layout
@@ -485,6 +499,11 @@ const heroTitleClass = `text-[clamp(2.25rem,5vw,4.5rem)] font-cinzel font-extrab
         class="pointer-events-none absolute inset-0 opacity-15"
         style="background: radial-gradient(circle at 50% 20%, var(--theme-accent) 0%, transparent 70%); mix-blend-mode: screen;"
       />
+    )}
+
+    {/* Abanico de Cartas de Autores (si el ensayo proviene de un racimo del Grafo TGP) */}
+    {abanicoAutores.length >= 2 && (
+      <AbanicoCartasAutores cards={abanicoAutores} />
     )}
 
     {/* ═══ GRID DE LECTURA (Expandible en Cinemático / 3 Columnas en Doc) ═══ */}

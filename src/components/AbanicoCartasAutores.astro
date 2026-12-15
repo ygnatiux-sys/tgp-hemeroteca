@@ -1,0 +1,149 @@
+---
+// src/components/AbanicoCartasAutores.astro
+// Mazo abierto en abanico de cartas editoriales para ensayos nacidos de un racimo del Grafo TGP.
+// 0 KB de JS en cliente · Estética archivo oscuro 2027.
+
+export interface AbanicoCard {
+  label: string;
+  epoch?: string;
+  image: string;
+}
+
+interface Props {
+  cards: AbanicoCard[];
+  eyebrow?: string;
+}
+
+const { cards = [], eyebrow = 'Racimo Historiográfico · Autores en Diálogo' } = Astro.props;
+const visible = cards.slice(0, 4);
+const angles =
+  visible.length === 2
+    ? [-5, 5]
+    : visible.length === 3
+      ? [-8, 0, 8]
+      : [-10, -3.5, 3.5, 10];
+const offsetsY =
+  visible.length === 2
+    ? [6, 6]
+    : visible.length === 3
+      ? [14, 0, 14]
+      : [18, 2, 2, 18];
+---
+
+{visible.length >= 2 && (
+  <section class="tgp-abanico-wrap" aria-label="Autores implicados en el racimo">
+    <div class="tgp-abanico-eyebrow">{eyebrow}</div>
+    <div class="tgp-abanico-deck">
+      {visible.map((card, i) => (
+        <figure
+          class="tgp-abanico-card"
+          style={`--rot:${angles[i] ?? 0}deg; --ty:${offsetsY[i] ?? 0}px; --z:${i + 1};`}
+        >
+          <div class="tgp-abanico-media">
+            <img src={card.image} alt={card.label} loading="eager" decoding="async" />
+          </div>
+          <figcaption class="tgp-abanico-cap">
+            <span class="tgp-abanico-name">{card.label}</span>
+            {card.epoch && <span class="tgp-abanico-epoch">{card.epoch}</span>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .tgp-abanico-wrap {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto 3.25rem;
+    padding: 0 1.25rem;
+    text-align: center;
+  }
+
+  .tgp-abanico-eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(227, 227, 227, 0.55);
+    margin-bottom: 1.5rem;
+  }
+
+  .tgp-abanico-deck {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 1rem 0 1.5rem;
+  }
+
+  .tgp-abanico-card {
+    position: relative;
+    width: 172px;
+    margin: 0 -20px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #141517;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 22px 45px rgba(0, 0, 0, 0.65);
+    transform: translateY(var(--ty)) rotate(var(--rot));
+    z-index: var(--z);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.35s ease;
+    cursor: default;
+  }
+
+  .tgp-abanico-card:hover {
+    transform: translateY(-14px) rotate(0deg) scale(1.06);
+    z-index: 20;
+    border-color: rgba(168, 199, 250, 0.55);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.85);
+  }
+
+  .tgp-abanico-media {
+    aspect-ratio: 3 / 4;
+    background: #0b0c0e;
+    overflow: hidden;
+  }
+
+  .tgp-abanico-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.04) saturate(0.88);
+  }
+
+  .tgp-abanico-cap {
+    padding: 0.6rem 0.65rem 0.7rem;
+    text-align: left;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: linear-gradient(180deg, #16171a 0%, #111214 100%);
+  }
+
+  .tgp-abanico-name {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #e8eaed;
+    line-height: 1.25;
+  }
+
+  .tgp-abanico-epoch {
+    display: block;
+    margin-top: 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    color: rgba(196, 199, 197, 0.65);
+  }
+
+  @media (max-width: 640px) {
+    .tgp-abanico-deck {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .tgp-abanico-card {
+      width: 44%;
+      margin: 0;
+      transform: none;
+    }
+  }
+</style>

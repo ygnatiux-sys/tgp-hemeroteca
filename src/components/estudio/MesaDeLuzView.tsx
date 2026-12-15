@@ -53,6 +53,10 @@ interface Props {
   evidencias: EvidenciaItem[];
   localPack: LocalStoryPack | null;
   showHero?: boolean;
+  pieceTitle?: string;
+  pieceMarkdown?: string;
+  onSaveMarkdown?: (nextMarkdown: string) => Promise<void>;
+  onPolishSegment?: (segmentIndex: number, segmentText: string) => void;
   onRefreshEvidencias: () => Promise<void>;
   onPackReady: (pack: LocalStoryPack) => void;
   onInspectZoom: (ev: EvidenciaItem) => void;
@@ -80,6 +84,10 @@ export const MesaDeLuzView: React.FC<Props> = ({
   evidencias,
   localPack,
   showHero = false,
+  pieceTitle = '',
+  pieceMarkdown = '',
+  onSaveMarkdown,
+  onPolishSegment,
   onRefreshEvidencias,
   onPackReady,
   onInspectZoom,
@@ -87,6 +95,41 @@ export const MesaDeLuzView: React.FC<Props> = ({
   onStatusMessage,
 }) => {
   const [tab, setTab] = useState<'borrador' | 'wikimedia' | 'boveda'>('borrador');
+  const [focusBentoMode, setFocusBentoMode] = useState(false);
+  const [bentoSegments, setBentoSegments] = useState<string[]>([]);
+  const [savingBento, setSavingBento] = useState(false);
+
+  // Agrupar el relato en tramos de máximo 2 párrafos para lectura/edición Bento clara
+  useEffect(() => {
+    const paragraphs = String(pieceMarkdown || '')
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const grouped: string[] = [];
+    for (let i = 0; i < paragraphs.length; i += 2) {
+      grouped.push(paragraphs.slice(i, i + 2).join('\n\n'));
+    }
+    setBentoSegments(grouped);
+  }, [pieceMarkdown, piezaId]);
+
+  async function persistBentoSegments(nextSegments: string[]) {
+    setBentoSegments(nextSegments);
+    if (!onSaveMarkdown) return;
+    setSavingBento(true);
+    try {
+      await onSaveMarkdown(nextSegments.map((s) => s.trim()).filter(Boolean).join('\n\n'));
+    } finally {
+      setSavingBento(false);
+    }
+  }
+
+  function moveBentoSegment(idx: number, dir: -1 | 1) {
+    const target = idx + dir;
+    if (target < 0 || target >= bentoSegments.length) return;
+    const next = [...bentoSegments];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    persistBentoSegments(next);
+  }
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroAutoplay, setHeroAutoplay] = useState(true);
   const [customHeroKeys, setCustomHeroKeys] = useState<string[] | null>(null);
@@ -730,7 +773,7 @@ export const MesaDeLuzView: React.FC<Props> = ({
           })()}
 
           <div className="p-5">
-          {visibleCards.length === 0 ? (
+          {!focusBentoMode && (visibleCards.length === 0 ? (
             <div className="h-full min-h-[260px] flex flex-col items-center justify-center text-center max-w-md mx-auto">
               <p className="text-sm text-[#C4C7C5]">
                 {tab === 'borrador'
@@ -849,6 +892,96 @@ export const MesaDeLuzView: React.FC<Props> = ({
                 );
               })}
             </div>
+          ))}
+
+          {/* SECUENCIA BENTO EDITORIAL DEL RELATO (Google Sans / Inter Thin grande · Máx. 2 párrafos por tramo) */}
+          {(bentoSegments.length > 0 || localPack) && (
+            <section
+              id="tgp-bento-relato-section"
+              className="mt-8 pt-6 border-t border-white/[0.07] space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E918F]">
+                    Guion / Relato en Tramos · Máximo 2 párrafos por bloque
+                  </div>
+                  {pieceTitle && (
+                    <h3 className="text-base font-light text-white mt-0.5">{pieceTitle}</h3>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  {savingBento && <span className="font-mono text-[10px] text-[#A8C7FA]">Guardando en D1...</span>}
+                  <button
+                    type="button"
+                    onClick={() => setFocusBentoMode((v) => !v)}
+                    className="px-2.5 py-1 rounded-full border border-white/[0.10] text-[11px] text-[#C4C7C5] hover:text-white cursor-pointer transition"
+                  >
+                    {focusBentoMode ? 'Mostrar grilla' : 'Foco de lectura'}
+                  </button>
+                </div>
+              </div>
+
+              {bentoSegments.length === 0 ? (
+                <div className="rounded-xl bg-[#141517] border border-white/[0.07] p-6 text-sm font-light text-[#9AA0A6]">
+                  Todavía no hay texto redactado para estas láminas. Tocá <strong className="text-white font-normal">Armar relato</strong> en el Copiloto derecho para generar la secuencia antes de exportar a EPUB/PDF.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {bentoSegments.map((seg, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl bg-[#141517] border border-white/[0.08] hover:border-white/[0.16] p-6 flex flex-col gap-3 transition"
+                    >
+                      <div className="flex items-center justify-between text-[10px] font-mono text-[#747775]">
+                        <span>TRAMO {String(idx + 1).padStart(2, '0')}</span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => moveBentoSegment(idx, -1)}
+                            disabled={idx === 0}
+                            title="Subir tramo"
+                            className="px-1.5 py-0.5 rounded hover:bg-white/[0.06] text-[#9AA0A6] hover:text-white disabled:opacity-25 cursor-pointer"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveBentoSegment(idx, 1)}
+                            disabled={idx === bentoSegments.length - 1}
+                            title="Bajar tramo"
+                            className="px-1.5 py-0.5 rounded hover:bg-white/[0.06] text-[#9AA0A6] hover:text-white disabled:opacity-25 cursor-pointer"
+                          >
+                            ↓
+                          </button>
+                          {onPolishSegment && (
+                            <button
+                              type="button"
+                              onClick={() => onPolishSegment(idx, seg)}
+                              className="px-2 py-0.5 rounded-full border border-white/[0.10] text-[#A8C7FA] hover:bg-white/[0.06] cursor-pointer transition"
+                            >
+                              ✦ Pulir tramo
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <textarea
+                        value={seg}
+                        onChange={(e) => {
+                          const next = [...bentoSegments];
+                          next[idx] = e.target.value;
+                          setBentoSegments(next);
+                        }}
+                        onBlur={() => persistBentoSegments(bentoSegments)}
+                        rows={Math.max(4, Math.min(10, Math.ceil(seg.length / 68)))}
+                        style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
+                        className="w-full bg-transparent text-[18px] md:text-[20px] font-light leading-[1.65] tracking-[-0.01em] text-[#E8EAED] outline-none resize-y"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           )}
           </div>
         </div>
