@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import { marked } from 'marked';
   import type { HiloChatRow, MarchaModelo, PiezaMaestraRow } from '../../lib/estudio-core';
+  import VisualIngestDrawer from './VisualIngestDrawer.svelte';
 
   type VistaLienzo = 'hemeroteca' | 'borradores' | 'grafo' | 'revista' | 'cytoscape';
   type InspectorTab =
@@ -21,6 +22,9 @@
   let margenPx: 0 | 14 | 24 = 14;
   let inspectorOpen = false;
   let inspectorTab: InspectorTab = 'frontmatter_json';
+  let inspectorDraftText = '';
+  let inspectorError: string | null = null;
+  let visualDrawerOpen = false;
   let ctaModalOpen = false;
 
   // Estado D1 (piezas_maestras + hilos_chat)
@@ -40,8 +44,8 @@
   let feedEl: HTMLDivElement;
 
   const AT_COMMANDS = [
-    { token: '@visual ', label: '@visual', desc: 'Ingerir imagen (Local / Drive / Fotos / Wikimedia -> R2 + D1) [Fase 2]' },
-    { token: '@archivo ', label: '@archivo', desc: 'Consultar Hemeroteca, Turso (1.514 libros) y notas D1 [Fase 2]' },
+    { token: '@visual', label: '@visual', desc: 'Ingerir imagen (Local / Drive / Fotos / Wikimedia -> R2 + D1)' },
+    { token: '@archivo ', label: '@archivo', desc: 'Consultar Biblioteca Turso (1.514 libros) y notas/nodos D1' },
   ];
 
   const SLASH_COMMANDS = [
@@ -87,6 +91,22 @@
     ? String(marked.parse(activePiece.cuerpo_markdown))
     : '';
 
+  $: parsedFrontmatter = (() => {
+    try {
+      return JSON.parse(activePiece?.frontmatter_json || '{}');
+    } catch {
+      return {};
+    }
+  })();
+
+  $: parsedAparato = (() => {
+    try {
+      return JSON.parse(activePiece?.aparato_critico_json || '{}');
+    } catch {
+      return {};
+    }
+  })();
+
   $: parsedCanales = (() => {
     try {
       return JSON.parse(activePiece?.estado_canales_json || '{}');
@@ -95,11 +115,60 @@
     }
   })();
 
+  $: if (activePiece && inspectorOpen) {
+    inspectorDraftText = activePiece[inspectorTab] || '{}';
+    inspectorError = null;
+  }
+
   function applyAutocomplete(token: string) {
+    if (token === '@visual') {
+      chatInput = chatInput.replace(/@[a-z]*$/i, '').trim();
+      visualDrawerOpen = true;
+      return;
+    }
     if (autocompleteMode === 'at') {
       chatInput = chatInput.replace(/@[a-z]*$/i, token);
     } else if (autocompleteMode === 'slash') {
       chatInput = token;
+    }
+  }
+
+  async function saveInspectorBlock() {
+    if (!activePiece) return;
+    inspectorError = null;
+    try {
+      const parsed = JSON.parse(inspectorDraftText);
+      const res = await fetch('/api/estudio/drafts', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: activePiece.id,
+          [inspectorTab]: parsed,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Error guardando bloque JSON');
+      activePiece = data.piece;
+      statusBanner = `✅ Bloque ${inspectorTab} guardado en D1.`;
+    } catch (err: any) {
+      inspectorError = `JSON inválido o error de guardado: ${err?.message || err}`;
+    }
+  }
+
+  async function handleInsertVisualMarkdown(ev: any) {
+    if (!activePiece) return;
+    const snippet = `\n\n![${ev.alt_text || 'Evidencia visual'}](${ev.url_publica})\n*${ev.caption_editorial || ev.atribucion || 'Archivo TGP'}*\n`;
+    const newMd = (activePiece.cuerpo_markdown || '') + snippet;
+    const res = await fetch('/api/estudio/drafts', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: activePiece.id, cuerpo_markdown: newMd }),
+    });
+    const data = await res.json();
+    if (data.ok && data.piece) {
+      activePiece = data.piece;
+      visualDrawerOpen = false;
+      statusBanner = `✅ Evidencia ${ev.id} insertada en el ensayo.`;
     }
   }
 
@@ -194,6 +263,12 @@
       return;
     }
 
+    if (text === '@visual') {
+      chatInput = '';
+      visualDrawerOpen = true;
+      return;
+    }
+
     if (!activePiece) {
       await createNewDraft();
     }
@@ -202,6 +277,29 @@
     chatInput = '';
     sendingChat = true;
     statusBanner = null;
+
+    // Si incluye @archivo <consulta>, primero buscamos citas reales en Turso (1.514 libros) + D1
+    let enrichedMessage = text;
+    const archivoMatch = text.match(/@archivo\s+(.+)/i);
+    if (archivoMatch && archivoMatch[1]) {
+      try {
+        const q = archivoMatch[1].trim();
+        const aRes = await fetch(`/api/estudio/archivo?q=${encodeURIComponent(q)}`);
+        const aData = await aRes.json();
+        if (aData.ok) {
+          const hits = (aData.tursoHits || [])
+            .map((h: any, idx: number) => `[TURSO ${idx + 1}] ${h.autor} — "${h.titulo}": ${h.extracto}`)
+            .join('\n');
+          const nodos = (aData.d1Nodos || [])
+            .map((n: any) => `[GRAFO D1] ${n.label} (${n.epoch || ''}): ${n.summary || ''}`)
+            .join('\n');
+          if (hits || nodos) {
+            enrichedMessage = `${text}\n\n[RESULTADOS REALES DE @archivo PARA "${q}"]:\n${hits}\n${nodos}`;
+            statusBanner = `📚 @archivo recuperó ${(aData.tursoHits || []).length} citas Turso + ${(aData.d1Nodos || []).length} nodos del Grafo.`;
+          }
+        }
+      } catch {}
+    }
 
     const optimistic: HiloChatRow = {
       id: `tmp_${Date.now()}`,
@@ -221,7 +319,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           piezaId: activePiece.id,
-          message: text,
+          message: enrichedMessage,
           marcha,
           estudioThinking,
         }),
@@ -459,6 +557,16 @@
               <div class="text-xs text-[#9AA0A6]">Cargando pieza maestra desde D1...</div>
             {:else if activePiece}
               <article class="max-w-3xl mx-auto space-y-6">
+                {#if parsedFrontmatter?.heroImage}
+                  <figure class="rounded-2xl overflow-hidden border border-white/[0.08] bg-black">
+                    <img
+                      src={parsedFrontmatter.heroImage}
+                      alt={activePiece.titulo}
+                      class="w-full max-h-[380px] object-cover"
+                    />
+                  </figure>
+                {/if}
+
                 <div class="space-y-2 border-b border-white/[0.08] pb-5">
                   <div class="flex items-center gap-2 text-[11px] font-mono text-[#A8C7FA] uppercase tracking-wider">
                     <span>{activePiece.coleccion}</span>
@@ -476,6 +584,41 @@
                 <div class="prose prose-invert prose-stone max-w-none text-[#E3E3E3] leading-relaxed">
                   {@html renderedPreviewHtml}
                 </div>
+
+                <!-- APARATO CRÍTICO VIVO (Anclaje · Etimologías · Fuentes) -->
+                {#if parsedAparato?.anclajeEspacioTemporal?.periodo || (parsedAparato?.etimologias?.length > 0) || (parsedAparato?.fuentes?.length > 0)}
+                  <section class="mt-8 pt-6 border-t border-white/[0.08] space-y-4">
+                    <div class="text-[11px] font-mono uppercase tracking-wider text-[#A8C7FA]">Aparato Crítico Verificado</div>
+                    {#if parsedAparato?.anclajeEspacioTemporal?.periodo}
+                      <div class="p-3.5 rounded-xl bg-[#1E1F20] border border-white/[0.06] text-xs text-[#E3E3E3] flex flex-wrap gap-3">
+                        <span><strong>Período:</strong> {parsedAparato.anclajeEspacioTemporal.periodo}</span>
+                        {#if parsedAparato.anclajeEspacioTemporal.datacion}
+                          <span>· <strong>Datación:</strong> {parsedAparato.anclajeEspacioTemporal.datacion}</span>
+                        {/if}
+                      </div>
+                    {/if}
+                    {#if parsedAparato?.etimologias?.length > 0}
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {#each parsedAparato.etimologias as et}
+                          <div class="p-3 rounded-xl bg-[#1E1F20] border border-white/[0.06] text-xs space-y-1">
+                            <div class="font-medium text-white">{et.termino} <span class="text-[#9AA0A6] font-normal">({et.lenguaOrigen})</span></div>
+                            <div class="font-mono text-[11px] text-[#A8C7FA]">{et.raices}</div>
+                            <div class="text-[#C4C7C5]">{et.sentidoEnTexto}</div>
+                          </div>
+                        {/each}
+                      </div>
+                    {/if}
+                    {#if parsedAparato?.fuentes?.length > 0}
+                      <ul class="space-y-1.5 text-xs text-[#C4C7C5]">
+                        {#each parsedAparato.fuentes as f}
+                          <li class="p-2.5 rounded-xl bg-[#1E1F20] border border-white/[0.06]">
+                            <strong class="text-white">{f.autor}</strong> ({f.anio || 's/f'}). <em>{f.obra}</em>{f.editorial ? `, ${f.editorial}` : ''}.
+                          </li>
+                        {/each}
+                      </ul>
+                    {/if}
+                  </section>
+                {/if}
               </article>
             {/if}
           </div>
@@ -498,15 +641,31 @@
                   </button>
                 {/each}
               </div>
-              <button
-                type="button"
-                on:click={() => (inspectorOpen = false)}
-                class="text-xs text-[#9AA0A6] hover:text-white px-2 cursor-pointer"
-              >
-                ✕
-              </button>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  on:click={saveInspectorBlock}
+                  class="px-2.5 py-1 rounded-full bg-[#004A77] hover:bg-[#005B94] text-[#C2E7FF] text-[10px] font-medium cursor-pointer"
+                >
+                  Guardar JSON
+                </button>
+                <button
+                  type="button"
+                  on:click={() => (inspectorOpen = false)}
+                  class="text-xs text-[#9AA0A6] hover:text-white px-2 cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
-            <pre class="flex-1 overflow-auto p-3 text-[11px] font-mono text-[#C4C7C5] leading-relaxed">{activePiece[inspectorTab] || '{}'}</pre>
+            {#if inspectorError}
+              <div class="px-3 py-1 bg-red-950/50 text-[11px] text-red-200">{inspectorError}</div>
+            {/if}
+            <textarea
+              bind:value={inspectorDraftText}
+              spellcheck="false"
+              class="flex-1 w-full bg-transparent p-3 text-[11px] font-mono text-[#C4C7C5] leading-relaxed outline-none resize-none"
+            ></textarea>
           </div>
         {/if}
       </main>
@@ -611,8 +770,21 @@
         ></textarea>
 
         <div class="flex items-center justify-between gap-2 pt-1">
-          <!-- Selector de 3 marchas de modelo (cambiable turno a turno) -->
-          <div class="flex items-center gap-1 bg-[#131314] p-0.5 rounded-full border border-white/[0.06]">
+          <!-- Botón rápido @visual + Selector de 3 marchas -->
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              on:click={() => (visualDrawerOpen = true)}
+              title="Abrir @visual (Local / Drive / Fotos / Wikimedia -> R2 + D1)"
+              class="w-7 h-7 rounded-full bg-[#131314] hover:bg-[#282A2C] border border-white/[0.06] text-[#A8C7FA] flex items-center justify-center cursor-pointer transition"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                <circle cx="8.5" cy="9.5" r="1.5" />
+                <path d="m21 15-5-5-6 6-3-3-4 4" />
+              </svg>
+            </button>
+            <div class="flex items-center gap-1 bg-[#131314] p-0.5 rounded-full border border-white/[0.06]">
             {#each [
               { id: 'borrador', label: 'Borrador' },
               { id: 'estudio', label: 'Estudio' },
@@ -628,6 +800,7 @@
                 {m.label}
               </button>
             {/each}
+            </div>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -658,6 +831,18 @@
       </div>
     </div>
   </aside>
+
+  <!-- DRAWER @VISUAL (LOCAL / DRIVE / FOTOS / WIKIMEDIA -> R2 + D1) -->
+  <VisualIngestDrawer
+    open={visualDrawerOpen}
+    piezaId={activePiece?.id || ''}
+    onClose={() => (visualDrawerOpen = false)}
+    onUploaded={(ev, updatedPiece) => {
+      if (updatedPiece) activePiece = updatedPiece;
+      statusBanner = `✅ Imagen guardada en R2 (${ev.id}) y registrada en evidencia_visual.`;
+    }}
+    onInsertMarkdown={handleInsertVisualMarkdown}
+  />
 
   <!-- MODAL CTA "CREAR / PRODUCIR" (TABLERO DE CANALES — CONEXIÓN CLOUD RUN EN FASE 3) -->
   {#if ctaModalOpen && activePiece}
