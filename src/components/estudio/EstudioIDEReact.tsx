@@ -10,10 +10,12 @@ import { marked } from 'marked';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import * as Tabs from '@radix-ui/react-tabs';
 import * as Dialog from '@radix-ui/react-dialog';
+import { Group as PanelGroup, Panel, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import type { HiloChatRow, MarchaModelo, PiezaMaestraRow } from '../../lib/estudio-core';
 import { downloadPieceAsDocx } from '../../lib/estudio-docx';
 import { OpenSeadragonViewer, type EvidenciaItem } from './OpenSeadragonViewer';
 import { VisualIngestModalReact } from './VisualIngestModalReact';
+import { DrivePickerModalReact } from './DrivePickerModalReact';
 import {
   PIELES_EDITORIALES,
   normalizePielEditorial,
@@ -34,6 +36,7 @@ type InspectorTab =
 const AT_COMMANDS = [
   { token: '@visual', label: '@visual', desc: 'Subir local (.WebP), Drive/Fotos o ver catálogo R2 -> evidencia_visual' },
   { token: '@wiki ', label: '@wiki', desc: 'Buscar láminas patrimoniales 1600px en Wikimedia Commons ($0 tokens)' },
+  { token: '@drive', label: '@drive', desc: 'Buscar e inyectar Google Docs, Sheets o CSVs desde tu Google Drive' },
   { token: '@archivo ', label: '@archivo', desc: 'Consultar Biblioteca Turso (1.514 libros) y nodos/piezas D1' },
   { token: '@docx', label: '@docx', desc: 'Exportar pieza actual + portada R2 + Aparato Crítico a Word (.doc)' },
 ];
@@ -69,7 +72,10 @@ const RAIL_VIEWS: Array<{ id: VistaLienzo; label: string; path: string }> = [
 export const EstudioIDEReact: React.FC = () => {
   const [vista, setVista] = useState<VistaLienzo>('hemeroteca');
   const [margenPx, setMargenPx] = useState<0 | 14 | 24>(14);
+  const [copilotOpen, setCopilotOpen] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [driveInitialQuery, setDriveInitialQuery] = useState('');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('frontmatter_json');
   const [inspectorDraftText, setInspectorDraftText] = useState('{}');
   const [inspectorError, setInspectorError] = useState<string | null>(null);
@@ -348,6 +354,12 @@ export const EstudioIDEReact: React.FC = () => {
       openVisualModal('upload');
       return;
     }
+    if (token === '@drive') {
+      setChatInput((prev) => prev.replace(/@[a-z]*$/i, '').trim());
+      setDriveInitialQuery('');
+      setDriveModalOpen(true);
+      return;
+    }
     if (token === '@docx') {
       setChatInput((prev) => prev.replace(/@[a-z]*$/i, '').trim());
       if (activePiece) {
@@ -392,6 +404,14 @@ export const EstudioIDEReact: React.FC = () => {
     if (wikiMatch) {
       setChatInput('');
       openVisualModal('wiki', (wikiMatch[1] || '').trim());
+      return;
+    }
+
+    const driveMatch = text.match(/^@drive(?:\s+(.*))?$/i);
+    if (driveMatch) {
+      setChatInput('');
+      setDriveInitialQuery((driveMatch[1] || '').trim());
+      setDriveModalOpen(true);
       return;
     }
 
@@ -502,6 +522,17 @@ export const EstudioIDEReact: React.FC = () => {
   }
 
   useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setCopilotOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
     (async () => {
       await loadEvidencias();
       const list = await loadDraftList();
@@ -586,6 +617,33 @@ export const EstudioIDEReact: React.FC = () => {
               <Tooltip.Trigger asChild>
                 <button
                   type="button"
+                  onClick={() => setCopilotOpen((v) => !v)}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition cursor-pointer ${
+                    copilotOpen
+                      ? 'bg-[#004A77] text-[#C2E7FF]'
+                      : 'text-[#A8C7FA] hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <svg className="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2c.4 4.8 3.2 7.6 8 8-4.8.4-7.6 3.2-8 8-.4-4.8-3.2-7.6-8-8 4.8-.4 7.6-3.2 8-8Z" />
+                  </svg>
+                </button>
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Content
+                  side="right"
+                  sideOffset={8}
+                  className="z-50 px-2.5 py-1.5 rounded-lg bg-[#282A2C] border border-white/10 text-xs text-white shadow-xl"
+                >
+                  {copilotOpen ? 'Ocultar Copiloto (Ctrl+B)' : 'Abrir Copiloto Editorial (Ctrl+B)'}
+                </Tooltip.Content>
+              </Tooltip.Portal>
+            </Tooltip.Root>
+
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild>
+                <button
+                  type="button"
                   onClick={() => setInspectorOpen((v) => !v)}
                   className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-mono transition cursor-pointer ${
                     inspectorOpen
@@ -633,8 +691,9 @@ export const EstudioIDEReact: React.FC = () => {
           </div>
         </aside>
 
-        {/* ZONA 2: LIENZO VIVO CENTRAL + INSPECTOR DESLIZABLE */}
-        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        {/* ZONA 2 + ZONA 3 EN PANELES REDIMENSIONABLES IDE (react-resizable-panels v4) */}
+        <PanelGroup orientation="horizontal" className="flex-1 min-w-0 h-full overflow-hidden">
+          <Panel defaultSize={copilotOpen ? '70%' : '100%'} minSize="35%" className="flex flex-col min-w-0 h-full overflow-hidden">
           <header className="h-12 shrink-0 px-3 bg-[#131314] border-b border-white/[0.06] flex items-center justify-between gap-2 overflow-hidden">
             <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
               <button
@@ -723,6 +782,16 @@ export const EstudioIDEReact: React.FC = () => {
               >
                 Crear / Producir
               </button>
+              {!copilotOpen && (
+                <button
+                  type="button"
+                  onClick={() => setCopilotOpen(true)}
+                  className="px-2.5 py-1.5 rounded-full bg-[#1E1F20] hover:bg-[#282A2C] border border-[#A8C7FA]/35 text-xs text-[#A8C7FA] cursor-pointer transition whitespace-nowrap"
+                  title="Abrir Copiloto Editorial (Ctrl+B)"
+                >
+                  ✦ Copiloto
+                </button>
+              )}
             </div>
           </header>
 
@@ -745,6 +814,8 @@ export const EstudioIDEReact: React.FC = () => {
                 margenPx > 0 ? 'rounded-2xl border border-white/[0.08]' : ''
               }`}
             >
+              <PanelGroup orientation="vertical" className="flex-1 min-h-0 flex flex-col">
+                <Panel defaultSize={inspectorOpen ? '68%' : '100%'} minSize="25%" className="flex flex-col min-h-0 overflow-hidden">
               {vista === 'borradores' ? (
                 <div className="p-6 overflow-y-auto space-y-4 select-text">
                   <div className="flex items-center justify-between">
@@ -817,12 +888,17 @@ export const EstudioIDEReact: React.FC = () => {
                 ) : null
               )}
 
-              {/* INSPECTOR TÉCNICO DESLIZABLE CON RADIX TABS */}
+                </Panel>
+
+              {/* INSPECTOR TÉCNICO DESLIZABLE REDIMENSIONABLE CON RADIX TABS */}
               {inspectorOpen && activePiece && (
+                <>
+                  <PanelResizeHandle className="h-1.5 bg-white/[0.04] hover:bg-[#A8C7FA]/45 active:bg-[#A8C7FA] transition-colors cursor-row-resize shrink-0" />
+                  <Panel defaultSize="32%" minSize="18%" maxSize="65%" className="flex flex-col min-h-0 overflow-hidden">
                 <Tabs.Root
                   value={inspectorTab}
                   onValueChange={(v) => setInspectorTab(v as InspectorTab)}
-                  className="h-64 shrink-0 border-t border-white/[0.08] bg-[#131314] flex flex-col select-text"
+                  className="h-full border-t border-white/[0.08] bg-[#131314] flex flex-col select-text"
                 >
                   <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/[0.06] gap-2 overflow-x-auto">
                     <Tabs.List className="flex items-center gap-1">
@@ -863,25 +939,42 @@ export const EstudioIDEReact: React.FC = () => {
                     className="flex-1 w-full bg-transparent p-3 text-[11px] font-mono text-[#C4C7C5] leading-relaxed outline-none resize-none"
                   />
                 </Tabs.Root>
+                  </Panel>
+                </>
               )}
+              </PanelGroup>
             </main>
           </div>
-        </div>
+          </Panel>
 
-        {/* ZONA 3: COPILOTO EDITORIAL DERECHO (3 MARCHAS, @ y /) */}
-        <aside className="w-full sm:w-[390px] xl:w-[410px] shrink-0 h-full bg-[#131314] border-l border-white/[0.08] flex flex-col z-30 select-text">
+        {/* DIVISOR ARRASTRABLE VERTICAL + ZONA 3: COPILOTO EDITORIAL COLAPSABLE */}
+        {copilotOpen && (
+          <>
+            <PanelResizeHandle className="w-1.5 bg-white/[0.04] hover:bg-[#A8C7FA]/45 active:bg-[#A8C7FA] transition-colors cursor-col-resize shrink-0" />
+            <Panel defaultSize="30%" minSize="20%" maxSize="55%" className="h-full overflow-hidden">
+        <aside className="w-full h-full bg-[#131314] flex flex-col z-30 select-text">
           <div className="h-12 shrink-0 px-4 flex items-center justify-between border-b border-white/[0.06]">
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-[#A8C7FA]" viewBox="0 0 24 24" fill="currentColor">
+            <div className="flex items-center gap-2 min-w-0">
+              <svg className="w-4 h-4 text-[#A8C7FA] shrink-0" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2c.4 4.8 3.2 7.6 8 8-4.8.4-7.6 3.2-8 8-.4-4.8-3.2-7.6-8-8 4.8-.4 7.6-3.2 8-8Z" />
               </svg>
-              <span className="text-sm font-medium text-[#E3E3E3]">Copiloto Editorial</span>
+              <span className="text-sm font-medium text-[#E3E3E3] truncate">Copiloto Editorial</span>
             </div>
-            {lastModelUsed && (
-              <span className="text-[10px] font-mono text-[#9AA0A6] px-2 py-0.5 rounded-full bg-[#1E1F20]">
-                {lastModelUsed}
-              </span>
-            )}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {lastModelUsed && (
+                <span className="hidden xl:inline-block text-[10px] font-mono text-[#9AA0A6] px-2 py-0.5 rounded-full bg-[#1E1F20]">
+                  {lastModelUsed}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setCopilotOpen(false)}
+                title="Cerrar Copiloto Editorial (Ctrl+B)"
+                className="w-7 h-7 rounded-full hover:bg-[#282A2C] text-[#9AA0A6] hover:text-white flex items-center justify-center cursor-pointer transition"
+              >
+                ✕
+              </button>
+            </div>
           </div>
 
           <div ref={feedRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5">
@@ -1039,6 +1132,24 @@ export const EstudioIDEReact: React.FC = () => {
             </div>
           </div>
         </aside>
+            </Panel>
+          </>
+        )}
+        </PanelGroup>
+
+        {/* MODAL @DRIVE (GOOGLE DOCS / SHEETS / CSV) */}
+        <DrivePickerModalReact
+          open={driveModalOpen}
+          initialQuery={driveInitialQuery}
+          onOpenChange={setDriveModalOpen}
+          onImportContent={(title, content, sourceLabel) => {
+            setCopilotOpen(true);
+            setChatInput(
+              `Analizá e integrá este documento de ${sourceLabel} ("${title}") en mi pieza actual:\n\n${content.slice(0, 6000)}`
+            );
+            setStatusBanner(`📄 Cargado desde ${sourceLabel}: "${title}" listo en el Copiloto.`);
+          }}
+        />
 
         {/* MODAL @VISUAL + @WIKI (RADIX DIALOG + TABS) */}
         <VisualIngestModalReact
