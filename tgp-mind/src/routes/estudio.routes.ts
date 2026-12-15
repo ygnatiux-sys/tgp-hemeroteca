@@ -199,31 +199,64 @@ estudioRoutes.post('/api/estudio/producir', async (c) => {
           (async () => {
             const isAlt = piece.coleccion === 'tgp-alternative';
             const repo = isAlt ? 'ygnatiux-sys/tgp-webfinal2026' : 'ygnatiux-sys/tgp-hemeroteca';
-            const filePath = isAlt
-              ? `src/content/ensayos/${slug}.mdx`
-              : `src/content/hemeroteca/${slug}/index.mdoc`;
             const today = nowIso.slice(0, 10);
             const hero = fm?.heroImage || '';
             const safeTitle = String(piece.titulo || 'Ensayo TGP').replace(/"/g, "'");
             const safeSub = String(piece.subtitulo || fm?.subtitle || '').replace(/"/g, "'");
 
-            const fileContent = [
-              '---',
-              `title: "${safeTitle}"`,
-              safeSub ? `subtitle: "${safeSub}"` : null,
-              `date: ${fm?.publishDate || today}`,
-              `author: "${fm?.author || 'Xavier Benítez'}"`,
-              `collection: "${piece.coleccion || 'hemeroteca'}"`,
-              hero ? `heroImage: "${hero}"` : null,
-              '---',
-              '',
-              piece.cuerpo_markdown || '',
-              '',
-            ]
-              .filter((l) => l !== null)
-              .join('\n');
+            let gh: { commitSha?: string; commitUrl?: string };
+            if (isAlt) {
+              const filePath = `src/content/ensayos/${slug}.mdx`;
+              const fileContent = [
+                '---',
+                `title: "${safeTitle}"`,
+                safeSub ? `subtitle: "${safeSub}"` : null,
+                `date: ${fm?.publishDate || today}`,
+                `author: "${fm?.author || 'Xavier Benítez'}"`,
+                `collection: "${piece.coleccion || 'tgp-alternative'}"`,
+                hero ? `heroImage: "${hero}"` : null,
+                '---',
+                '',
+                piece.cuerpo_markdown || '',
+                '',
+              ]
+                .filter((l) => l !== null)
+                .join('\n');
+              gh = await commitToGitHub(repo, filePath, fileContent, `feat(estudio): publicar ${slug}`);
+            } else {
+              const indexJson = {
+                title: safeTitle,
+                volanta: fm?.bentoHub?.era || 'Estudio TGP · Hemeroteca',
+                date: fm?.publishDate || today,
+                category: fm?.category || 'Historia de las Ideas',
+                themeColor: 'british-green',
+                draft: false,
+                coverImage: hero || '/images/favicon.TGP.webp',
+                heroUrl: hero || '/images/favicon.TGP.webp',
+                gallery: hero ? [hero] : [],
+                videoBg: null,
+                excerpt: safeSub || safeTitle,
+                generador: 'Estudio TGP (/estudio)',
+                generadorTexto: '',
+                generadorImagen: '',
+                notasInvestigador: `Pieza maestra D1: ${piezaId}`,
+                spotifyLink: null,
+                youtubeLink: null,
+              };
+              await commitToGitHub(
+                repo,
+                `src/content/ensayos/${slug}/index.json`,
+                JSON.stringify(indexJson, null, 2),
+                `feat(estudio): metadata ${slug}`
+              );
+              gh = await commitToGitHub(
+                repo,
+                `src/content/ensayos/${slug}/content.mdoc`,
+                `${piece.cuerpo_markdown || ''}\n`,
+                `feat(estudio): publicar ${slug}`
+              );
+            }
 
-            const gh = await commitToGitHub(repo, filePath, fileContent, `feat(estudio): publicar ${slug}`);
             const directUrl = isAlt
               ? `https://alternative.thegreatpuzzleproject.com/ensayos/${slug}`
               : `https://thegreatpuzzleproject.com/hemeroteca/${slug}/`;
@@ -347,6 +380,132 @@ estudioRoutes.post('/api/estudio/producir', async (c) => {
     }
 
     await Promise.allSettled(tasks);
+
+    // 6. Canal RETROFEED GRAFO (Refuerzo sináptico en D1 bento_edges + bento_nodes)
+    const shouldRetrofeed =
+      canalesReq.includes('retrofeedGrafo') ||
+      results?.webAstro?.ok === true ||
+      estadoCanales?.webAstro?.estado === 'publicado';
+
+    if (shouldRetrofeed) {
+      try {
+        const postUrl =
+          results?.webAstro?.url ||
+          estadoCanales?.webAstro?.url ||
+          `https://thegreatpuzzleproject.com/hemeroteca/${slug}/`;
+        const draftUrl = `https://thegreatpuzzleproject.com/estudio?pin=2771&draft=${encodeURIComponent(piezaId)}`;
+
+        let targetNodeIds: string[] = Array.isArray(fm?.bentoHub?.nodeIds)
+          ? fm.bentoHub.nodeIds.map(String).filter(Boolean)
+          : [];
+
+        if (targetNodeIds.length === 0) {
+          const allNodes = await d1QueryBento('SELECT id, label FROM bento_nodes LIMIT 120');
+          const haystack = `${piece.titulo || ''} ${piece.cuerpo_markdown || ''}`.toLowerCase();
+          for (const n of allNodes) {
+            const lbl = String(n.label || '').toLowerCase();
+            const surname = lbl.split(/\s+/).pop() || '';
+            if (lbl.length >= 4 && (haystack.includes(lbl) || (surname.length >= 5 && haystack.includes(surname)))) {
+              targetNodeIds.push(String(n.id));
+            }
+          }
+          targetNodeIds = Array.from(new Set(targetNodeIds)).slice(0, 6);
+        }
+
+        let edgesReinforced = 0;
+        let nodesLinked = 0;
+        const reinforcedEdgeIds: string[] = [];
+
+        if (targetNodeIds.length > 0) {
+          const placeholders = targetNodeIds.map(() => '?').join(',');
+          const edges = await d1QueryBento(
+            `SELECT id, source_id, target_id, weight, evidence_count, evidence_refs_json
+             FROM bento_edges
+             WHERE source_id IN (${placeholders}) AND target_id IN (${placeholders})`,
+            [...targetNodeIds, ...targetNodeIds]
+          );
+
+          for (const edge of edges) {
+            let refs: any[] = [];
+            try {
+              const parsed = JSON.parse(edge.evidence_refs_json || '[]');
+              if (Array.isArray(parsed)) refs = parsed;
+            } catch {}
+
+            if (!refs.some((r) => r?.url === postUrl || r?.piezaId === piezaId)) {
+              refs.push({
+                piezaId,
+                title: piece.titulo,
+                url: postUrl,
+                draftUrl,
+                date: nowIso.slice(0, 10),
+                source: 'Estudio TGP (Retrofeed)',
+              });
+            }
+
+            const nextWeight = Number(edge.weight || 5) + 1;
+            const nextCount = Math.max(Number(edge.evidence_count || 1) + 1, refs.length);
+
+            await d1QueryBento(
+              `UPDATE bento_edges
+               SET weight = ?, evidence_count = ?, evidence_refs_json = ?, last_reinforced_at = ?
+               WHERE id = ?`,
+              [nextWeight, nextCount, JSON.stringify(refs), nowIso, edge.id]
+            );
+            edgesReinforced++;
+            reinforcedEdgeIds.push(String(edge.id));
+          }
+
+          const nodes = await d1QueryBento(
+            `SELECT id, metadata_json FROM bento_nodes WHERE id IN (${placeholders})`,
+            targetNodeIds
+          );
+          for (const n of nodes) {
+            let meta: any = {};
+            try {
+              meta = JSON.parse(n.metadata_json || '{}');
+            } catch {}
+            const list: any[] = Array.isArray(meta.retrofeed_posts) ? meta.retrofeed_posts : [];
+            if (!list.some((p) => p?.piezaId === piezaId || p?.url === postUrl)) {
+              list.unshift({
+                piezaId,
+                title: piece.titulo,
+                url: postUrl,
+                draftUrl,
+                date: nowIso.slice(0, 10),
+              });
+            }
+            meta.retrofeed_posts = list.slice(0, 10);
+            meta.last_estudio_draft = draftUrl;
+            await d1QueryBento(
+              'UPDATE bento_nodes SET metadata_json = ? WHERE id = ?',
+              [JSON.stringify(meta), n.id]
+            );
+            nodesLinked++;
+          }
+        }
+
+        estadoCanales.retrofeedGrafo = {
+          estado: 'sincronizado',
+          fecha: nowIso,
+          edgesReinforced,
+          nodesLinked,
+          nodeIds: targetNodeIds,
+          edgeIds: reinforcedEdgeIds,
+          grafoUrl: 'https://grafo.thegreatpuzzleproject.com/tgp-app/bento-hubs/',
+        };
+        results.retrofeedGrafo = {
+          ok: true,
+          edgesReinforced,
+          nodesLinked,
+          nodeIds: targetNodeIds,
+          edgeIds: reinforcedEdgeIds,
+        };
+      } catch (err: any) {
+        estadoCanales.retrofeedGrafo = { estado: 'error', error: err.message, fecha: nowIso };
+        results.retrofeedGrafo = { ok: false, error: err.message };
+      }
+    }
 
     const anyPublished =
       estadoCanales?.webAstro?.estado === 'publicado' || estadoCanales?.rssAudio?.estado === 'publicado';

@@ -45,9 +45,9 @@ pickerRoutes.get('/api/my-photos', async (c) => {
 
 // ── Google Drive API v3 (Docs, Sheets, CSV, Markdown) ────────────────────────
 async function getDriveAccessToken(): Promise<string> {
-  const clientId = process.env.GOOGLE_CLIENT_ID || process.env.PUBLIC_GOOGLE_CLIENT_ID || '';
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET || '';
-  const refreshToken = process.env.GOOGLE_DRIVE_REFRESH_TOKEN || process.env.GOOGLE_REFRESH_TOKEN || '';
+  const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.PUBLIC_GOOGLE_CLIENT_ID || '').trim();
+  const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
+  const refreshToken = (process.env.GOOGLE_DRIVE_REFRESH_TOKEN || process.env.GOOGLE_REFRESH_TOKEN || '').trim();
   if (!clientId || !clientSecret || !refreshToken) {
     throw new Error('Faltan credenciales OAuth de Google en Cloud Run.');
   }
