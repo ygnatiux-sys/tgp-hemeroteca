@@ -4,6 +4,8 @@
 // - Esquema maestro de los 7 bloques JSON (A–G) en Cloudflare D1 (tgp-bento-graph)
 // - Selector de 3 marchas de modelo (Borrador / Estudio / Tratado) + fallback automático
 
+import { env as cfEnv } from 'cloudflare:workers';
+
 export const AUTHORIZED_ESTUDIO_EMAILS = new Set([
   'ygnatiux@gmail.com',
   'thegreatpuzzleproject@gmail.com',
@@ -49,7 +51,11 @@ export interface HiloChatRow {
 }
 
 export function getRuntimeEnv(locals: any): Record<string, any> {
-  return locals?.runtime?.env || (typeof process !== 'undefined' ? process.env : {}) || {};
+  return {
+    ...(typeof process !== 'undefined' ? process.env : {}),
+    ...(cfEnv as any),
+    ...(locals?.runtime?.env || {}),
+  };
 }
 
 export function isEstudioAuthorized(request: Request, cookies?: any): boolean {
