@@ -39,10 +39,18 @@ export const OpenSeadragonViewer: React.FC<Props> = ({
   const resolvedUrl =
     activeImageUrl || heroImage || evidencias[0]?.url_publica || '';
 
+  // Enrutar láminas de storage.thegreatpuzzleproject.com por nuestro proxy same-origin /api/estudio/media
+  // para evitar bloqueos CORS en WebGL/Canvas (OpenSeadragon) tanto en preview como en producción.
+  const osdSafeUrl = resolvedUrl.startsWith('https://storage.thegreatpuzzleproject.com/')
+    ? `/api/estudio/media?key=${encodeURIComponent(
+        resolvedUrl.replace('https://storage.thegreatpuzzleproject.com/', '')
+      )}`
+    : resolvedUrl;
+
   const currentMeta = evidencias.find((e) => e.url_publica === resolvedUrl);
 
   useEffect(() => {
-    if (!containerRef.current || !resolvedUrl) return;
+    if (!containerRef.current || !osdSafeUrl) return;
     let cancelled = false;
     setViewerError(null);
 
@@ -63,7 +71,7 @@ export const OpenSeadragonViewer: React.FC<Props> = ({
           element: containerRef.current,
           tileSources: {
             type: 'image',
-            url: resolvedUrl,
+            url: osdSafeUrl,
             buildPyramid: false,
           } as any,
           prefixUrl: '',

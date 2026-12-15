@@ -635,8 +635,8 @@ export const EstudioIDEReact: React.FC = () => {
 
         {/* ZONA 2: LIENZO VIVO CENTRAL + INSPECTOR DESLIZABLE */}
         <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-          <header className="h-12 shrink-0 px-4 bg-[#131314] border-b border-white/[0.06] flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <header className="h-12 shrink-0 px-3 bg-[#131314] border-b border-white/[0.06] flex items-center justify-between gap-2 overflow-hidden">
+            <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
               <button
                 type="button"
                 onClick={createNewDraft}
@@ -652,7 +652,7 @@ export const EstudioIDEReact: React.FC = () => {
                     value={activePiece.titulo}
                     onChange={(e) => setActivePiece({ ...activePiece, titulo: e.target.value })}
                     onBlur={() => saveTitleOrCollection(activePiece.titulo, activePiece.coleccion)}
-                    className="bg-transparent text-sm font-medium text-white outline-none border-b border-transparent focus:border-[#A8C7FA]/50 truncate min-w-[140px] flex-1 max-w-md"
+                    className="bg-transparent text-sm font-medium text-white outline-none border-b border-transparent focus:border-[#A8C7FA]/50 truncate min-w-[90px] flex-1 max-w-[240px]"
                   />
                   <select
                     aria-label="Piel Editorial"
@@ -662,7 +662,7 @@ export const EstudioIDEReact: React.FC = () => {
                       if (vista !== 'hemeroteca') setVista('hemeroteca');
                     }}
                     title="Piel Editorial del lienzo (7 estilos modernos)"
-                    className="bg-[#1E1F20] border border-[#A8C7FA]/25 rounded-full px-2.5 py-1 text-[11px] text-[#E3E3E3] outline-none cursor-pointer max-w-[185px] truncate"
+                    className="bg-[#1E1F20] border border-[#A8C7FA]/25 rounded-full px-2.5 py-1 text-[11px] text-[#E3E3E3] outline-none cursor-pointer max-w-[165px] shrink-0 truncate"
                   >
                     {PIELES_EDITORIALES.map((p) => (
                       <option key={p.id} value={p.id} className="bg-[#1E1F20] text-[#E3E3E3]">
@@ -677,25 +677,22 @@ export const EstudioIDEReact: React.FC = () => {
                       setActivePiece({ ...activePiece, coleccion: nextCol });
                       saveTitleOrCollection(activePiece.titulo, nextCol);
                     }}
-                    className="hidden md:block bg-[#1E1F20] border border-white/[0.08] rounded-full px-2.5 py-1 text-[11px] text-[#C4C7C5] outline-none cursor-pointer"
+                    className="hidden 2xl:block bg-[#1E1F20] border border-white/[0.08] rounded-full px-2.5 py-1 text-[11px] text-[#C4C7C5] outline-none cursor-pointer shrink-0"
                   >
                     <option value="ensayos-cinematicos">ensayos-cinematicos</option>
                     <option value="arquetipos-globales">arquetipos-globales</option>
                     <option value="hemeroteca">hemeroteca</option>
                     <option value="tgp-alternative">tgp-alternative</option>
                   </select>
-                  <span className="hidden xl:inline-block font-mono text-[10px] text-[#9AA0A6] px-2 py-0.5 rounded-full bg-[#1E1F20]">
-                    ?draft={activePiece.id}
-                  </span>
                 </>
               )}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => openVisualModal('wiki')}
-                className="hidden sm:inline-flex px-3 py-1.5 rounded-full text-xs border border-white/[0.08] bg-[#1E1F20] hover:bg-[#282A2C] text-[#C4C7C5] hover:text-white cursor-pointer transition"
+                className="hidden xl:inline-flex px-2.5 py-1.5 rounded-full text-xs border border-white/[0.08] bg-[#1E1F20] hover:bg-[#282A2C] text-[#C4C7C5] hover:text-white cursor-pointer transition"
                 title="Buscador Wikimedia Commons 1600px (@wiki)"
               >
                 @wiki
@@ -703,7 +700,7 @@ export const EstudioIDEReact: React.FC = () => {
               <button
                 type="button"
                 onClick={() => activePiece && downloadPieceAsDocx(activePiece)}
-                className="hidden sm:inline-flex px-3 py-1.5 rounded-full text-xs border border-white/[0.08] bg-[#1E1F20] hover:bg-[#282A2C] text-[#C4C7C5] hover:text-white cursor-pointer transition"
+                className="hidden xl:inline-flex px-2.5 py-1.5 rounded-full text-xs border border-white/[0.08] bg-[#1E1F20] hover:bg-[#282A2C] text-[#C4C7C5] hover:text-white cursor-pointer transition"
                 title="Descargar borrador + Aparato Crítico en Word (.doc)"
               >
                 @docx
@@ -711,7 +708,7 @@ export const EstudioIDEReact: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setInspectorOpen((v) => !v)}
-                className={`px-3 py-1.5 rounded-full text-xs border transition cursor-pointer ${
+                className={`px-2.5 py-1.5 rounded-full text-xs border transition cursor-pointer ${
                   inspectorOpen
                     ? 'bg-[#282A2C] border-[#A8C7FA]/40 text-[#A8C7FA]'
                     : 'bg-[#1E1F20] border-white/[0.08] text-[#C4C7C5] hover:text-white'
@@ -722,7 +719,7 @@ export const EstudioIDEReact: React.FC = () => {
               <button
                 type="button"
                 onClick={openCtaModal}
-                className="px-4 py-1.5 rounded-full bg-[#A8C7FA] hover:bg-[#C2E7FF] text-[#041E49] text-xs font-semibold tracking-wide cursor-pointer transition shadow-xs"
+                className="px-3.5 py-1.5 rounded-full bg-[#A8C7FA] hover:bg-[#C2E7FF] text-[#041E49] text-xs font-semibold tracking-wide cursor-pointer transition shadow-xs whitespace-nowrap"
               >
                 Crear / Producir
               </button>
