@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tgp-api-gateway",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "routes": [
+    {
+      "pattern": "api.thegreatpuzzleproject.com",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    // Mantener en "false" hasta que Cloudflare apruebe Monetization Gateway (beta) en Argentina.
+    // En "false" deja pasar todo y registra en logs qué rutas /v1/* quedarán cobradas.
+    "MONETIZATION_ENABLED": "false",
+    "PAYMENT_JWKS_URL": "https://monetization.cloudflare.com/.well-known/jwks.json",
+    "ALLOWED_ORIGIN": "*"
+  },
+  "d1_databases": [
+    {
+      "binding": "BENTO_DB",
+      "database_name": "tgp-bento-graph",
+      "database_id": "aa01ee43-5c7a-4039-9c44-aa131e240b78"
+    },
+    {
+      "binding": "PANLINGUA_DB",
+      "database_name": "tgp-panlingua",
+      "database_id": "a4c11340-cec3-4273-b6d0-5691a100f09a"
+    }
+  ]
+}
