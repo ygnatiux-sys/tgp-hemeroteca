@@ -17,6 +17,14 @@
   <div class="studio-shell">
     <!-- 1. LIENZO DESNUDO (ESCRITORIO) -->
     <main class="desk-canvas" aria-label="Lienzo editorial">
+      <!-- Retorno discreto al ecosistema TGP (sin barra pesada) -->
+      <nav class="desk-nav" aria-label="Navegación TGP">
+        <a href="https://thegreatpuzzleproject.com/tgp-app" class="desk-nav-link" title="Volver al Hub Central TGP">← Hub</a>
+        <a href="https://grafo.thegreatpuzzleproject.com/tgp-app/bento-hubs/" class="desk-nav-link" title="Ir al Grafo Bento Hubs">Grafo</a>
+        <a href="https://thegreatpuzzleproject.com/estudio" class="desk-nav-link" title="Ir a Estudio TGP">Estudio</a>
+        <a href="https://scriptorium.thegreatpuzzleproject.com" class="desk-nav-link" title="Ir a Scriptorium">Scriptorium</a>
+      </nav>
+
       <button id="btn-reopen-sidebar" type="button" class="reopen-btn">Copiloto</button>
 
       <article id="stage-sheet" class="editorial-sheet" data-ink="carbon" data-orientation="portrait">
@@ -40,13 +48,14 @@
         <div class="copilot-brand">
           <span class="dot"></span>
           <span>Imprenta &amp; Revistero</span>
+          <span class="cost-badge cost-free" title="Todo el revelado, variantes y descargas corren 100 % en tu navegador sin gastar créditos de IA ni Cloud Run">$0 · Local</span>
         </div>
         <div class="copilot-top-actions">
           <button id="btn-help-popover" type="button" class="icon-btn" title="Carta de Tintas y Formatos">(?)</button>
           <button id="btn-toggle-sidebar" type="button" class="icon-btn" title="Plegar panel">›</button>
         </div>
 
-        <!-- POPOVER (?) CARTA DE TINTAS Y FORMATOS -->
+        <!-- POPOVER (?) CARTA DE TINTAS Y FORMATOS (se despliega hacia la izquierda para NO tapar el Copiloto) -->
         <div id="help-popover" class="help-popover" role="dialog" aria-label="Carta de Tintas y Formatos">
           <h4>Carta de Tintas y Formatos</h4>
           <ul>
@@ -84,20 +93,26 @@
         <!-- Tarjeta Monocromática Inline (HITL) -->
         <div id="copilot-card-host"></div>
 
-        <!-- Salidas Reales -->
+        <!-- Salidas Reales (con transparencia explícita de costo: Local $0 vs Nube R2/D1) -->
         <div class="hitl-card">
           <div class="hitl-card-head">
             <span class="hitl-eyebrow">Salidas Reales</span>
-            <span class="hitl-tag">R2 · PDF · 4:5</span>
+            <span class="cost-badge cost-free">$0 IA · Sin Cloud Run</span>
           </div>
-          <div class="hitl-actions">
-            <button id="btn-export-r2" type="button" class="btn-hairline btn-hairline-primary">.WebP → R2 + D1</button>
-            <button id="btn-export-carousel" type="button" class="btn-hairline">Lámina 4:5</button>
-            <button id="btn-export-pdf" type="button" class="btn-hairline">PDF A5/A4</button>
+          <div class="output-group">
+            <div class="output-group-label">En tu PC · Gratis ($0)</div>
+            <div class="hitl-actions">
+              <button id="btn-export-carousel" type="button" class="btn-hairline">Lámina 4:5</button>
+              <button id="btn-export-pdf" type="button" class="btn-hairline">PDF A5/A4</button>
+              <button id="btn-open-flipbook" type="button" class="btn-hairline">Flipbook 3D</button>
+              <button id="btn-open-soma" type="button" class="btn-hairline">Soma-Wiki (.DOCX)</button>
+            </div>
           </div>
-          <div class="hitl-actions" style="padding-top:6px;border-top:1px solid var(--border);">
-            <button id="btn-open-flipbook" type="button" class="btn-hairline">Flipbook 3D</button>
-            <button id="btn-open-soma" type="button" class="btn-hairline">Soma-Wiki (.DOCX)</button>
+          <div class="output-group" style="padding-top:8px;border-top:1px solid var(--border);">
+            <div class="output-group-label">Escritura en Nube · $0 IA (Cloudflare R2 + D1)</div>
+            <div class="hitl-actions">
+              <button id="btn-export-r2" type="button" class="btn-hairline btn-hairline-primary" title="Comprime .WebP en tu navegador y guarda en R2 + D1 (pide confirmación previa; no usa Cloud Run ni créditos de IA)">.WebP → R2 + D1</button>
+            </div>
           </div>
           <div id="copilot-status" class="copilot-status">Listo.</div>
           <a id="last-r2-link" href="#" target="_blank" rel="noopener" class="output-link"></a>

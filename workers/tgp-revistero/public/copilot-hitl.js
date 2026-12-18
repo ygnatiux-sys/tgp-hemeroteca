@@ -607,9 +607,13 @@ function initRevisteroCopilot() {
     document.body.classList.remove('sidebar-collapsed');
   });
 
-  // Salida 1: Archivar .WebP revelado → R2 + D1
+  // Salida 1: Archivar .WebP revelado → R2 + D1 (con confirmación explícita HITL)
   $('btn-export-r2')?.addEventListener('click', async () => {
     if (state.busy || !state.activeImage) return;
+    const ok = window.confirm(
+      `¿Guardar "${state.activeImage.cleanTitle}" en tu Bóveda Cloudflare R2 + D1?\n\nCosto: $0 IA (sin Cloud Run; solo escritura en tu bucket R2).`
+    );
+    if (!ok) return;
     state.busy = true;
     setStatus('Revelando y comprimiendo .WebP en navegador…');
     try {

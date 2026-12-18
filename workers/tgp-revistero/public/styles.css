@@ -53,6 +53,65 @@ body.sidebar-collapsed .studio-shell {
   overflow: hidden;
 }
 
+.desk-nav {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 16, 18, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+}
+
+.desk-nav-link {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s, background 0.15s;
+}
+
+.desk-nav-link:hover {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cost-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.cost-free {
+  color: #86efac;
+  border-color: rgba(134, 239, 172, 0.28);
+  background: rgba(134, 239, 172, 0.06);
+}
+
+.output-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.output-group-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
 .reopen-btn {
   position: absolute;
   top: 18px;
@@ -69,7 +128,66 @@ body.sidebar-collapsed .studio-shell {
   cursor: pointer;
 }
 
-body.sidebar-collapsed .reopen-btn {
+body.sidebar-collapsed .desk-nav {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(15, 16, 18, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+}
+
+.desk-nav-link {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s, background 0.15s;
+}
+
+.desk-nav-link:hover {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cost-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.cost-free {
+  color: #86efac;
+  border-color: rgba(134, 239, 172, 0.28);
+  background: rgba(134, 239, 172, 0.06);
+}
+
+.output-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.output-group-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.reopen-btn {
   display: inline-flex;
 }
 
@@ -221,14 +339,16 @@ body.sidebar-collapsed .reopen-btn {
   border-color: var(--border-strong);
 }
 
-/* Popover (?) Carta de Tintas y Formatos */
+/* Popover (?) Carta de Tintas y Formatos — abre a la izquierda del sidebar para NO tapar el Copiloto */
 .help-popover {
   display: none;
-  position: absolute;
-  top: 52px;
-  right: 12px;
-  width: 332px;
-  background: #14161a;
+  position: fixed;
+  top: 56px;
+  right: 392px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  background: rgba(20, 22, 26, 0.96);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   padding: 14px 16px;
