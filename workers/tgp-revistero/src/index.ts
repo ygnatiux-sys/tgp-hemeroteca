@@ -154,28 +154,44 @@ export default {
             }
           } catch {}
 
-          const cirrus = `${searchTermEnglish} filetype:bitmap fileres:>900 -intitle:map -intitle:svg -intitle:flag`;
-          const params = new URLSearchParams({
-            action: 'query',
-            format: 'json',
-            generator: 'search',
-            gsrnamespace: '6',
-            gsrsearch: cirrus,
-            gsrlimit: '50',
-            prop: 'imageinfo',
-            iiprop: 'url|size|mime|extmetadata',
-            iiurlwidth: '1600',
-          });
+          const runCommonsSearch = async (gsrsearch: string) => {
+            const params = new URLSearchParams({
+              action: 'query',
+              format: 'json',
+              generator: 'search',
+              gsrnamespace: '6',
+              gsrsearch,
+              gsrlimit: '50',
+              prop: 'imageinfo',
+              iiprop: 'url|size|mime|extmetadata',
+              iiurlwidth: '1600',
+            });
+            const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`, {
+              headers: { 'User-Agent': WIKI_UA, 'Api-User-Agent': WIKI_UA },
+            });
+            if (!res.ok) return { ok: false as const, status: res.status, pages: [] as any[] };
+            const json = (await res.json()) as any;
+            return {
+              ok: true as const,
+              status: 200,
+              pages: Object.values(json?.query?.pages || {}) as any[],
+            };
+          };
 
-          const wikiRes = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`, {
-            headers: { 'User-Agent': WIKI_UA, 'Api-User-Agent': WIKI_UA },
-          });
-          if (!wikiRes.ok) {
-            return jsonRes({ ok: false, error: `Wikimedia HTTP ${wikiRes.status}`, images: [] }, 502);
+          const cirrus = `${searchTermEnglish} filetype:bitmap fileres:>900 -intitle:map -intitle:svg -intitle:flag`;
+          let searchRes = await runCommonsSearch(cirrus);
+          // Fallback automático si el filtro estricto fileres:>900 devuelve 0 resultados
+          if (!searchRes.ok || searchRes.pages.length === 0) {
+            searchRes = await runCommonsSearch(`${searchTermEnglish} filetype:bitmap`);
+          }
+          if (!searchRes.ok || searchRes.pages.length === 0) {
+            searchRes = await runCommonsSearch(searchTermEnglish);
+          }
+          if (!searchRes.ok) {
+            return jsonRes({ ok: false, error: `Wikimedia HTTP ${searchRes.status}`, images: [] }, 502);
           }
 
-          const wikiJson = (await wikiRes.json()) as any;
-          const pages = Object.values(wikiJson?.query?.pages || {}) as any[];
+          const pages = searchRes.pages;
           const candidates: any[] = [];
 
           for (const page of pages) {

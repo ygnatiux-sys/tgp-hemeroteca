@@ -4,265 +4,156 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-  <meta name="theme-color" content="#0b0d11" />
-  <title>TGP Imprenta &amp; Revistero · Taller Visual Privado</title>
+  <meta name="theme-color" content="#0f1012" />
+  <title>TGP Imprenta &amp; Revistero · Taller Editorial</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Las 5 fuentes WOW monumentales originales de WikiCinematicHero + Gloock + Plus Jakarta Sans -->
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Gloock&family=IBM+Plex+Mono:wght@400;500;600&family=League+Spartan:wght@700;800;900&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 </head>
 <body>
-  <header class="studio-header">
-    <div class="studio-brand">
-      <span class="dot"></span>
-      <span>TGP Imprenta &amp; Revistero</span>
-    </div>
+  <div class="studio-shell">
+    <!-- 1. LIENZO DESNUDO (ESCRITORIO) -->
+    <main class="desk-canvas" aria-label="Lienzo editorial">
+      <button id="btn-reopen-sidebar" type="button" class="reopen-btn">Copiloto</button>
 
-    <nav class="studio-tabs" aria-label="Talleres Visuales">
-      <button type="button" class="st-tab active" data-tab="workbench">📸 Hero 90vh &amp; Mesa de Luz</button>
-      <button type="button" class="st-tab" data-tab="flipbook">📖 Flipbook 3D A5 + Bézier</button>
-      <button type="button" class="st-tab" data-tab="estilos">🎨 Estilos Revista (5)</button>
-      <button type="button" class="st-tab" data-tab="soma">📄 Soma-Wiki (.DOCX)</button>
-      <button type="button" class="st-tab" data-tab="vault">🗂️ Bóveda R2</button>
-    </nav>
-
-    <a href="https://scriptorium.thegreatpuzzleproject.com" class="back-link">← Scriptorium</a>
-  </header>
-
-  <!-- ==================== PANEL 1: HERO 90vh FULL-BLEED + MESA DE LUZ (.WEBP → R2) ==================== -->
-  <main id="panel-workbench" class="tab-panel active">
-    <section class="hero-cinemax" id="tgp-cinemax-hero">
-      <img id="hero-img" src="" alt="Acervo Curado TGP" />
-      <div class="hero-gradient"></div>
-      <button id="hero-prev" type="button" class="hero-nav-btn hero-nav-prev" aria-label="Anterior">‹</button>
-      <button id="hero-next" type="button" class="hero-nav-btn hero-nav-next" aria-label="Siguiente">›</button>
-
-      <div class="hero-overlay">
-        <div class="hero-meta-box">
-          <div class="hero-eyebrow">
-            <span>Acervo TGP</span>
-            <span>·</span>
-            <span>Patrimonio Histórico 1600px</span>
-            <span id="hero-counter" style="color:#fff;margin-left:6px;">01 / 12</span>
-          </div>
-          <h1 id="hero-title" class="hero-title wow-font-0">Cargando acervo...</h1>
-          <p id="hero-desc" class="hero-desc"></p>
-          <div class="hero-meta-row">
-            <span id="hero-meta"></span>
-            <a href="#wb-anchor" class="btn-white" style="text-decoration:none;padding:6px 14px;font-size:11.5px;">Explorar Mesa de Luz ↓</a>
-          </div>
+      <article id="stage-sheet" class="editorial-sheet" data-ink="carbon" data-orientation="portrait">
+        <div class="sheet-media-frame">
+          <img id="stage-img" src="" alt="Lámina editorial activa" />
+          <div id="stage-grain" class="sheet-grain"></div>
         </div>
-      </div>
-      <div id="hero-progress" class="hero-progress"></div>
-    </section>
-
-    <div class="panel-inner" id="wb-anchor">
-      <section class="wb-box">
-        <div class="wb-bar">
-          <form id="search-form" class="search-row">
-            <input id="wb-query" type="text" class="inp" value="Saqqara pyramid" placeholder="Buscar en Wikimedia Commons (ej: Göbekli Tepe, Piri Reis, Tikal, Moais)..." />
-            <span id="en-pill" style="align-self:center;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);">EN: Auto</span>
-            <button id="btn-search" type="submit" class="btn-white">Buscar (40)</button>
-          </form>
-
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            <button id="btn-top12" type="button" class="btn-ghost">Top 12</button>
-            <button id="btn-all" type="button" class="btn-ghost">Todas</button>
-            <button id="btn-none" type="button" class="btn-ghost">Limpiar</button>
-          </div>
-        </div>
-
-        <div class="wb-bar" style="background:rgba(0,0,0,0.28);">
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            <button type="button" class="btn-ghost active" data-filter="all">Todas (<span id="count-all">0</span>)</button>
-            <button type="button" class="btn-ghost" data-filter="cc0">Solo CC0</button>
-            <button type="button" class="btn-ghost" data-filter="landscape">Panorámicas</button>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);">
-              Sel: <strong id="wb-sel-count" style="color:#fff;">0</strong>
-            </span>
-            <select id="sel-thesis" class="inp" style="padding:5px 10px;font-size:11px;max-width:190px;">
-              <option value="">Sin vincular a tesina</option>
-            </select>
-            <button id="btn-push-hero" type="button" class="btn-ghost">▶ Hero 90vh</button>
-            <button id="btn-copy-md" type="button" class="btn-ghost">📝 Markdown</button>
-            <button
-              id="btn-upload-r2"
-              type="button"
-              class="btn-gold tgp-tip"
-              data-tip="☁️ Comprime .WebP en tu navegador y escribe en R2 + D1 ($0 IA · pide confirmación antes de subir)"
-              title="Comprime .WebP en tu navegador y escribe en R2 + D1 ($0 IA · pide confirmación antes de subir)"
-            >☁️ .WebP → R2 + D1</button>
-          </div>
-        </div>
-
-        <div id="r2-panel" class="r2-panel">
-          <div id="r2-status" style="color:#6ee7b7;font-weight:600;">Listo.</div>
-          <div id="r2-log" class="r2-log"></div>
-        </div>
-
-        <div id="wb-grid" class="photo-grid"></div>
-      </section>
-    </div>
-  </main>
-
-  <!-- ==================== PANEL 2: FLIPBOOK 3D A5 (76dvh CHASIS CUERO) + THREE.JS BÉZIER ==================== -->
-  <section id="panel-flipbook" class="tab-panel">
-    <div class="panel-inner" id="flipbook-print-area">
-      <!-- Barra minimalista 1 línea -->
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding:10px 18px;border-radius:999px;background:rgba(24,27,34,0.85);border:1px solid var(--border);">
-        <div style="display:flex;align-items:baseline;gap:12px;">
-          <h2 id="mag-header-title" style="font-family:'Gloock',serif;font-size:1.35rem;color:#fff;">Monografía Visual A5</h2>
-          <span id="mag-format-badge" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);">A5 148×210 mm</span>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <button id="flip-prev" type="button" class="btn-ghost">‹</button>
-          <span id="mag-page-indicator" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);padding:0 8px;">Portada</span>
-          <button id="flip-next" type="button" class="btn-ghost">›</button>
-          <button id="flip-persp" type="button" class="btn-ghost">📐 3D</button>
-          <button id="flip-orient" type="button" class="btn-ghost">🖼️ Apaisado</button>
-          <button id="flip-print" type="button" class="btn-gold">🖨️ PDF A5</button>
-        </div>
-      </div>
-
-      <!-- Escenario 76dvh con Chasis 3D de Cuero + Cantos de Hojas Apiladas -->
-      <div class="book-mockup-stage">
-        <div class="book-stage-glow"></div>
-        <div class="book-perspective-wrapper">
-          <div id="tgp-book-chassis" class="book-chassis" data-state="cover">
-            <div class="book-desk-shadow-plate"></div>
-            <div class="book-hardcover-base"></div>
-            <div class="book-pages-edge-left"></div>
-            <div class="book-pages-edge-right"></div>
-            <div class="book-pages-edge-bottom">
-              <div class="book-paper-ridges-left"></div>
-              <div class="book-spine-notch"></div>
-              <div class="book-paper-ridges-right"></div>
-            </div>
-            <div id="flipbook-host" style="position:relative;z-index:20;display:flex;align-items:center;justify-content:center;"></div>
-          </div>
-        </div>
-        <div style="margin-top:34px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);z-index:30;">
-          Arrastrá las esquinas de la página o usá ← →
-        </div>
-      </div>
-
-      <!-- Escenario Three.js Curva Cúbica de Bézier -->
-      <div class="stage-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <footer class="sheet-footer">
           <div>
-            <div class="hero-eyebrow" style="margin-bottom:2px;">Three.js · Malla Deformable en Navegador</div>
-            <h3 style="font-family:'Gloock',serif;font-size:1.2rem;">Inspección de Pliego con Curva Cúbica de Bézier</h3>
+            <div id="stage-cap-title" class="sheet-cap-title">Moai Rano Raraku</div>
+            <div id="stage-cap-credit" class="sheet-cap-credit">Aurbina · Public domain</div>
           </div>
-          <label style="display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);">
-            <span>Curvatura Bézier:</span>
+          <div id="stage-cap-meta" class="sheet-cap-meta">A5 Vertical · Ink Carbon</div>
+        </footer>
+      </article>
+    </main>
+
+    <!-- 2. COPILOTO LATERAL (INLINE / HITL) -->
+    <aside class="copilot-sidebar" aria-label="Copiloto Editorial">
+      <header class="copilot-top">
+        <div class="copilot-brand">
+          <span class="dot"></span>
+          <span>Imprenta &amp; Revistero</span>
+        </div>
+        <div class="copilot-top-actions">
+          <button id="btn-help-popover" type="button" class="icon-btn" title="Carta de Tintas y Formatos">(?)</button>
+          <button id="btn-toggle-sidebar" type="button" class="icon-btn" title="Plegar panel">›</button>
+        </div>
+
+        <!-- POPOVER (?) CARTA DE TINTAS Y FORMATOS -->
+        <div id="help-popover" class="help-popover" role="dialog" aria-label="Carta de Tintas y Formatos">
+          <h4>Carta de Tintas y Formatos</h4>
+          <ul>
+            <li><strong>A3 (297×420 mm):</strong> Panorámicas &ge; 2600px, mapas y pliegos de apertura.</li>
+            <li><strong>A4 (210×297 mm):</strong> Dossier estándar y láminas documentales (&ge; 1500px).</li>
+            <li><strong>A5 (148×210 mm):</strong> Monografías de bolsillo y retratos verticales.</li>
+          </ul>
+          <h4>Perfiles de Revelado</h4>
+          <ul>
+            <li><strong>Ink Carbon:</strong> Monocromo de alto contraste para escultura y piedra.</li>
+            <li><strong>Ink Sepia:</strong> Tono algodón de archivo con grano sutil.</li>
+            <li><strong>Blanco Editorial:</strong> Color corregido y desaturado sobre papel marfil.</li>
+            <li><strong>Recorte Asimétrico:</strong> Aire de imprenta generoso con crédito visible.</li>
+          </ul>
+          <p style="font-size:10.5px;color:#8e949e;border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;">
+            Crédito Wikimedia: conservar siempre autor y licencia (CC0 / CC BY-SA) en el pie de lámina al exportar.
+          </p>
+        </div>
+      </header>
+
+      <div class="copilot-body">
+        <!-- Búsqueda / Insumos -->
+        <form id="copilot-search-form" class="search-box">
+          <input id="copilot-query" type="text" class="search-input" placeholder="Buscar en Wikimedia (ej. Machu Picchu, Saqqara)..." />
+          <button type="submit" class="btn-hairline">Buscar</button>
+        </form>
+
+        <div class="src-tabs">
+          <button id="tab-src-wiki" type="button" class="src-tab active">Wikimedia</button>
+          <button id="tab-src-vault" type="button" class="src-tab">Bóveda R2</button>
+        </div>
+
+        <div id="thumb-strip" class="thumb-strip"></div>
+
+        <!-- Tarjeta Monocromática Inline (HITL) -->
+        <div id="copilot-card-host"></div>
+
+        <!-- Salidas Reales -->
+        <div class="hitl-card">
+          <div class="hitl-card-head">
+            <span class="hitl-eyebrow">Salidas Reales</span>
+            <span class="hitl-tag">R2 · PDF · 4:5</span>
+          </div>
+          <div class="hitl-actions">
+            <button id="btn-export-r2" type="button" class="btn-hairline btn-hairline-primary">.WebP → R2 + D1</button>
+            <button id="btn-export-carousel" type="button" class="btn-hairline">Lámina 4:5</button>
+            <button id="btn-export-pdf" type="button" class="btn-hairline">PDF A5/A4</button>
+          </div>
+          <div class="hitl-actions" style="padding-top:6px;border-top:1px solid var(--border);">
+            <button id="btn-open-flipbook" type="button" class="btn-hairline">Flipbook 3D</button>
+            <button id="btn-open-soma" type="button" class="btn-hairline">Soma-Wiki (.DOCX)</button>
+          </div>
+          <div id="copilot-status" class="copilot-status">Listo.</div>
+          <a id="last-r2-link" href="#" target="_blank" rel="noopener" class="output-link"></a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MOTORES HEREDADOS BAJO DEMANDA (SIN RUIDO EN LA VISTA PRINCIPAL; BÉZIER SOLO EN ?lab=bezier) -->
+  <div id="legacy-drawer" class="legacy-drawer" role="dialog" aria-modal="true">
+    <div class="legacy-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <span class="hitl-eyebrow">Motores Editoriales Complementarios</span>
+        <button id="btn-close-legacy" type="button" class="btn-hairline">Cerrar (ESC)</button>
+      </div>
+
+      <section id="legacy-panel-flipbook" class="legacy-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+          <span id="mag-header-title" style="font-family:'Gloock',serif;font-size:1.15rem;">Monografía Visual A5</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="flip-prev" type="button" class="btn-hairline">‹</button>
+            <span id="mag-page-indicator" class="hitl-eyebrow">Portada</span>
+            <button id="flip-next" type="button" class="btn-hairline">›</button>
+            <button id="flip-print" type="button" class="btn-hairline btn-hairline-primary">Imprimir PDF A5</button>
+          </div>
+        </div>
+        <div id="flipbook-host" style="min-height:420px;display:flex;align-items:center;justify-content:center;"></div>
+
+        <!-- Three.js Curva Cúbica de Bézier: oculto por defecto, solo visible con ?lab=bezier -->
+        <div id="bezier-lab-block" class="hidden" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="hitl-eyebrow">Laboratorio Bézier (Three.js · Flag ?lab=bezier)</span>
             <input id="bezier-slider" type="range" min="0" max="1.2" step="0.02" value="0.35" />
-          </label>
-        </div>
-        <div id="three-bezier-host" style="width:100%;height:340px;border-radius:14px;background:#07090d;overflow:hidden;"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== PANEL 3: ESTILOS DE REVISTA ORIGINALES (5 PLANTILLAS) ==================== -->
-  <section id="panel-estilos" class="tab-panel">
-    <div style="padding:10px 20px;background:#12151c;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn-ghost active" data-estilo="/estilos/apple-dual-bento.html">📱 Apple Dual Bento</button>
-        <button type="button" class="btn-ghost" data-estilo="/estilos/dark-academia.html">📜 Dark Academia</button>
-        <button type="button" class="btn-ghost" data-estilo="/estilos/cinematic-factory.html">🎬 Cinematic Factory</button>
-        <button type="button" class="btn-ghost" data-estilo="/estilos/broken-editorial.html">📰 Broken Editorial</button>
-        <button type="button" class="btn-ghost" data-estilo="/estilos/visor-hub.html">⚡ Visor Hub</button>
-      </div>
-      <a id="estilo-full-link" href="/estilos/apple-dual-bento.html" target="_blank" rel="noopener" class="back-link">↗ Pantalla Completa</a>
-    </div>
-    <iframe id="estilo-frame" src="/estilos/apple-dual-bento.html" style="width:100%;height:calc(100vh - 96px);border:0;background:#000;"></iframe>
-  </section>
-
-  <!-- ==================== PANEL 4: SOMA-WIKI (.DOCX CON IMÁGENES) ==================== -->
-  <section id="panel-soma" class="tab-panel">
-    <div class="panel-inner">
-      <div class="stage-card" style="margin-top:0;display:flex;flex-direction:column;gap:14px;">
-        <div>
-          <div class="hero-eyebrow" style="margin-bottom:2px;">Soma-Wiki · Compilador Word 100% en Navegador</div>
-          <h2 style="font-family:'Gloock',serif;font-size:1.55rem;">Exportador Editorial .DOCX con Láminas Incrustadas</h2>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
-          <div>
-            <label style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);display:block;margin-bottom:4px;">Cargar desde D1 (Capítulos Atelier / Dossiers Soma)</label>
-            <select id="soma-select" class="inp" style="width:100%;border-radius:10px;">
-              <option value="__custom__">✍️ Redacción libre / Pegar Markdown...</option>
-            </select>
           </div>
-          <div>
-            <label style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);display:block;margin-bottom:4px;">Título del documento Word</label>
-            <input id="soma-title" type="text" class="inp" style="width:100%;border-radius:10px;" value="Dossier Patrimonial TGP" />
-          </div>
+          <div id="three-bezier-host" style="width:100%;height:300px;border-radius:10px;background:#07090d;"></div>
         </div>
+      </section>
 
-        <textarea id="soma-md" rows="13" class="inp" style="width:100%;border-radius:12px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.55;" placeholder="# Título del Capítulo&#10;&#10;Pegá o cargá desde D1 tu capítulo compilado..."></textarea>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cbd5e1;cursor:pointer;">
+      <section id="legacy-panel-soma" class="legacy-panel">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <span class="hitl-eyebrow">Soma-Wiki · Exportador .DOCX con Láminas Incrustadas</span>
+          <select id="soma-select" class="search-input"><option value="__custom__">Redacción libre / Pegar Markdown...</option></select>
+          <input id="soma-title" type="text" class="search-input" value="Dossier Patrimonial TGP" />
+          <textarea id="soma-md" rows="10" class="search-input" style="font-family:'IBM Plex Mono',monospace;" placeholder="# Título del Capítulo..."></textarea>
+          <label style="font-size:12px;color:#9aa0a6;display:flex;gap:8px;align-items:center;">
             <input id="soma-inc-photos" type="checkbox" checked />
-            <span>Anexar hasta 8 láminas seleccionadas en Mesa de Luz con crédito legal</span>
+            <span>Anexar láminas con crédito legal Wikimedia</span>
           </label>
-          <button id="btn-generate-docx" type="button" class="btn-gold">📥 Descargar Word (.DOCX con Imágenes)</button>
+          <button id="btn-generate-docx" type="button" class="btn-hairline btn-hairline-primary" style="align-self:flex-start;">Descargar Word (.DOCX)</button>
+          <div id="soma-status" class="copilot-status"></div>
         </div>
-        <div id="soma-status" style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--emerald);"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== PANEL 5: BÓVEDA R2 (media_assets) ==================== -->
-  <section id="panel-vault" class="tab-panel">
-    <div class="panel-inner">
-      <div class="wb-box">
-        <div class="wb-bar">
-          <div>
-            <div class="hero-eyebrow" style="margin-bottom:2px;">Cloudflare R2 (tgp-storage/vault-media/revistero/) + D1</div>
-            <h2 style="font-family:'Gloock',serif;font-size:1.45rem;">Bóveda de Activos .WebP Comprimidos</h2>
-          </div>
-          <span id="vault-count" style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--gold);">0 activos</span>
-        </div>
-        <div id="vault-grid" class="photo-grid"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== MODAL LIGHTBOX HD FULL-SCREEN 98vw × 97vh ==================== -->
-  <div id="hd-modal" class="modal-bg" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="lb-stage" id="lb-stage">
-        <img id="md-img" src="" alt="" />
-        <button id="md-prev" type="button" class="hero-nav-btn hero-nav-prev" style="opacity:0.75;">‹</button>
-        <button id="md-next" type="button" class="hero-nav-btn hero-nav-next" style="opacity:0.75;">›</button>
-      </div>
-      <div style="padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-left:1px solid var(--border);">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="hero-eyebrow" style="margin:0;">Inspección HD 1600px</span>
-            <span id="md-counter" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);">01 / 40</span>
-          </div>
-          <h3 id="md-title" style="font-family:'Gloock',serif;font-size:1.35rem;margin-top:10px;line-height:1.18;"></h3>
-          <div id="md-author" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);margin-top:8px;"></div>
-          <p id="md-desc" style="font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6;max-height:42vh;overflow-y:auto;"></p>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button id="md-autoplay" type="button" class="btn-ghost">▶ Auto (4.5s)</button>
-          <button id="md-close" type="button" class="btn-white">Cerrar visor (ESC)</button>
-        </div>
-      </div>
+      </section>
     </div>
   </div>
 
-  <script src="/workbench.js"></script>
+  <script type="module" src="/copilot-hitl.js"></script>
   <script type="module" src="/flipbook-bezier.js"></script>
   <script type="module" src="/soma-docx.js"></script>
 </body>
