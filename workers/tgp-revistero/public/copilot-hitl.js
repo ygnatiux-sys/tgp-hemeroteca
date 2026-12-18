@@ -745,19 +745,45 @@ function initRevisteroCopilot() {
   $('btn-open-flipbook')?.addEventListener('click', () => {
     $('legacy-drawer')?.classList.add('open');
     $('legacy-panel-flipbook')?.classList.add('active');
+    $('legacy-panel-estilos')?.classList.remove('active');
     $('legacy-panel-soma')?.classList.remove('active');
+    window.dispatchEvent(new CustomEvent('tgp:mount-flipbook'));
+  });
+  $('btn-open-estilos')?.addEventListener('click', () => {
+    $('legacy-drawer')?.classList.add('open');
+    $('legacy-panel-estilos')?.classList.add('active');
+    $('legacy-panel-flipbook')?.classList.remove('active');
+    $('legacy-panel-soma')?.classList.remove('active');
+  });
+  $('estilo-select')?.addEventListener('change', (e) => {
+    const src = e.target.value;
+    const frame = $('estilo-frame');
+    const link = $('estilo-full-link');
+    if (frame) frame.src = src;
+    if (link) link.href = src;
   });
   $('btn-open-soma')?.addEventListener('click', () => {
     $('legacy-drawer')?.classList.add('open');
     $('legacy-panel-soma')?.classList.add('active');
     $('legacy-panel-flipbook')?.classList.remove('active');
+    $('legacy-panel-estilos')?.classList.remove('active');
   });
   $('btn-close-legacy')?.addEventListener('click', () => $('legacy-drawer')?.classList.remove('open'));
+
+  window.TGP_Revistero = {
+    getSelectedImages: () => {
+      const list = currentList();
+      const picked = list.filter((x) => state.selectedIds.has(x.id));
+      return picked.length ? picked : list.slice(0, 12);
+    },
+    getQueryTitle: () => state.query || state.activeImage?.cleanTitle || 'Monografía Visual TGP',
+  };
 
   if (new URLSearchParams(window.location.search).get('lab') === 'bezier') {
     $('bezier-lab-block')?.classList.remove('hidden');
     $('legacy-drawer')?.classList.add('open');
     $('legacy-panel-flipbook')?.classList.add('active');
+    setTimeout(() => window.dispatchEvent(new CustomEvent('tgp:mount-flipbook')), 150);
   }
 
   selectByIndex(0);
