@@ -9,15 +9,16 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Las 5 fuentes WOW monumentales + IBM Plex Mono + Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Gloock&family=IBM+Plex+Mono:wght@400;500&family=League+Spartan:wght@700;800&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 </head>
 <body>
   <div class="studio-shell">
-    <!-- 1. LIENZO DESNUDO (ESCRITORIO) -->
+    <!-- 1. LIENZO DESNUDO + NAVEGACIÓN LATERAL + DOCK DE SELECCIÓN -->
     <main class="desk-canvas" aria-label="Lienzo editorial">
-      <!-- Retorno discreto al ecosistema TGP (sin barra pesada) -->
+      <!-- Retorno discreto al ecosistema TGP -->
       <nav class="desk-nav" aria-label="Navegación TGP">
         <a href="https://thegreatpuzzleproject.com/tgp-app" class="desk-nav-link" title="Volver al Hub Central TGP">← Hub</a>
         <a href="https://grafo.thegreatpuzzleproject.com/tgp-app/bento-hubs/" class="desk-nav-link" title="Ir al Grafo Bento Hubs">Grafo</a>
@@ -25,21 +26,51 @@
         <a href="https://scriptorium.thegreatpuzzleproject.com" class="desk-nav-link" title="Ir a Scriptorium">Scriptorium</a>
       </nav>
 
-      <button id="btn-reopen-sidebar" type="button" class="reopen-btn">Copiloto</button>
+      <!-- Controles flotantes arriba a la derecha del lienzo: Visor IMAX + Reabrir Copiloto -->
+      <div class="desk-top-right">
+        <span id="stage-counter" class="desk-pill-muted">01 / 03</span>
+        <button id="btn-open-imax" type="button" class="desk-pill-btn" title="Abrir lámina actual en Visor IMAX (tecla F)">⤢ IMAX</button>
+        <button id="btn-reopen-sidebar" type="button" class="reopen-btn">Copiloto</button>
+      </div>
 
-      <article id="stage-sheet" class="editorial-sheet" data-ink="carbon" data-orientation="portrait">
-        <div class="sheet-media-frame">
-          <img id="stage-img" src="" alt="Lámina editorial activa" />
-          <div id="stage-grain" class="sheet-grain"></div>
-        </div>
-        <footer class="sheet-footer">
-          <div>
-            <div id="stage-cap-title" class="sheet-cap-title">Moai Rano Raraku</div>
-            <div id="stage-cap-credit" class="sheet-cap-credit">Aurbina · Public domain</div>
+      <!-- Flechas laterales sutiles para recorrer el lote -->
+      <button id="stage-prev" type="button" class="stage-arrow stage-arrow-left" aria-label="Lámina anterior">‹</button>
+      <button id="stage-next" type="button" class="stage-arrow stage-arrow-right" aria-label="Lámina siguiente">›</button>
+
+      <!-- Pliego activo -->
+      <div class="stage-center">
+        <article id="stage-sheet" class="editorial-sheet" data-ink="carbon" data-orientation="portrait">
+          <div class="sheet-media-frame">
+            <img id="stage-img" src="" alt="Lámina editorial activa" />
+            <div id="stage-grain" class="sheet-grain"></div>
           </div>
-          <div id="stage-cap-meta" class="sheet-cap-meta">A5 Vertical · Ink Carbon</div>
-        </footer>
-      </article>
+          <footer class="sheet-footer">
+            <div>
+              <div id="stage-cap-title" class="sheet-cap-title wow-font-0">Moai Rano Raraku</div>
+              <div id="stage-cap-credit" class="sheet-cap-credit">Aurbina · Public domain</div>
+            </div>
+            <div id="stage-cap-meta" class="sheet-cap-meta">A5 Vertical · Ink Carbon</div>
+          </footer>
+        </article>
+      </div>
+
+      <!-- Dock inferior limpio de Selección / Deselección del lote -->
+      <section class="selection-dock" aria-label="Selección de láminas del lote">
+        <div class="selection-dock-head">
+          <div class="selection-dock-left">
+            <span class="hitl-eyebrow">Selección del lote</span>
+            <span id="sel-badge" class="sel-count-pill">Sel: 0 / 3</span>
+          </div>
+          <div id="ephemeral-suggestion" class="ephemeral-tip hidden"></div>
+          <div class="selection-dock-actions">
+            <button id="btn-sel-top3" type="button" class="mini-btn" title="Quedarse con las 3 mejores para Hero">Top 3 Hero</button>
+            <button id="btn-sel-top12" type="button" class="mini-btn" title="Seleccionar las 12 mejores del lote">Top 12</button>
+            <button id="btn-sel-all" type="button" class="mini-btn">Todas</button>
+            <button id="btn-sel-clear" type="button" class="mini-btn">Limpiar</button>
+          </div>
+        </div>
+        <div id="dock-filmstrip" class="dock-filmstrip"></div>
+      </section>
     </main>
 
     <!-- 2. COPILOTO LATERAL (INLINE / HITL) -->
@@ -48,14 +79,14 @@
         <div class="copilot-brand">
           <span class="dot"></span>
           <span>Imprenta &amp; Revistero</span>
-          <span class="cost-badge cost-free" title="Todo el revelado, variantes y descargas corren 100 % en tu navegador sin gastar créditos de IA ni Cloud Run">$0 · Local</span>
+          <span class="cost-badge cost-free" title="Todo el revelado, variantes, fuentes WOW, IMAX y descargas corren 100 % en tu navegador sin gastar créditos de IA ni Cloud Run">$0 · Local</span>
         </div>
         <div class="copilot-top-actions">
           <button id="btn-help-popover" type="button" class="icon-btn" title="Carta de Tintas y Formatos">(?)</button>
           <button id="btn-toggle-sidebar" type="button" class="icon-btn" title="Plegar panel">›</button>
         </div>
 
-        <!-- POPOVER (?) CARTA DE TINTAS Y FORMATOS (se despliega hacia la izquierda para NO tapar el Copiloto) -->
+        <!-- POPOVER (?) CARTA DE TINTAS Y FORMATOS (a la izquierda, nunca tapa el Copiloto) -->
         <div id="help-popover" class="help-popover" role="dialog" aria-label="Carta de Tintas y Formatos">
           <h4>Carta de Tintas y Formatos</h4>
           <ul>
@@ -63,37 +94,58 @@
             <li><strong>A4 (210×297 mm):</strong> Dossier estándar y láminas documentales (&ge; 1500px).</li>
             <li><strong>A5 (148×210 mm):</strong> Monografías de bolsillo y retratos verticales.</li>
           </ul>
-          <h4>Perfiles de Revelado</h4>
+          <h4>Perfiles de Revelado &amp; Fuentes WOW</h4>
           <ul>
-            <li><strong>Ink Carbon:</strong> Monocromo de alto contraste para escultura y piedra.</li>
-            <li><strong>Ink Sepia:</strong> Tono algodón de archivo con grano sutil.</li>
-            <li><strong>Blanco Editorial:</strong> Color corregido y desaturado sobre papel marfil.</li>
-            <li><strong>Recorte Asimétrico:</strong> Aire de imprenta generoso con crédito visible.</li>
+            <li><strong>Ink Carbon / Ink Sepia / Blanco Editorial / Recorte Asimétrico.</strong></li>
+            <li><strong>5 Fuentes WOW:</strong> Gloock, Cinzel, Syne, Oswald y League Spartan (cambiables desde Ajustar).</li>
           </ul>
+          <h4>Regla de Costos ($0 sin sorpresas)</h4>
           <p style="font-size:10.5px;color:#8e949e;border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;">
-            Crédito Wikimedia: conservar siempre autor y licencia (CC0 / CC BY-SA) en el pie de lámina al exportar.
+            Revelado, fuentes, IMAX, Lámina 4:5, PDF, Flipbook y DOCX corren <strong>100 % en tu PC ($0)</strong>.
+            Solo <strong>.WebP → R2 + D1</strong> escribe en tu bucket Cloudflare (pide confirmación previa; 0 créditos Cloud Run/IA).
           </p>
         </div>
       </header>
 
       <div class="copilot-body">
-        <!-- Búsqueda / Insumos -->
-        <form id="copilot-search-form" class="search-box">
-          <input id="copilot-query" type="text" class="search-input" placeholder="Buscar en Wikimedia (ej. Machu Picchu, Saqqara)..." />
-          <button type="submit" class="btn-hairline">Buscar</button>
-        </form>
-
-        <div class="src-tabs">
-          <button id="tab-src-wiki" type="button" class="src-tab active">Wikimedia</button>
-          <button id="tab-src-vault" type="button" class="src-tab">Bóveda R2</button>
+        <!-- Saludo inicial + contexto flash + sugerencias proactivas -->
+        <div id="copilot-greeting" class="greeting-card">
+          <div class="greeting-head">
+            <span class="hitl-eyebrow">Copiloto · Contexto Activo</span>
+            <button id="btn-dismiss-greeting" type="button" class="icon-btn-xs" title="Ocultar saludo">×</button>
+          </div>
+          <p id="greeting-text" class="hitl-summary">
+            Hola Xavier. Estás en modo <strong>$0 Local</strong>. Elegí lote <strong>40 / 12 / 3 Hero</strong> para buscar en Wikimedia, marcá tus favoritas en la tira inferior o abrí <strong>⤢ IMAX</strong>.
+          </p>
+          <div class="hitl-actions">
+            <button type="button" data-quick-search="Machu Picchu" data-quick-limit="12" class="btn-hairline">Probar Machu Picchu (12)</button>
+            <button type="button" data-quick-search="Saqqara" data-quick-limit="3" class="btn-hairline">Saqqara (3 Hero)</button>
+          </div>
         </div>
 
-        <div id="thumb-strip" class="thumb-strip"></div>
+        <!-- Buscador Wikimedia con modos 40 / 12 / 3 Hero -->
+        <form id="copilot-search-form" class="search-wrap">
+          <div class="search-box">
+            <input id="copilot-query" type="text" class="search-input" placeholder="Buscar en Wikimedia (ej. Machu Picchu, Piri Reis)..." />
+            <button id="btn-run-search" type="submit" class="btn-hairline btn-hairline-primary">Buscar (40)</button>
+          </div>
+          <div class="mode-bar">
+            <div class="src-tabs">
+              <button id="tab-src-wiki" type="button" class="src-tab active">Wikimedia</button>
+              <button id="tab-src-vault" type="button" class="src-tab">Bóveda R2</button>
+            </div>
+            <div class="limit-tabs" aria-label="Tamaño de lote">
+              <button type="button" data-limit="40" class="limit-btn active">40</button>
+              <button type="button" data-limit="12" class="limit-btn">12</button>
+              <button type="button" data-limit="3" class="limit-btn">3 Hero</button>
+            </div>
+          </div>
+        </form>
 
         <!-- Tarjeta Monocromática Inline (HITL) -->
         <div id="copilot-card-host"></div>
 
-        <!-- Salidas Reales (con transparencia explícita de costo: Local $0 vs Nube R2/D1) -->
+        <!-- Salidas Reales (con transparencia explícita de costo) -->
         <div class="hitl-card">
           <div class="hitl-card-head">
             <span class="hitl-eyebrow">Salidas Reales</span>
@@ -121,11 +173,31 @@
     </aside>
   </div>
 
-  <!-- MOTORES HEREDADOS BAJO DEMANDA (SIN RUIDO EN LA VISTA PRINCIPAL; BÉZIER SOLO EN ?lab=bezier) -->
+  <!-- VISOR IMAX FULL-SCREEN (98vw × 97vh · RESTAURADO) -->
+  <div id="imax-modal" class="imax-modal" role="dialog" aria-modal="true" aria-label="Visor IMAX">
+    <div class="imax-bar">
+      <div class="imax-bar-left">
+        <span id="imax-counter" class="hitl-eyebrow">01 / 03</span>
+        <span id="imax-title" class="imax-title wow-font-0"></span>
+      </div>
+      <div class="imax-bar-right">
+        <button id="imax-toggle-sel" type="button" class="btn-hairline">Seleccionar</button>
+        <button id="imax-close" type="button" class="btn-hairline btn-hairline-primary">Cerrar (ESC)</button>
+      </div>
+    </div>
+    <div class="imax-stage">
+      <button id="imax-prev" type="button" class="stage-arrow stage-arrow-left" aria-label="Anterior">‹</button>
+      <img id="imax-img" src="" alt="" />
+      <button id="imax-next" type="button" class="stage-arrow stage-arrow-right" aria-label="Siguiente">›</button>
+    </div>
+    <div id="imax-credit" class="imax-credit"></div>
+  </div>
+
+  <!-- MOTORES HEREDADOS BAJO DEMANDA (FLIPBOOK 3D / SOMA-WIKI .DOCX / BÉZIER EN ?lab=bezier) -->
   <div id="legacy-drawer" class="legacy-drawer" role="dialog" aria-modal="true">
     <div class="legacy-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);">
-        <span class="hitl-eyebrow">Motores Editoriales Complementarios</span>
+        <span class="hitl-eyebrow">Motores Editoriales Complementarios ($0 Local)</span>
         <button id="btn-close-legacy" type="button" class="btn-hairline">Cerrar (ESC)</button>
       </div>
 
@@ -141,7 +213,6 @@
         </div>
         <div id="flipbook-host" style="min-height:420px;display:flex;align-items:center;justify-content:center;"></div>
 
-        <!-- Three.js Curva Cúbica de Bézier: oculto por defecto, solo visible con ?lab=bezier -->
         <div id="bezier-lab-block" class="hidden" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="hitl-eyebrow">Laboratorio Bézier (Three.js · Flag ?lab=bezier)</span>
@@ -159,7 +230,7 @@
           <textarea id="soma-md" rows="10" class="search-input" style="font-family:'IBM Plex Mono',monospace;" placeholder="# Título del Capítulo..."></textarea>
           <label style="font-size:12px;color:#9aa0a6;display:flex;gap:8px;align-items:center;">
             <input id="soma-inc-photos" type="checkbox" checked />
-            <span>Anexar láminas con crédito legal Wikimedia</span>
+            <span>Anexar láminas seleccionadas con crédito legal Wikimedia</span>
           </label>
           <button id="btn-generate-docx" type="button" class="btn-hairline btn-hairline-primary" style="align-self:flex-start;">Descargar Word (.DOCX)</button>
           <div id="soma-status" class="copilot-status"></div>
