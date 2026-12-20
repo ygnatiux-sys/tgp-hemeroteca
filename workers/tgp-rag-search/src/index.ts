@@ -98,6 +98,7 @@ async function tursoQuery(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12000),
   });
 
   if (!res.ok) {
@@ -156,7 +157,8 @@ export default {
         const t0 = Date.now();
         const res = await tursoQuery(env, [
           { sql: 'SELECT COUNT(*) AS total_libros FROM libros' },
-          { sql: 'SELECT COUNT(*) AS total_fragmentos FROM fragmentos' },
+          // Lee 1 fila del contador interno en vez de escanear las ~385.213 filas de fragmentos
+          { sql: "SELECT COALESCE(seq, 0) AS total_fragmentos FROM sqlite_sequence WHERE name = 'fragmentos' LIMIT 1" },
         ]);
         const totalLibros = Number(res[0].response?.result?.rows?.[0]?.[0]?.value ?? 0);
         const totalFragmentos = Number(res[1].response?.result?.rows?.[0]?.[0]?.value ?? 0);

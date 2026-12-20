@@ -382,6 +382,7 @@ async function tursoQuery(
     body: JSON.stringify({
       requests: [...statements.map((stmt) => ({ type: 'execute', stmt })), { type: 'close' }],
     }),
+    signal: AbortSignal.timeout(15000),
   });
 
   if (!res.ok) {
@@ -464,7 +465,8 @@ export default {
           const t0 = Date.now();
           const res = await tursoQuery(env, [
             { sql: 'SELECT COUNT(*) FROM libros' },
-            { sql: 'SELECT COUNT(*) FROM fragmentos' },
+            // Lee 1 fila del contador interno en vez de escanear las ~385.213 filas de fragmentos
+            { sql: "SELECT COALESCE(seq, 0) FROM sqlite_sequence WHERE name = 'fragmentos' LIMIT 1" },
             { sql: `SELECT (${STRATUM_CASE_SQL}) AS estrato, COUNT(*) AS cnt FROM libros l GROUP BY estrato` },
           ]);
           let totalSemillas = 0;
@@ -909,23 +911,23 @@ export default {
           const activeRubro = String(body.disciplina || '').trim();
           const hasRubroFilter = RUBROS_SET.has(activeRubro);
 
-          // Recomendación semántica en Carril 1 (`libros` via vector_top_k) + refuerzo si FTS5 devolvió < 6 pasajes
+          // Recomendación semántica en Carril 1 (`libros` via índice ANN vector_top_k('idx_libros_emb', ...)) + refuerzo si FTS5 devolvió < 6 pasajes
           let librosSemantica: Array<Record<string, unknown>> = [];
           if (queryVec768) {
             try {
               const vecBookWhere = hasRubroFilter
-                ? "WHERE l.emb IS NOT NULL AND COALESCE(l.rubros_json, '') LIKE ?"
-                : 'WHERE l.emb IS NOT NULL';
-              const vecBookArgs: TursoArg[] = [];
+                ? "WHERE COALESCE(l.rubros_json, '') LIKE ?"
+                : '';
+              const vecBookArgs: TursoArg[] = [{ type: 'text', value: queryVec768 }];
+              vecBookArgs.push({ type: 'integer', value: hasRubroFilter ? '25' : '5' });
               if (hasRubroFilter) vecBookArgs.push({ type: 'text', value: `%"${activeRubro}"%` });
-              vecBookArgs.push({ type: 'text', value: queryVec768 });
               const vbRes = await tursoQuery(env, [
                 {
                   sql: `
                     SELECT l.book_hash, l.titulo_canonico, l.autor, l.anio_publicacion, l.corpus_estatuto, l.rubros_json
-                    FROM libros l
+                    FROM vector_top_k('idx_libros_emb', vector32(?), ?) vt
+                    JOIN libros l ON l.rowid = vt.id
                     ${vecBookWhere}
-                    ORDER BY vector_distance_cos(l.emb, vector32(?)) ASC
                     LIMIT 5
                   `,
                   args: vecBookArgs,
