@@ -67,11 +67,11 @@ function formatAudioTime(sec?: number | null): string {
         </div>
 
         <!-- Columna derecha / inferior: cartelas con respiro -->
-        <div class="relative z-0 flex flex-col gap-6 pt-4 lg:col-span-5 lg:gap-12 lg:py-16">
+        <div class="relative z-0 flex flex-col gap-5 pt-2 lg:col-span-5 lg:gap-12 lg:py-16">
           {escenas.map((esc, idx) => (
             <div
               data-step-index={idx}
-              class="cronica-step flex min-h-[38vh] items-center lg:min-h-[62vh]"
+              class="cronica-step flex min-h-[26vh] items-center sm:min-h-[34vh] lg:min-h-[60vh]"
             >
               <div
                 class={`cronica-step-card w-full rounded-2xl border p-6 transition-all duration-500 ${
@@ -142,72 +142,93 @@ function formatAudioTime(sec?: number | null): string {
 
   <script is:inline>
     (() => {
-      const root = document.getElementById("cronica-visual");
-      if (!root) return;
+      const initCronicaVisual = () => {
+        const root = document.getElementById("cronica-visual");
+        if (!root || root.dataset.cronicaInit === "1") return;
+        root.dataset.cronicaInit = "1";
 
-      const layers = Array.from(root.querySelectorAll(".cronica-stage-layer"));
-      const steps = Array.from(root.querySelectorAll(".cronica-step"));
-      let activeIdx = 0;
+        const layers = Array.from(root.querySelectorAll(".cronica-stage-layer"));
+        const steps = Array.from(root.querySelectorAll(".cronica-step"));
+        let activeIdx = 0;
 
-      const activateScene = (idx) => {
-        if (idx === activeIdx || idx < 0 || idx >= layers.length) return;
-        activeIdx = idx;
+        const activateScene = (idx) => {
+          if (idx === activeIdx || idx < 0 || idx >= layers.length) return;
+          activeIdx = idx;
 
-        layers.forEach((layer, i) => {
-          const img = layer.querySelector(".cronica-stage-img");
-          if (i === idx) {
-            layer.classList.remove("opacity-0", "pointer-events-none");
-            layer.classList.add("opacity-100");
-            if (img) {
-              const zoom = Number(img.getAttribute("data-zoom")) || 1.12;
-              img.style.transform = `scale(${zoom})`;
+          layers.forEach((layer, i) => {
+            const img = layer.querySelector(".cronica-stage-img");
+            if (i === idx) {
+              layer.classList.remove("opacity-0", "pointer-events-none");
+              layer.classList.add("opacity-100");
+              if (img) {
+                const zoom = Number(img.getAttribute("data-zoom")) || 1.12;
+                img.style.transform = `scale(${zoom})`;
+              }
+            } else {
+              layer.classList.remove("opacity-100");
+              layer.classList.add("opacity-0", "pointer-events-none");
+              if (img) {
+                img.style.transform = "scale(1)";
+              }
             }
-          } else {
-            layer.classList.remove("opacity-100");
-            layer.classList.add("opacity-0", "pointer-events-none");
-            if (img) {
-              img.style.transform = "scale(1)";
+          });
+
+          steps.forEach((step, i) => {
+            const card = step.querySelector(".cronica-step-card");
+            if (!card) return;
+            if (i === idx) {
+              card.classList.add("border-[#C8A24A]/55", "bg-[#1A1815]", "shadow-lg");
+              card.classList.remove("border-[#2A2622]", "opacity-75");
+            } else {
+              card.classList.remove("border-[#C8A24A]/55", "bg-[#1A1815]", "shadow-lg");
+              card.classList.add("border-[#2A2622]", "opacity-75");
             }
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const idx = Number(entry.target.getAttribute("data-step-index"));
+                activateScene(idx);
+              }
+            }
+          },
+          {
+            rootMargin: "-20% 0px -25% 0px",
+            threshold: [0.15, 0.5],
           }
+        );
+
+        steps.forEach((s) => {
+          observer.observe(s);
+          s.addEventListener("click", (e) => {
+            if (e.target && e.target.closest(".cronica-seek-btn")) return;
+            const idx = Number(s.getAttribute("data-step-index"));
+            activateScene(idx);
+          });
         });
 
-        steps.forEach((step, i) => {
-          const card = step.querySelector(".cronica-step-card");
-          if (!card) return;
-          if (i === idx) {
-            card.classList.add("border-[#C8A24A]/55", "bg-[#1A1815]", "shadow-lg");
-            card.classList.remove("border-[#2A2622]", "opacity-75");
-          } else {
-            card.classList.remove("border-[#C8A24A]/55", "bg-[#1A1815]", "shadow-lg");
-            card.classList.add("border-[#2A2622]", "opacity-75");
-          }
+        // Botones de parlante para saltar el audio a la escena
+        root.querySelectorAll(".cronica-seek-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const seconds = Number(btn.getAttribute("data-seek-seconds"));
+            window.dispatchEvent(new CustomEvent("tgp:seek-audio", { detail: { seconds } }));
+          });
         });
+
+        document.addEventListener(
+          "astro:before-swap",
+          () => {
+            observer.disconnect();
+          },
+          { once: true }
+        );
       };
 
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              const idx = Number(entry.target.getAttribute("data-step-index"));
-              activateScene(idx);
-            }
-          }
-        },
-        {
-          rootMargin: "-35% 0px -35% 0px",
-          threshold: 0.1,
-        }
-      );
-
-      steps.forEach((s) => observer.observe(s));
-
-      // Botones de parlante para saltar el audio a la escena
-      root.querySelectorAll(".cronica-seek-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const seconds = Number(btn.getAttribute("data-seek-seconds"));
-          window.dispatchEvent(new CustomEvent("tgp:seek-audio", { detail: { seconds } }));
-        });
-      });
+      document.addEventListener("astro:page-load", initCronicaVisual);
+      initCronicaVisual();
     })();
   </script>
 )}
