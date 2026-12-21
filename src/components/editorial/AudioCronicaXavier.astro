@@ -1,0 +1,143 @@
+---
+/**
+ * AudioCronicaXavier.astro
+ * Componente reutilizable de reproducción de crónica narrada con voz custom IVC de Xavier Benítez
+ * (sintetizada previamente con gemini-3.8-flash-tts + TGP_VOICE_ID y alojada en Cloudflare R2 -> $0/reproducción).
+ * Soporta salto directo a escenas mediante el evento global `tgp:seek-audio`.
+ */
+export interface AudioXavierData {
+  url: string;
+  duracion?: string | null;
+  voz?: string | null;
+}
+
+interface Props {
+  audio?: AudioXavierData | null;
+}
+
+const { audio } = Astro.props;
+---
+
+{audio?.url && (
+  <aside
+    id="tgp-audio-xavier"
+    data-audio-url={audio.url}
+    class="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border border-[#C8A24A]/40 bg-[#161412]/95 px-4 py-2.5 text-[#E8E2D5] shadow-2xl backdrop-blur-md"
+    aria-label="Crónica narrada por Xavier Benítez (IVC)"
+  >
+    <audio id="tgp-audio-el" preload="metadata" src={audio.url}></audio>
+
+    <button
+      id="tgp-audio-toggle"
+      type="button"
+      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C8A24A]/70 bg-[#C8A24A]/15 text-[#F0D284] transition hover:bg-[#C8A24A]/25"
+      aria-label="Reproducir o pausar crónica narrada"
+    >
+      <span id="tgp-audio-icon" class="text-xs leading-none">▶</span>
+    </button>
+
+    <div class="flex min-w-[148px] flex-col gap-1">
+      <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-wider text-[#E8E2D5]">
+        <span id="tgp-audio-label" class="truncate">
+          {audio.voz || "Voz · Xavier Benítez"}
+        </span>
+        <span id="tgp-audio-time" class="shrink-0 text-[#B8B0A2]">
+          {audio.duracion || "00:00"}
+        </span>
+      </div>
+      <div
+        id="tgp-audio-bar-wrap"
+        class="h-1.5 w-full cursor-pointer overflow-hidden rounded-full bg-[#2C2824]"
+        title="Saltar en la narración"
+      >
+        <div id="tgp-audio-progress" class="h-full w-0 bg-[#C8A24A] transition-[width] duration-150" />
+      </div>
+    </div>
+
+    <button
+      id="tgp-audio-speed"
+      type="button"
+      class="shrink-0 rounded-full border border-[#35302A] px-2 py-0.5 font-mono text-[10px] text-[#C7BFAE] transition hover:border-[#C8A24A]/60 hover:text-[#F5EFE2]"
+      title="Velocidad de reproducción"
+    >
+      1x
+    </button>
+  </aside>
+
+  <script is:inline>
+    (() => {
+      const audio = document.getElementById("tgp-audio-el");
+      const toggle = document.getElementById("tgp-audio-toggle");
+      const icon = document.getElementById("tgp-audio-icon");
+      const progress = document.getElementById("tgp-audio-progress");
+      const barWrap = document.getElementById("tgp-audio-bar-wrap");
+      const timeEl = document.getElementById("tgp-audio-time");
+      const labelEl = document.getElementById("tgp-audio-label");
+      const speedBtn = document.getElementById("tgp-audio-speed");
+      if (!audio || !toggle) return;
+
+      const fmt = (sec) => {
+        if (!Number.isFinite(sec) || sec < 0) return "00:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      };
+
+      const setPlayingUI = (playing) => {
+        if (icon) icon.textContent = playing ? "❚❚" : "▶";
+      };
+
+      toggle.addEventListener("click", async () => {
+        try {
+          if (audio.paused) {
+            await audio.play();
+            setPlayingUI(true);
+          } else {
+            audio.pause();
+            setPlayingUI(false);
+          }
+        } catch {
+          if (labelEl) labelEl.textContent = "Audio no disponible";
+        }
+      });
+
+      audio.addEventListener("loadedmetadata", () => {
+        if (audio.duration > 0 && timeEl) {
+          timeEl.textContent = fmt(audio.duration);
+        }
+      });
+
+      audio.addEventListener("timeupdate", () => {
+        if (audio.duration > 0 && progress) {
+          progress.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+          if (timeEl) timeEl.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+        }
+      });
+
+      audio.addEventListener("ended", () => setPlayingUI(false));
+
+      barWrap?.addEventListener("click", (e) => {
+        if (!audio.duration) return;
+        const rect = barWrap.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        audio.currentTime = ratio * audio.duration;
+      });
+
+      speedBtn?.addEventListener("click", () => {
+        const next = audio.playbackRate === 1 ? 1.25 : 1;
+        audio.playbackRate = next;
+        speedBtn.textContent = `${next}x`;
+      });
+
+      window.addEventListener("tgp:seek-audio", async (ev) => {
+        const sec = Number(ev?.detail?.seconds);
+        if (!Number.isFinite(sec)) return;
+        try {
+          audio.currentTime = Math.max(0, sec);
+          await audio.play();
+          setPlayingUI(true);
+        } catch {}
+      });
+    })();
+  </script>
+)}

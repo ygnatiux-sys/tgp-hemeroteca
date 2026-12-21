@@ -13,35 +13,35 @@ ficha:
   objeto_central: "Templo de Isis · Regio VIII"
 
 audio:
-  url: "https://storage.thegreatpuzzleproject.com/audio/isis-pompeya.mp3"
-  duracion: "06:20"
-  voz: "Crónica narrada"
+  url: "https://storage.thegreatpuzzleproject.com/audio/isis-pompeya.wav"
+  duracion: "03:08"
+  voz: "Voz · Xavier Benítez (IVC)"
 
 escenas:
   - fig: "FIG. 01 · ANOMALÍA"
-    imagen: "/images/piloto/isis-01-templo.svg"
-    alt: "Esquema arquitectónico del templo de Isis reconstruido tras el terremoto del 62 d. C."
-    foco: "50% 40%"
+    imagen: "https://storage.thegreatpuzzleproject.com/vault-media/cronicas/isis-pompeya/01-templo.webp"
+    alt: "Acuarela del Templo de Isis en Pompeya por Luigi Bazzani (Dominio Público)"
+    foco: "50% 42%"
     zoom: 1.12
     tiempo_audio: 0
     titulo_corto: "El primer edificio reconstruido"
     cartela: "Tras el terremoto del año 62, Pompeya dejó el foro en ruinas, pero reconstruyó el templo de una diosa egipcia en tiempo récord."
 
   - fig: "FIG. 02 · OBJETO RITUAL"
-    imagen: "/images/piloto/isis-02-sistro.svg"
-    alt: "Detalle esquemático de un sistro ritual de bronce"
-    foco: "65% 35%"
+    imagen: "https://storage.thegreatpuzzleproject.com/vault-media/cronicas/isis-pompeya/02-sistro.webp"
+    alt: "Sistro ritual de bronce del culto isíaco, Metropolitan Museum of Art (CC0)"
+    foco: "50% 45%"
     zoom: 1.18
-    tiempo_audio: 38
+    tiempo_audio: 62
     titulo_corto: "Sonido, agua y promesa personal"
     cartela: "A diferencia del rito cívico romano, el culto isíaco ofrecía iniciación individual y una relación afectiva con lo sagrado."
 
   - fig: "FIG. 03 · ESTRATIGRAFÍA"
-    imagen: "/images/piloto/isis-03-fresco.svg"
-    alt: "Superposición de motivos nilóticos y arquitectura doméstica romana"
-    foco: "40% 50%"
+    imagen: "https://storage.thegreatpuzzleproject.com/vault-media/cronicas/isis-pompeya/03-fresco.webp"
+    alt: "Fresco del Templo de Isis en Pompeya conservado en el Museo Arqueológico Nacional de Nápoles"
+    foco: "50% 50%"
     zoom: 1.15
-    tiempo_audio: 75
+    tiempo_audio: 125
     titulo_corto: "Un palimpsesto mediterráneo"
     cartela: "No fue una invasión oriental, sino una traducción cultural: dioses viajeros adaptados al mercado y la vida doméstica romana."
 

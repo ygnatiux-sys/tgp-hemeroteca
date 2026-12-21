@@ -3,7 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import CronicaVisual, { type EscenaItem } from "./CronicaVisual.astro";
 import LineaHitos, { type HitoItem } from "./LineaHitos.astro";
 import TensionHistoriografica, { type TensionData } from "./TensionHistoriografica.astro";
-import AudioCronica, { type AudioData } from "./AudioCronica.astro";
+import AudioCronicaXavier, { type AudioXavierData } from "./AudioCronicaXavier.astro";
 
 interface HeadingItem {
   depth: number;
@@ -28,7 +28,7 @@ interface Props {
       coordenadas?: string | null;
       objeto_central?: string | null;
     } | null;
-    audio?: AudioData | null;
+    audio?: AudioXavierData | null;
     escenas?: EscenaItem[];
     tension?: TensionData | null;
     hitos?: HitoItem[];
@@ -231,8 +231,8 @@ const coverImg = escenas[0]?.imagen;
       </div>
     </section>
 
-    <!-- 4. PÍLDORA FLOTANTE DE AUDIO -->
-    <AudioCronica audio={data.audio} />
+    <!-- 4. PÍLDORA FLOTANTE DE AUDIO (VOZ CUSTOM IVC XAVIER BENÍTEZ) -->
+    <AudioCronicaXavier audio={data.audio} />
   </article>
 
   <style is:global>
