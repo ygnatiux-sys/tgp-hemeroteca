@@ -14,7 +14,7 @@ const { transparentUntilScroll = false } = Astro.props;
 
 <header
   id="site-header"
-  class="fixed top-0 w-full z-50 bg-transparent border-0"
+  class="fixed top-0 w-full z-[90] bg-transparent border-0"
   data-transparent-until-scroll={transparentUntilScroll ? "true" : "false"}
 >
   {/* Barra principal comercial (estilo Netflix/HBO): 64px mobile, 76px desktop → WCV */}
@@ -428,14 +428,14 @@ const { transparentUntilScroll = false } = Astro.props;
       box-shadow 0.3s ease;
   }
 
-  /* ── Con scroll: sticky glassmorphism al navegar o scroll up ── */
+  /* ── Con scroll o en páginas sin hero transparente: fondo sólido esmerilado (evita bleed-through de títulos) ── */
+  #site-header[data-transparent-until-scroll="false"],
   #site-header.is-scrolled {
-    background: rgba(14, 17, 16, 0.92) !important;
-    border-bottom: none !important;
-    border-color: transparent !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.6);
+    background: rgba(10, 12, 11, 0.98) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.65);
   }
 
   /* ── Scroll descendente: ocultar suavemente para lectura inmersiva ── */
