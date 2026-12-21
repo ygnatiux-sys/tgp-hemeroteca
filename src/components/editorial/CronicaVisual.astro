@@ -49,12 +49,12 @@ function formatAudioTime(sec?: number | null): string {
                 data-foco={esc.foco || "50% 50%"}
                 data-zoom={esc.zoom || 1.12}
                 style={`transform-origin: ${esc.foco || "50% 50%"}; transform: scale(${idx === 0 ? esc.zoom || 1.12 : 1});`}
-                class="cronica-stage-img h-full w-full object-cover transition-transform duration-[4200ms] ease-out"
+                class="cronica-stage-img h-full w-full object-cover transition-transform duration-4200 ease-out"
               />
               <!-- Degradado suave inferior especialmente útil en móvil (42vh) -->
               <div
                 aria-hidden="true"
-                class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#11100F] via-[#11100F]/45 to-transparent"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-[#11100F] via-[#11100F]/45 to-transparent"
               />
               <figcaption class="absolute left-3 top-3 rounded-md border border-[#35302A]/80 bg-[#11100F]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#E6C77A] backdrop-blur-sm">
                 {esc.fig}

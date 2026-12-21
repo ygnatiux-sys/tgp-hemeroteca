@@ -336,7 +336,6 @@ const {
               <img 
                 src={art.imageWebp} 
                 data-fallback={art.fallbackWebp || ''}
-                onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.src = this.dataset.fallback;}"
                 alt={art.alt}
                 loading="lazy"
                 decoding="async"
@@ -444,7 +443,6 @@ const {
               <img 
                 src={art.imageWebp} 
                 data-fallback={art.fallbackWebp || ''}
-                onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.src = this.dataset.fallback;}"
                 alt={art.alt}
                 loading="lazy"
                 decoding="async"
@@ -474,10 +472,19 @@ const {
 </section>
 
 <!-- SCRIPT DE ORQUESTACIÓN ASÍNCRONA DESACOPLADA (DARK FORK) -->
-<script define:vars={{ bentoLeftArtifacts, bentoRightArtifacts }}>
+<script is:inline define:vars={{ bentoLeftArtifacts, bentoRightArtifacts }}>
   document.addEventListener("DOMContentLoaded", () => {
     function setupBentoCard(cardElement, artifacts, intervalMs, initialDelayMs) {
       if (!cardElement) return;
+
+      cardElement.querySelectorAll("img[data-fallback]").forEach((img) => {
+        img.addEventListener("error", () => {
+          const fb = img.dataset.fallback;
+          if (fb && img.src !== fb) {
+            img.src = fb;
+          }
+        });
+      });
 
       const wrappers = cardElement.querySelectorAll(".bento-artifact-wrapper");
       const kickerEl = cardElement.querySelector(".bento-kicker-text");
