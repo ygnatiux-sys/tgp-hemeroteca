@@ -199,6 +199,73 @@ const ediciones = defineCollection({
   }),
 });
 
+const hemerotecaMd = defineCollection({
+  // Formato editorial 2027 en Markdown puro (.md), 100 % retrocompatible con Keystatic y Pandoc/Typst
+  loader: glob({
+    pattern: "**/*.md",
+    base: "src/content/hemeroteca",
+  }),
+  schema: z.object({
+    titulo: z.string().optional(),
+    title: z.string().optional(),
+    subtitulo: z.string().optional().nullable().default(null),
+    subtitle: z.string().optional().nullable().default(null),
+    fecha: z.coerce.string().optional().nullable().default(null),
+    date: z.coerce.string().optional().nullable().default(null),
+    campo_semantico: z.string().optional().nullable().default(null),
+    formato: z.string().optional().nullable().default(null),
+    tiempo_lectura: z.string().optional().nullable().default(null),
+    ficha: z
+      .object({
+        epoca: z.string().optional().nullable(),
+        lugar: z.string().optional().nullable(),
+        coordenadas: z.string().optional().nullable(),
+        objeto_central: z.string().optional().nullable(),
+      })
+      .optional()
+      .nullable(),
+    audio: z
+      .object({
+        url: z.string(),
+        duracion: z.string().optional().nullable(),
+        voz: z.string().optional().nullable(),
+      })
+      .optional()
+      .nullable(),
+    escenas: z
+      .array(
+        z.object({
+          fig: z.string(),
+          imagen: z.string(),
+          alt: z.string().optional().default(""),
+          foco: z.string().optional().default("50% 50%"),
+          zoom: z.number().optional().default(1.12),
+          tiempo_audio: z.number().optional().nullable(),
+          titulo_corto: z.string(),
+          cartela: z.string(),
+        })
+      )
+      .optional()
+      .default([]),
+    tension: z
+      .object({
+        consenso: z.string(),
+        hipotesis_tgp: z.string(),
+      })
+      .optional()
+      .nullable(),
+    hitos: z
+      .array(
+        z.object({
+          fecha: z.string(),
+          etiqueta: z.string(),
+        })
+      )
+      .optional()
+      .default([]),
+  }),
+});
+
 export const collections = {
   ensayos,
   ensayosContent,
@@ -211,4 +278,5 @@ export const collections = {
   ensayosCinematicosContent,
   notas,
   ediciones,
+  hemerotecaMd,
 };

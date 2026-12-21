@@ -8,6 +8,7 @@ import SpotifyIcon from "../../components/icons/Spotify.astro";
 import YouTubeIcon from "../../components/icons/YouTube.astro";
 import { marked } from "marked";
 import Header from "../../components/Header.astro";
+import Cronica2027Article from "../../components/editorial/Cronica2027Article.astro";
 import PostCinematicStyle from "../../components/PostCinematicStyle.astro";
 import { parseLLMText } from "../../lib/parseLLMText";
 import BackSlideButton from "../../components/BackSlideButton.astro";
@@ -40,8 +41,9 @@ export async function getStaticPaths() {
   const arquetipos = await getCollection("arquetiposGlobales").catch(() => []);
   const cinematicos = await getCollection("ensayosCinematicos").catch(() => []);
   const notas = await getCollection("notas").catch(() => []);
+  const hemerotecaMd = await getCollection("hemerotecaMd").catch(() => []);
 
-  const combined = [...essays, ...georefs, ...arquetipos, ...cinematicos, ...notas];
+  const combined = [...hemerotecaMd, ...essays, ...georefs, ...arquetipos, ...cinematicos, ...notas];
   const seen = new Set<string>();
 
   return combined
@@ -56,16 +58,27 @@ export async function getStaticPaths() {
     })
     .map(({ slug, item }) => ({
       params: { slug },
-      props: { data: item.data, isNota: (item as any).collection === 'notas' },
+      props: {
+        data: item.data,
+        isNota: (item as any).collection === 'notas',
+        cronicaEntry: (item as any).collection === 'hemerotecaMd' ? item : null,
+      },
     }));
 }
 
 const { slug } = Astro.params;
-const { isNota } = Astro.props as any;
+const { isNota, cronicaEntry } = Astro.props as any;
 
 if (isNota) {
   return Astro.redirect(`/notas/${slug}`);
 }
+
+const isCronica2027 = Boolean(
+  cronicaEntry?.data?.formato === "cronica-2027" &&
+  Array.isArray(cronicaEntry?.data?.escenas) &&
+  cronicaEntry.data.escenas.length > 0
+);
+const cronicaRendered = isCronica2027 ? await render(cronicaEntry) : null;
 
 const data = Astro.props.data as any;
 const doc = data;
@@ -395,6 +408,14 @@ if (typeof doc.notasInvestigador === "string" && doc.notasInvestigador.trim().st
 }
 ---
 
+{cronicaRendered ? (
+  <Cronica2027Article
+    slug={slug || ""}
+    data={cronicaEntry.data}
+    headings={cronicaRendered.headings}
+    Content={cronicaRendered.Content}
+  />
+) : (
 <Layout
   hideHeader={isCinematicView}
   showBackButton={!isCinematicView}
@@ -841,6 +862,7 @@ if (typeof doc.notasInvestigador === "string" && doc.notasInvestigador.trim().st
   }
 <MarqueeColecciones />
 </Layout>
+)}
 
 <style>
   /* ══════════════════════════════════════════════════════════════════

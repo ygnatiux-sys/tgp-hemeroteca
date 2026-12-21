@@ -1,0 +1,39 @@
+---
+export interface TensionData {
+  consenso: string;
+  hipotesis_tgp: string;
+}
+
+interface Props {
+  tension?: TensionData | null;
+}
+
+const { tension } = Astro.props;
+---
+
+{tension && (
+  <section
+    aria-label="Tensión historiográfica"
+    class="mb-10 grid grid-cols-1 gap-4 md:grid-cols-2"
+  >
+    <div class="rounded-xl border border-[#2C2824] bg-[#161412] p-5">
+      <div class="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#9E9689]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#9E9689]" />
+        Consenso documentado
+      </div>
+      <p class="text-sm leading-relaxed text-[#D8D1C4]">
+        {tension.consenso}
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-[#C8A24A]/35 bg-[#1B1814] p-5">
+      <div class="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#C8A24A]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#C8A24A]" />
+        Hipótesis interpretativa (TGP)
+      </div>
+      <p class="text-sm leading-relaxed text-[#EFE9DC]">
+        {tension.hipotesis_tgp}
+      </p>
+    </div>
+  </section>
+)}

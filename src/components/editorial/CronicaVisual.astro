@@ -1,0 +1,213 @@
+---
+export interface EscenaItem {
+  fig: string;
+  imagen: string;
+  alt?: string;
+  foco?: string;
+  zoom?: number;
+  tiempo_audio?: number | null;
+  titulo_corto: string;
+  cartela: string;
+}
+
+interface Props {
+  escenas: EscenaItem[];
+  tieneAudio?: boolean;
+}
+
+const { escenas = [], tieneAudio = false } = Astro.props;
+
+function formatAudioTime(sec?: number | null): string {
+  if (sec === null || sec === undefined || !Number.isFinite(sec)) return "";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+---
+
+{escenas.length > 0 && (
+  <div id="cronica-visual" class="cronica-visual-root relative">
+    <!-- MODO INTERACTIVO (se oculta si el usuario activa "Modo lectura clásica") -->
+    <section
+      class="cronica-scrolly-mode relative mx-auto max-w-7xl px-4 pb-16 pt-4 md:px-8"
+      aria-label="Crónica visual interactiva"
+    >
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
+        <!-- Columna izquierda / arriba fija: tope estricto 42vh en móvil -->
+        <div class="sticky top-14 z-10 h-[42vh] max-h-[42vh] overflow-hidden rounded-2xl border border-[#2C2824] bg-[#161412] lg:top-20 lg:col-span-7 lg:h-[calc(100vh-6.5rem)] lg:max-h-none">
+          {escenas.map((esc, idx) => (
+            <figure
+              data-stage-index={idx}
+              class={`cronica-stage-layer absolute inset-0 m-0 transition-opacity duration-700 ease-out ${
+                idx === 0 ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
+            >
+              <img
+                src={esc.imagen}
+                alt={esc.alt || esc.titulo_corto}
+                loading={idx === 0 ? "eager" : "lazy"}
+                data-foco={esc.foco || "50% 50%"}
+                data-zoom={esc.zoom || 1.12}
+                style={`transform-origin: ${esc.foco || "50% 50%"}; transform: scale(${idx === 0 ? esc.zoom || 1.12 : 1});`}
+                class="cronica-stage-img h-full w-full object-cover transition-transform duration-[4200ms] ease-out"
+              />
+              <!-- Degradado suave inferior especialmente útil en móvil (42vh) -->
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#11100F] via-[#11100F]/45 to-transparent"
+              />
+              <figcaption class="absolute left-3 top-3 rounded-md border border-[#35302A]/80 bg-[#11100F]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#E6C77A] backdrop-blur-sm">
+                {esc.fig}
+              </figcaption>
+              <div class="absolute bottom-3 right-3 font-mono text-[10px] tracking-widest text-[#D8D1C4]/85 bg-[#11100F]/75 px-2 py-0.5 rounded">
+                {String(idx + 1).padStart(2, "0")} / {String(escenas.length).padStart(2, "0")}
+              </div>
+            </figure>
+          ))}
+        </div>
+
+        <!-- Columna derecha / inferior: cartelas con respiro -->
+        <div class="relative z-0 flex flex-col gap-6 pt-4 lg:col-span-5 lg:gap-12 lg:py-16">
+          {escenas.map((esc, idx) => (
+            <div
+              data-step-index={idx}
+              class="cronica-step flex min-h-[38vh] items-center lg:min-h-[62vh]"
+            >
+              <div
+                class={`cronica-step-card w-full rounded-2xl border p-6 transition-all duration-500 ${
+                  idx === 0
+                    ? "border-[#C8A24A]/55 bg-[#1A1815] shadow-lg"
+                    : "border-[#2A2622] bg-[#161412]/90 opacity-75"
+                }`}
+              >
+                <div class="mb-2 flex items-center justify-between gap-2">
+                  <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C8A24A]">
+                    {esc.fig}
+                  </span>
+                  {tieneAudio && esc.tiempo_audio !== null && esc.tiempo_audio !== undefined && (
+                    <button
+                      type="button"
+                      data-seek-seconds={esc.tiempo_audio}
+                      class="cronica-seek-btn inline-flex items-center gap-1 rounded-full border border-[#35302A] px-2.5 py-0.5 font-mono text-[10px] text-[#D8D1C4] transition hover:border-[#C8A24A]/60 hover:text-[#E6C77A]"
+                      title="Saltar audio a esta escena"
+                    >
+                      <span>🔊</span>
+                      <span>{formatAudioTime(esc.tiempo_audio)}</span>
+                    </button>
+                  )}
+                </div>
+                <h2 class="font-serif text-xl font-semibold leading-snug text-[#F2ECE0] md:text-2xl">
+                  {esc.titulo_corto}
+                </h2>
+                <p class="mt-2.5 text-sm leading-relaxed text-[#CFC8BA] md:text-[15px]">
+                  {esc.cartela}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- MODO LECTURA CLÁSICA (galería compacta sin scroll sticky) -->
+    <section
+      class="cronica-classic-gallery hidden mx-auto max-w-4xl px-4 pb-10 pt-2 md:px-8"
+      aria-label="Galería compacta de láminas"
+    >
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {escenas.map((esc) => (
+          <figure class="m-0 overflow-hidden rounded-xl border border-[#2C2824] bg-[#161412]">
+            <img
+              src={esc.imagen}
+              alt={esc.alt || esc.titulo_corto}
+              loading="lazy"
+              class="h-40 w-full object-cover"
+            />
+            <figcaption class="p-3">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[#C8A24A]">
+                {esc.fig}
+              </div>
+              <div class="mt-1 font-serif text-sm font-medium text-[#E8E2D5]">
+                {esc.titulo_corto}
+              </div>
+              <p class="mt-1 text-xs leading-relaxed text-[#B8B0A2]">
+                {esc.cartela}
+              </p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const root = document.getElementById("cronica-visual");
+      if (!root) return;
+
+      const layers = Array.from(root.querySelectorAll(".cronica-stage-layer"));
+      const steps = Array.from(root.querySelectorAll(".cronica-step"));
+      let activeIdx = 0;
+
+      const activateScene = (idx) => {
+        if (idx === activeIdx || idx < 0 || idx >= layers.length) return;
+        activeIdx = idx;
+
+        layers.forEach((layer, i) => {
+          const img = layer.querySelector(".cronica-stage-img");
+          if (i === idx) {
+            layer.classList.remove("opacity-0", "pointer-events-none");
+            layer.classList.add("opacity-100");
+            if (img) {
+              const zoom = Number(img.getAttribute("data-zoom")) || 1.12;
+              img.style.transform = `scale(${zoom})`;
+            }
+          } else {
+            layer.classList.remove("opacity-100");
+            layer.classList.add("opacity-0", "pointer-events-none");
+            if (img) {
+              img.style.transform = "scale(1)";
+            }
+          }
+        });
+
+        steps.forEach((step, i) => {
+          const card = step.querySelector(".cronica-step-card");
+          if (!card) return;
+          if (i === idx) {
+            card.classList.add("border-[#C8A24A]/55", "bg-[#1A1815]", "shadow-lg");
+            card.classList.remove("border-[#2A2622]", "opacity-75");
+          } else {
+            card.classList.remove("border-[#C8A24A]/55", "bg-[#1A1815]", "shadow-lg");
+            card.classList.add("border-[#2A2622]", "opacity-75");
+          }
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const idx = Number(entry.target.getAttribute("data-step-index"));
+              activateScene(idx);
+            }
+          }
+        },
+        {
+          rootMargin: "-35% 0px -35% 0px",
+          threshold: 0.1,
+        }
+      );
+
+      steps.forEach((s) => observer.observe(s));
+
+      // Botones de parlante para saltar el audio a la escena
+      root.querySelectorAll(".cronica-seek-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const seconds = Number(btn.getAttribute("data-seek-seconds"));
+          window.dispatchEvent(new CustomEvent("tgp:seek-audio", { detail: { seconds } }));
+        });
+      });
+    })();
+  </script>
+)}

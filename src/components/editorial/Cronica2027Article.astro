@@ -1,0 +1,353 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import CronicaVisual, { type EscenaItem } from "./CronicaVisual.astro";
+import LineaHitos, { type HitoItem } from "./LineaHitos.astro";
+import TensionHistoriografica, { type TensionData } from "./TensionHistoriografica.astro";
+import AudioCronica, { type AudioData } from "./AudioCronica.astro";
+
+interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  slug: string;
+  data: {
+    titulo?: string;
+    title?: string;
+    subtitulo?: string | null;
+    subtitle?: string | null;
+    fecha?: string | null;
+    date?: string | null;
+    campo_semantico?: string | null;
+    tiempo_lectura?: string | null;
+    ficha?: {
+      epoca?: string | null;
+      lugar?: string | null;
+      coordenadas?: string | null;
+      objeto_central?: string | null;
+    } | null;
+    audio?: AudioData | null;
+    escenas?: EscenaItem[];
+    tension?: TensionData | null;
+    hitos?: HitoItem[];
+  };
+  headings: HeadingItem[];
+  Content: any;
+}
+
+const { data, headings = [], Content } = Astro.props;
+
+const titulo = data.titulo || data.title || "Crónica Visual TGP";
+const subtitulo = data.subtitulo || data.subtitle || "";
+const fecha = data.fecha || data.date || "";
+const escenas = data.escenas || [];
+const hitos = data.hitos || [];
+const chapters = headings.filter((h) => h.depth === 2);
+const coverImg = escenas[0]?.imagen;
+---
+
+<Layout
+  title={`${titulo} · Hemeroteca TGP`}
+  description={subtitulo || titulo}
+  image={coverImg}
+  bodyClass="bg-[#11100F] text-[#E8E2D5]"
+  article={{
+    headline: titulo,
+    description: subtitulo,
+    datePublished: fecha || undefined,
+    image: coverImg,
+    authorName: "Xavier Benítez",
+  }}
+>
+  <article
+    id="tgp-cronica-2027"
+    data-classic-mode="false"
+    class="min-h-screen bg-[#11100F] text-[#E8E2D5] selection:bg-[#C8A24A]/30 selection:text-[#F5EFE2]"
+  >
+    <!-- 1. CABECERA DUAL (visible en el primer pantallazo antes de deslizar) -->
+    <header class="mx-auto max-w-5xl px-4 pb-10 pt-24 md:px-8 md:pt-28">
+      <div class="mb-5 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C8A24A]">
+        <a href="/hemeroteca" class="hover:underline">Hemeroteca TGP</a>
+        {data.campo_semantico && (
+          <>
+            <span class="text-[#5C554B]">·</span>
+            <span>{data.campo_semantico}</span>
+          </>
+        )}
+        {data.tiempo_lectura && (
+          <>
+            <span class="text-[#5C554B]">·</span>
+            <span class="text-[#B8B0A2]">{data.tiempo_lectura}</span>
+          </>
+        )}
+        {fecha && (
+          <>
+            <span class="text-[#5C554B]">·</span>
+            <span class="text-[#9E9689]">{fecha}</span>
+          </>
+        )}
+      </div>
+
+      <h1 class="font-serif text-3xl font-semibold leading-[1.12] tracking-tight text-[#F3EDE0] sm:text-5xl md:text-[3.35rem]">
+        {titulo}
+      </h1>
+
+      {subtitulo && (
+        <p class="mt-4 max-w-3xl font-serif text-lg leading-relaxed text-[#C7BFAE] md:text-xl">
+          {subtitulo}
+        </p>
+      )}
+
+      <!-- Micro-ficha de catálogo de museo -->
+      {data.ficha && (
+        <dl class="mt-6 grid grid-cols-2 gap-3 rounded-xl border border-[#2A2622] bg-[#161412] p-4 font-mono text-[11px] sm:grid-cols-4">
+          {data.ficha.epoca && (
+            <div>
+              <dt class="text-[9px] uppercase tracking-[0.18em] text-[#8E867A]">Época</dt>
+              <dd class="mt-0.5 text-[#E8E2D5]">{data.ficha.epoca}</dd>
+            </div>
+          )}
+          {data.ficha.lugar && (
+            <div>
+              <dt class="text-[9px] uppercase tracking-[0.18em] text-[#8E867A]">Lugar</dt>
+              <dd class="mt-0.5 text-[#E8E2D5]">{data.ficha.lugar}</dd>
+            </div>
+          )}
+          {data.ficha.coordenadas && (
+            <div>
+              <dt class="text-[9px] uppercase tracking-[0.18em] text-[#8E867A]">Coordenadas</dt>
+              <dd class="mt-0.5 text-[#E8E2D5]">{data.ficha.coordenadas}</dd>
+            </div>
+          )}
+          {data.ficha.objeto_central && (
+            <div>
+              <dt class="text-[9px] uppercase tracking-[0.18em] text-[#8E867A]">Objeto central</dt>
+              <dd class="mt-0.5 text-[#E6C77A]">{data.ficha.objeto_central}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      <!-- Dos acciones claras + Interruptor "Modo lectura clásica" -->
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a
+          href="#cronica-visual"
+          id="btn-iniciar-cronica"
+          class="inline-flex items-center gap-2 rounded-lg border border-[#C8A24A]/70 bg-[#C8A24A]/15 px-5 py-2.5 text-xs font-medium tracking-wide text-[#F3DFA8] transition hover:bg-[#C8A24A]/25"
+        >
+          <span>Iniciar crónica visual</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+
+        <a
+          href="#ensayo-completo"
+          class="inline-flex items-center gap-2 rounded-lg border border-[#35302A] bg-[#181614] px-5 py-2.5 text-xs font-medium tracking-wide text-[#E8E2D5] transition hover:border-[#C8A24A]/45 hover:text-[#F5EFE2]"
+        >
+          <span>Ir directo al ensayo completo</span>
+        </a>
+
+        <button
+          id="btn-modo-clasico"
+          type="button"
+          aria-pressed="false"
+          class="ml-auto inline-flex items-center gap-2 rounded-lg border border-[#2C2824] px-3.5 py-2 font-mono text-[11px] text-[#A8A092] transition hover:border-[#4A433B] hover:text-[#E8E2D5]"
+        >
+          <span id="modo-clasico-dot" class="h-2 w-2 rounded-full bg-[#5C554B]" />
+          <span id="modo-clasico-text">Modo lectura clásica</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. CRÓNICA VISUAL INTERACTIVA (sticky escritorio / tope 42vh móvil) -->
+    <CronicaVisual escenas={escenas} tieneAudio={Boolean(data.audio?.url)} />
+
+    <!-- 3. ENSAYO COMPLETO (#ensayo-completo) -->
+    <section
+      id="ensayo-completo"
+      class="mx-auto max-w-6xl scroll-mt-20 border-t border-[#26221E] px-4 py-14 md:px-8"
+    >
+      <div class="mx-auto max-w-4xl">
+        <LineaHitos hitos={hitos} />
+        <TensionHistoriografica tension={data.tension} />
+      </div>
+
+      <!-- Índice desplegable en móvil -->
+      {chapters.length > 0 && (
+        <details class="mx-auto mb-8 max-w-4xl rounded-xl border border-[#2C2824] bg-[#161412] p-4 lg:hidden">
+          <summary class="cursor-pointer font-mono text-[11px] uppercase tracking-[0.18em] text-[#C8A24A]">
+            Índice de capítulos ({chapters.length})
+          </summary>
+          <ul class="mt-3 space-y-2 border-t border-[#26221E] pt-3">
+            {chapters.map((ch) => (
+              <li>
+                <a
+                  href={`#${ch.slug}`}
+                  class="block text-xs text-[#C7BFAE] hover:text-[#F3EDE0]"
+                >
+                  {ch.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <div class="mx-auto grid max-w-5xl grid-cols-1 gap-10 lg:grid-cols-12">
+        <!-- Riel lateral de capítulos automático (solo escritorio) -->
+        {chapters.length > 0 && (
+          <aside class="hidden lg:col-span-3 lg:block">
+            <nav
+              aria-label="Índice de capítulos"
+              class="sticky top-24 space-y-2.5 border-l border-[#2A2622] pl-4"
+            >
+              <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E867A]">
+                Capítulos
+              </div>
+              <ul class="space-y-2">
+                {chapters.map((ch) => (
+                  <li>
+                    <a
+                      href={`#${ch.slug}`}
+                      data-toc-link={ch.slug}
+                      class="cronica-toc-link block text-xs leading-snug text-[#9E9689] transition hover:text-[#E8E2D5]"
+                    >
+                      {ch.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )}
+
+        <!-- Cuerpo del ensayo Markdown puro (65ch) -->
+        <div class={chapters.length > 0 ? "lg:col-span-9" : "lg:col-span-12"}>
+          <div class="cronica-prose mx-auto max-w-[65ch]">
+            <Content />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PÍLDORA FLOTANTE DE AUDIO -->
+    <AudioCronica audio={data.audio} />
+  </article>
+
+  <style is:global>
+    /* Toggle Modo Lectura Clásica sin frameworks */
+    #tgp-cronica-2027[data-classic-mode="true"] .cronica-scrolly-mode {
+      display: none;
+    }
+    #tgp-cronica-2027[data-classic-mode="true"] .cronica-classic-gallery {
+      display: block;
+    }
+
+    /* Tipografía editorial del cuerpo (65ch) + citas como pausas de revista */
+    .cronica-prose {
+      color: #DDD6C8;
+      font-size: 1.075rem;
+      line-height: 1.82;
+    }
+    .cronica-prose h2 {
+      font-family: var(--font-serif, Georgia, "Times New Roman", serif);
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: #F3EDE0;
+      margin-top: 2.8rem;
+      margin-bottom: 1rem;
+      padding-top: 0.5rem;
+      scroll-margin-top: 6rem;
+      letter-spacing: -0.01em;
+    }
+    .cronica-prose h3 {
+      font-family: var(--font-serif, Georgia, serif);
+      font-size: 1.25rem;
+      color: #EAE2D3;
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+    }
+    .cronica-prose p {
+      margin-bottom: 1.35rem;
+    }
+    .cronica-prose strong {
+      color: #F4EFE4;
+      font-weight: 600;
+    }
+    .cronica-prose em {
+      color: #E6DFD2;
+    }
+    .cronica-prose blockquote {
+      margin: 2.4rem 0;
+      padding: 1.25rem 1.5rem;
+      border-left: 3px solid rgba(200, 162, 74, 0.72);
+      background: linear-gradient(90deg, rgba(200, 162, 74, 0.08), rgba(22, 20, 18, 0.35));
+      border-radius: 0 0.75rem 0.75rem 0;
+      font-family: var(--font-serif, Georgia, serif);
+      font-size: 1.22rem;
+      line-height: 1.6;
+      color: #F1E9D8;
+    }
+    .cronica-prose blockquote p:last-child {
+      margin-bottom: 0;
+    }
+    .cronica-prose ul,
+    .cronica-prose ol {
+      margin: 1.25rem 0 1.5rem 1.25rem;
+      color: #CFC8BA;
+    }
+    .cronica-prose li {
+      margin-bottom: 0.5rem;
+    }
+    .cronica-toc-link.is-active {
+      color: #E6C77A;
+      font-weight: 500;
+    }
+  </style>
+
+  <script is:inline>
+    (() => {
+      const article = document.getElementById("tgp-cronica-2027");
+      const modeBtn = document.getElementById("btn-modo-clasico");
+      const modeDot = document.getElementById("modo-clasico-dot");
+      const modeText = document.getElementById("modo-clasico-text");
+
+      modeBtn?.addEventListener("click", () => {
+        if (!article) return;
+        const next = article.getAttribute("data-classic-mode") !== "true";
+        article.setAttribute("data-classic-mode", String(next));
+        modeBtn.setAttribute("aria-pressed", String(next));
+        if (modeDot) {
+          modeDot.style.backgroundColor = next ? "#C8A24A" : "#5C554B";
+        }
+        if (modeText) {
+          modeText.textContent = next ? "Modo lectura clásica: activo" : "Modo lectura clásica";
+        }
+      });
+
+      // Resaltar capítulo activo en el riel lateral
+      const tocLinks = Array.from(document.querySelectorAll(".cronica-toc-link"));
+      const headings = tocLinks
+        .map((a) => document.getElementById(a.getAttribute("data-toc-link") || ""))
+        .filter(Boolean);
+
+      if (headings.length > 0) {
+        const obs = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const id = entry.target.id;
+                tocLinks.forEach((a) => {
+                  a.classList.toggle("is-active", a.getAttribute("data-toc-link") === id);
+                });
+              }
+            }
+          },
+          { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
+        );
+        headings.forEach((h) => obs.observe(h));
+      }
+    })();
+  </script>
+</Layout>

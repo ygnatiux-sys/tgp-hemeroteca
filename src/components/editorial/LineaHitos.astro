@@ -1,0 +1,39 @@
+---
+export interface HitoItem {
+  fecha: string;
+  etiqueta: string;
+}
+
+interface Props {
+  hitos: HitoItem[];
+}
+
+const { hitos = [] } = Astro.props;
+---
+
+{hitos.length > 0 && (
+  <section
+    aria-label="Línea de hitos cronológicos"
+    class="mb-8 rounded-xl border border-[#2C2824] bg-[#161412] px-5 py-4"
+  >
+    <div class="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#C8A24A]">
+      Cronología mínima
+    </div>
+    <ol class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {hitos.map((h, idx) => (
+        <li class="relative flex flex-col gap-1 border-l border-[#35302A] pl-3.5 sm:border-l-0 sm:border-t sm:pl-0 sm:pt-3">
+          <span
+            aria-hidden="true"
+            class="absolute -left-[4.5px] top-1.5 h-2 w-2 rounded-full bg-[#C8A24A] sm:-top-[4.5px] sm:left-0"
+          />
+          <span class="font-mono text-xs font-medium text-[#E8E2D5]">
+            {String(idx + 1).padStart(2, "0")} · {h.fecha}
+          </span>
+          <span class="text-xs leading-relaxed text-[#B8B0A2]">
+            {h.etiqueta}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
