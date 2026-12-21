@@ -91,9 +91,9 @@ Return ONLY the raw JSON without markdown code fences.`;
 function inferHeuristicRouting(title: string, concept: string): SemanticRoutingResult {
   const combined = `${title} ${concept}`.toLowerCase();
 
-  let mode: NarrativeMode = 'editorial-relic';
-  let treatment: SubjectTreatment = 'evidential-object';
-  let env: Environment = 'institutional-archive';
+  let mode: NarrativeMode = 'observational-drama';
+  let treatment: SubjectTreatment = 'observational-human';
+  let env: Environment = 'lived-historic-interior';
 
   if (combined.includes('noche') || combined.includes('nocturn') || combined.includes('oscur')) {
     mode = 'night-expedition';

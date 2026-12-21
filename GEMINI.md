@@ -130,3 +130,27 @@ En toda refactorización crítica (UI de `/estudio`, Grafo, visores R2/OpenSeadr
 1. **Despliegue verificable en entorno real o Preview URL:** nunca cerrar una refactorización crítica solo con "compiló local".
 2. **Prueba con Sample Real (End-to-End):** ejecutar al menos 1 consulta/carga real contra un registro o imagen real (verificando `HTTP 200`, `Content-Type` y cabeceras CORS cuando apliquen).
 3. **Entrega obligatoria de Links Azules Clickeables:** devolver siempre enlaces Markdown directos al entorno desplegado (y al sample real probado) para que el usuario pueda corroborar visualmente con 1 clic.
+
+
+# PROTOCOLO MANDATORIO DE GENERACIÓN DE IMÁGENES SINTÉTICAS (TOP 9 ESTILOS RANKEADOS + HITL OBLIGATORIO)
+
+Cada vez que se proponga o ejecute la creación de **imágenes sintéticas** en TGP (portadas, dossiers, ensayos, bóveda, redes o dentro de un `implementation_plan.md`), el agente DEBE cumplir obligatoriamente este protocolo:
+
+1. **Veto Absoluto al "Estilo Museográfico" como Default:**
+   - El estilo museográfico (`archivo-museo` / `editorial-relic` con `museum-clinical` y `museum-led`) **NO es el estilo por defecto de TGP**. Es únicamente una opción especializada más dentro del catálogo.
+   - Queda estrictamente prohibido generar imágenes en vitrinas de museo de forma automática o por inercia. Solo puede usarse si el ensayo gira exclusivamente sobre un único artefacto/OOPART aislado **y** el usuario lo elige explícitamente en HITL.
+
+2. **Regla HITL Obligatoria (Human-in-the-Loop — Incluye `implementation_plan.md`):**
+   - Antes de generar cualquier imagen sintética (y también al redactar cualquier `implementation_plan.md` que contemple creación visual), el agente DEBE presentar al usuario en modo **HITL obligatorio** **3 opciones sugeridas** extraídas del **Top 9 Rankeado TGP** (marcando la Opción 1 como *(Recomendada Principal)*), justificando por qué encaja con la temática, época y materialidad del ensayo, y esperar aprobación salvo autorización explícita previa.
+   - Antes de generar una imagen nueva, auditar siempre Cloudflare R2 (`tgp-storage`) para reutilizar cualquier imagen sintética de alta calidad existente que ya coincida con el ensayo.
+
+3. **Lista Oficial Rankeada — Top 9 Estilos Sintéticos TGP** *(consolidación curatorial del motor V2 `src/lib/arte-tgp/narrative-presets.ts` [8 modos] + `src/config/presetsArte.ts` [6 presets] + `src/lib/arte-tgp/catalog.ts` [19 módulos]):*
+   1. **Épica Histórica & Paisaje Monumental** (`historical-epic` + `cine` / Arri Alexa 65, plano general extremo, luz rasante, escala humana distante). *Ideal para fortalezas, imperios, rutas antiguas, megalitos y geografía monumental.*
+   2. **Drama Observacional Histórico** (`observational-drama` + 35mm negativo color, cámara testigo a nivel de ojos, luz natural motivada). *Ideal para escenas humanas contenidas, comunidades antiguas, herejías, ritos y vida cotidiana.*
+   3. **Documental de Campo / Expedición 90s** (`field-documentary` + `expedicion-90s` / Kodak Portra 400, Leica 35mm, clima tangible). *Ideal para excavaciones reales, ruinas a la intemperie, arqueología in situ y georreferencias.*
+   4. **Claroscuro Editorial (Dark Academia)** (`dark-academia` / formato medio, haz de luz volumétrica de ventana, paleta cobre y obsidiana). *Ideal para scriptoriums, filosofía, manuscritos, alquimia, bibliotecas antiguas y pensamiento hermético.*
+   5. **Expedición Nocturna** (`night-expedition` / luz práctica de vela o fuego real, 35mm tungsteno con grano, oscuridad física realista). *Ideal para catacumbas, ciudades subterráneas, cámaras selladas y ritos nocturnos.*
+   6. **Primer Plano Psicológico** (`psychological-closeup` / formato medio 6x7, foco selectivo, claroscuro sobrio). *Ideal para rostros, manos escribiendo o tallando, biografías intelectuales y gestos íntimos.*
+   7. **Reconstrucción de Archivo Forense** (`archival-reconstruction` / placa 4x5, luz plana documental, encuadre frontal disciplinado). *Ideal para mesas de estudio, mapas antiguos, códices, instrumentos científicos y evidencia documental sin cliché gótico.*
+   8. **Surrealismo Material (Concepto)** (`material-surrealism` + `concepto` / bleach bypass sobrio, fotografía realista con una única anomalía física). *Ideal para ensayos de tiempo, sueños lúcidos, laberintos y paradojas ontológicas.*
+   9. **Reliquia Editorial / Archivo Museográfico *(USO RESTRINGIDO — NO DEFAULT)*** (`editorial-relic` + `archivo-museo` / Hasselblad Macro, vitrina neutra). *Solo para piezas únicas o OOPARTs de pequeño porte cuando el usuario lo apruebe explícitamente en HITL.*
