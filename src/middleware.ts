@@ -14,6 +14,11 @@ const BLOCKED_SCRAPER_RE =
   /(bytespider|ccbot|diffbot|scrapy|python-requests|python-urllib|aiohttp|curl\/|wget\/|go-http-client|java\/|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|dataforseobot|amazonbot|applebot-extended|meta-externalagent|gptbot|claudebot)/i;
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // En dev local o rutas prerenderizadas no inspeccionar request.headers (evita WARN de Astro y falso 403 por UA vacío)
+  if (context.isPrerendered || import.meta.env.DEV) {
+    return next();
+  }
+
   const method = context.request.method.toUpperCase();
 
   // Nunca interferir con webhooks POST (Telegram, Keystatic OAuth, formularios)
