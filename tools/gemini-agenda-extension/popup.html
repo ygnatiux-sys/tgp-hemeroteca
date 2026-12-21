@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Agenda TGP</title>
+  <style>
+    body {
+      width: 310px;
+      margin: 0;
+      padding: 14px;
+      background: #121413;
+      color: #efebe3;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+    }
+    h1 {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #d4af37;
+      margin: 0 0 10px;
+    }
+    button.primary {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #d4af37;
+      background: #d4af37;
+      color: #121413;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary:disabled { opacity: 0.55; cursor: wait; }
+    #status {
+      margin-top: 10px;
+      min-height: 18px;
+      font-size: 12px;
+      color: #b8b0a2;
+    }
+    details {
+      margin-top: 12px;
+      border-top: 1px solid #2a2d2b;
+      padding-top: 8px;
+    }
+    summary {
+      cursor: pointer;
+      color: #9ca3af;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    label { display: block; margin-top: 8px; font-size: 11px; color: #b8b0a2; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 3px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #303431;
+      background: #181b19;
+      color: #f3efe6;
+      font-size: 12px;
+    }
+    button.secondary {
+      margin-top: 10px;
+      width: 100%;
+      padding: 7px;
+      border-radius: 6px;
+      border: 1px solid #3a3e3b;
+      background: #1d211f;
+      color: #efebe3;
+      cursor: pointer;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Agenda TGP · Captura</h1>
+  <button id="btn-save" class="primary">Guardar en Agenda</button>
+  <div id="status">Listo para capturar el chat activo.</div>
+
+  <details>
+    <summary>Configuración</summary>
+    <label>Endpoint (/api/agenda/ingest)
+      <input id="endpoint" type="url" placeholder="https://thegreatpuzzleproject.com/api/agenda/ingest" />
+    </label>
+    <label>X-Agenda-Token
+      <input id="token" type="password" placeholder="Token secreto compartido" />
+    </label>
+    <label>CF-Access-Client-Id (opcional)
+      <input id="cf-id" type="text" placeholder="Solo si usás Service Token" />
+    </label>
+    <label>CF-Access-Client-Secret (opcional)
+      <input id="cf-secret" type="password" placeholder="Solo si usás Service Token" />
+    </label>
+    <button id="btn-save-cfg" class="secondary">Guardar configuración</button>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>

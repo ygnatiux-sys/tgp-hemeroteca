@@ -12,6 +12,7 @@ import {
   type MarchaModelo,
   type PiezaMaestraRow,
 } from '../../../lib/estudio-core';
+import { resolveTursoConfig, searchAgendaFts, tursoQuery } from '../../../lib/agenda/turso';
 
 export const prerender = false;
 
@@ -125,13 +126,39 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
 - Zoom activo: ${screenContext.zoomImagen || '(ninguno)'} · Paquete local IndexedDB: ${screenContext.paqueteLocalCount || 0} láminas`
     : '';
 
+  let agendaBlock = '';
+  if (/(^\/agenda\b|\bagenda\b|\bpendiente|\bpendientes|\btareas?\b|\bchats?\b|\bgemini\b)/i.test(message)) {
+    try {
+      const turso = resolveTursoConfig(env);
+      let hits = await searchAgendaFts(turso, message, 6);
+      if (hits.length === 0) {
+        hits = await tursoQuery(
+          turso,
+          `SELECT i.*, c.gemini_url FROM agenda_items i LEFT JOIN agenda_chats c ON c.chat_id = i.chat_id
+           WHERE i.estado IN ('LISTO_PARA_CODEAR', 'FALTA_REFINAMIENTO', 'SEMILLA_RECOMENDADA')
+           ORDER BY i.score_total DESC, i.item_date DESC LIMIT 6`
+        );
+      }
+      if (hits.length > 0) {
+        agendaBlock = `\n\n[AGENDA TGP — RESULTADOS DE TURSO (INCLUÍ ENLACES A GEMINI APP CUANDO RESPONDAS)]:\n${hits
+          .map(
+            (h: any) =>
+              `- [${h.ramo_code} · ${h.sub_rama} | ${h.score_total}/10 · ${h.estado}] ${h.titulo}: ${h.resumen_ejecutivo} (Gemini: ${h.gemini_url || 'N/A'})`
+          )
+          .join('\n')}`;
+      }
+    } catch {
+      // Silencioso si Turso no está configurado en este entorno
+    }
+  }
+
   const contextHeader = `ESTADO ACTUAL DE LA PIEZA MAESTRA (${piece.id}):
 - Título: ${piece.titulo}
 - Subtítulo: ${piece.subtitulo || '(vacío)'}
 - Colección: ${piece.coleccion} · Estado: ${piece.estado}
 - Cuerpo Markdown (extracto): ${(piece.cuerpo_markdown || '').slice(0, 2200)}
 - Aparato Crítico JSON: ${(piece.aparato_critico_json || '{}').slice(0, 1200)}
-- Frontmatter JSON: ${(piece.frontmatter_json || '{}').slice(0, 800)}${screenBlock}`;
+- Frontmatter JSON: ${(piece.frontmatter_json || '{}').slice(0, 800)}${screenBlock}${agendaBlock}`;
 
   const contents = [
     { role: 'user' as const, parts: [{ text: contextHeader }] },

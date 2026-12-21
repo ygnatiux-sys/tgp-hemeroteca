@@ -1,0 +1,420 @@
+---
+/**
+ * src/pages/agenda.astro
+ * ─────────────────────────────────────────────────────────────────────────────
+ * AGENDA TGP — Pantalla privada de Ideas, Desarrollos y RAG de Chats
+ *  - export const prerender = false (protegida con Cloudflare Zero Trust Access)
+ *  - Estética oscura mineral (#121413 / #161513, acentos ámbar/cobre)
+ *  - Bentos lineales de ancho completo + 3 horizontes (Mes corriente, 2 meses previos, Bandeja HITL 00)
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+export const prerender = false;
+
+import { getAgendaEnv, isAgendaUiAuthorized } from '../lib/agenda/auth';
+
+const env = getAgendaEnv(Astro.locals);
+const authorized = isAgendaUiAuthorized(Astro.request, Astro.cookies, env);
+if (!authorized) {
+  return new Response('Acceso restringido: iniciá sesión en Cloudflare Access.', {
+    status: 403,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow' },
+  });
+}
+
+const now = new Date();
+const currentMonth = now.toISOString().slice(0, 7);
+const prev1 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+const prev2 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1)).toISOString().slice(0, 7);
+---
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Agenda TGP · Ideas, Desarrollos & RAG</title>
+  <style>
+    :root {
+      --bg: #121413;
+      --card: #161513;
+      --card-hover: #1c1a17;
+      --border: rgba(255, 255, 255, 0.08);
+      --amber: #d4af37;
+      --copper: #c88a4b;
+      --text: #efebe3;
+      --muted: #a69f92;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 24px 28px 80px; }
+    header.topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 22px;
+    }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .controls select, .controls input {
+      background: #1a1c1a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px;
+    }
+    .controls input { min-width: 260px; }
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 24px 0 12px; font-size: 12px; font-family: ui-monospace, monospace;
+      text-transform: uppercase; letter-spacing: 0.16em; color: var(--amber);
+    }
+    .bento-list { display: flex; flex-direction: column; gap: 14px; }
+    .bento {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 22px; transition: border-color 0.2s, background 0.2s;
+    }
+    .bento:hover { border-color: rgba(212, 175, 55, 0.35); background: var(--card-hover); }
+    .bento.done { opacity: 0.55; }
+    .bento-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .bento-title { font-size: 18px; font-weight: 700; margin: 0; color: #f6f2ea; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 3px 9px;
+      border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+      color: var(--text);
+    }
+    .pill.ramo { border-color: rgba(200, 138, 75, 0.45); color: #f0c987; }
+    .pill.score-hi { border-color: rgba(78, 242, 210, 0.45); color: #6ff7de; }
+    .pill.score-mid { border-color: rgba(212, 175, 55, 0.45); color: #f3d27a; }
+    .pill.score-low { border-color: rgba(166, 159, 146, 0.4); color: #c4bdb0; }
+    .pill.dup { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .bento-summary { margin: 0 0 8px; font-size: 14px; color: #dcd6ca; }
+    .bento-tech { margin: 0 0 12px; font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .bento-propuesta {
+      margin: 0 0 12px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 13px; color: #f3dc9b;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: rgba(212, 175, 55, 0.55); background: rgba(212, 175, 55, 0.12); }
+    .btn.primary { background: var(--amber); color: #121413; border-color: var(--amber); font-weight: 700; }
+    .btn.danger:hover { border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; }
+    details.fold {
+      margin-top: 28px; border: 1px solid var(--border); border-radius: 16px;
+      background: rgba(255,255,255,0.02); padding: 14px 18px;
+    }
+    details.fold.prev-months { opacity: 0.8; }
+    details.fold > summary {
+      cursor: pointer; font-family: ui-monospace, monospace; font-size: 12px;
+      text-transform: uppercase; letter-spacing: 0.14em; color: var(--copper);
+    }
+    .empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--border); border-radius: 14px; }
+    dialog#md-modal {
+      width: min(900px, 94vw); max-height: 86vh; background: #141615; color: var(--text);
+      border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 16px; padding: 0;
+    }
+    dialog#md-modal::backdrop { background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 12px; color: var(--amber);
+    }
+    .modal-body {
+      padding: 18px; overflow: auto; max-height: calc(86vh - 56px);
+      white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12.5px; color: #ddd7cb;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" data-current-month={currentMonth} data-prev1={prev1} data-prev2={prev2}>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Agenda TGP · Unidades de Decisión</h1>
+        <p>Mes activo: {currentMonth} · Privado (Zero Trust + Turso RAG + R2 privado)</p>
+      </div>
+      <div class="controls">
+        <select id="filter-ramo" aria-label="Filtrar por Ramo">
+          <option value="">Todos los Ramos (01–07)</option>
+          <option value="01">01 · DEV · Web & Grafo</option>
+          <option value="02">02 · DEV · Bots & Automatización</option>
+          <option value="03">03 · TGP · Historia & Editorial</option>
+          <option value="04">04 · TGP · Alternative & Media</option>
+          <option value="05">05 · NEGOCIO · Cursos & Ventas</option>
+          <option value="06">06 · YGNATIUX · Apps & Juegos</option>
+          <option value="07">07 · SEMILLAS · Radar 2027</option>
+        </select>
+        <select id="filter-estado" aria-label="Filtrar por Estado">
+          <option value="">Estados activos</option>
+          <option value="LISTO_PARA_CODEAR">LISTO PARA CODEAR</option>
+          <option value="FALTA_REFINAMIENTO">FALTA REFINAMIENTO</option>
+          <option value="SEMILLA_RECOMENDADA">SEMILLA RECOMENDADA</option>
+          <option value="HECHO">HECHO</option>
+        </select>
+        <input id="filter-search" type="search" placeholder="Buscar en RAG (título, resumen, ruta)..." />
+        <a href="/estudio" class="btn">← Volver a Estudio</a>
+      </div>
+    </header>
+
+    <div class="section-title">
+      <span>Bloque Principal · Mes Corriente ({currentMonth})</span>
+      <span id="count-current">0 fichas</span>
+    </div>
+    <div id="list-current" class="bento-list">
+      <div class="empty">Cargando fichas desde Turso...</div>
+    </div>
+
+    <details class="fold prev-months">
+      <summary>Dos meses previos ({prev1} y {prev2}) · <span id="count-prev">0</span> fichas</summary>
+      <div id="list-prev" class="bento-list" style="margin-top: 14px;"></div>
+    </details>
+
+    <details class="fold" id="hitl-tray">
+      <summary>00 · COTIDIANO &amp; SERENDIPIA (Revisión HITL) · <span id="count-hitl">0</span> pendientes</summary>
+      <div id="list-hitl" class="bento-list" style="margin-top: 14px;"></div>
+    </details>
+  </div>
+
+  <dialog id="md-modal">
+    <div class="modal-head">
+      <span id="md-modal-title">RAG Literal</span>
+      <button type="button" id="md-modal-close" class="btn">✕ Cerrar</button>
+    </div>
+    <pre id="md-modal-body" class="modal-body"></pre>
+  </dialog>
+
+  <script is:inline>
+    (() => {
+      const RAMO_LABELS = {
+        '00': '00 · COTIDIANO & SERENDIPIA',
+        '01': '01 · DEV · Web & Grafo',
+        '02': '02 · DEV · Bots & Automatización',
+        '03': '03 · TGP · Historia & Editorial',
+        '04': '04 · TGP · Alternative & Media',
+        '05': '05 · NEGOCIO · Cursos & Ventas',
+        '06': '06 · YGNATIUX · Apps & Juegos',
+        '07': '07 · SEMILLAS · Radar 2027',
+      };
+
+      const shell = document.querySelector('.shell');
+      const CURRENT_MONTH = shell.dataset.currentMonth;
+      const PREV_MONTHS = new Set([shell.dataset.prev1, shell.dataset.prev2]);
+
+      const elRamo = document.getElementById('filter-ramo');
+      const elEstado = document.getElementById('filter-estado');
+      const elSearch = document.getElementById('filter-search');
+      const listCurrent = document.getElementById('list-current');
+      const listPrev = document.getElementById('list-prev');
+      const listHitl = document.getElementById('list-hitl');
+      const countCurrent = document.getElementById('count-current');
+      const countPrev = document.getElementById('count-prev');
+      const countHitl = document.getElementById('count-hitl');
+
+      const mdModal = document.getElementById('md-modal');
+      const mdTitle = document.getElementById('md-modal-title');
+      const mdBody = document.getElementById('md-modal-body');
+      document.getElementById('md-modal-close').addEventListener('click', () => mdModal.close());
+
+      let allItems = [];
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function scoreClass(score) {
+        if (score >= 8) return 'score-hi';
+        if (score >= 4) return 'score-mid';
+        return 'score-low';
+      }
+
+      function renderCard(it, isHitl = false) {
+        const ramoLabel = RAMO_LABELS[it.ramo_code] || it.ramo_code;
+        const dupBadge = it.parent_item_id
+          ? `<span class="pill dup">${Math.round((it.similarity_score || 0) * 100)}% similar a hilo previo</span>`
+          : '';
+        const cruceBadge = it.cruce_ramo
+          ? `<span class="pill">Cruce ${esc(it.cruce_ramo)}</span>`
+          : '';
+
+        const hitlActions = `
+          <select class="promote-select btn" data-id="${esc(it.id)}" aria-label="Elegir Ramo destino">
+            <option value="01">Ramo 01 · DEV Web</option>
+            <option value="02">Ramo 02 · DEV Bots</option>
+            <option value="03">Ramo 03 · Historia</option>
+            <option value="04">Ramo 04 · Alternative</option>
+            <option value="05">Ramo 05 · Negocio</option>
+            <option value="06">Ramo 06 · Ygnatiux</option>
+            <option value="07">Ramo 07 · Semillas</option>
+          </select>
+          <button type="button" class="btn primary act-promote" data-id="${esc(it.id)}">↗ Promover a Ramo 1–7</button>
+          <button type="button" class="btn act-archive" data-id="${esc(it.id)}">📁 Archivar Personal</button>
+          <button type="button" class="btn danger act-delete" data-id="${esc(it.id)}">✕ Descartar</button>
+        `;
+
+        const normalActions = `
+          <button type="button" class="btn ${it.estado === 'HECHO' ? '' : 'primary'} act-done" data-id="${esc(it.id)}" data-estado="${esc(it.estado)}">
+            ${it.estado === 'HECHO' ? '↺ Reabrir' : '✓ Marcar listo'}
+          </button>
+          ${it.r2_md_key ? `<button type="button" class="btn act-md" data-key="${esc(it.r2_md_key)}" data-title="${esc(it.titulo)}">📄 Ver RAG literal</button>` : ''}
+          ${it.gemini_url ? `<a class="btn" href="${esc(it.gemini_url)}" target="_blank" rel="noopener noreferrer">💬 Abrir en Gemini</a>` : ''}
+          <button type="button" class="btn act-cal" data-id="${esc(it.id)}">
+            ${it.calendar_event_id ? '📅 Agendado ✓' : '📅 Agendar en Calendar'}
+          </button>
+        `;
+
+        return `
+          <article class="bento ${it.estado === 'HECHO' ? 'done' : ''}">
+            <div class="bento-top">
+              <h2 class="bento-title">${esc(it.titulo)}</h2>
+              <div class="pills">
+                <span class="pill ramo">${esc(ramoLabel)} &gt; ${esc(it.sub_rama)}</span>
+                ${cruceBadge}
+                <span class="pill ${scoreClass(Number(it.score_total || 0))}">${Number(it.score_total || 0).toFixed(1)}/10 · ${esc(String(it.estado || '').replace(/_/g, ' '))}</span>
+                ${dupBadge}
+              </div>
+            </div>
+            <p class="bento-summary">${esc(it.resumen_ejecutivo)}</p>
+            ${it.detalles_tecnicos ? `<p class="bento-tech">Detalles técnicos: ${esc(it.detalles_tecnicos)}</p>` : ''}
+            ${it.propuesta_ia ? `<div class="bento-propuesta"><strong>Propuesta IA:</strong> ${esc(it.propuesta_ia)}</div>` : ''}
+            <div class="actions">${isHitl ? hitlActions : normalActions}</div>
+          </article>
+        `;
+      }
+
+      function renderAll() {
+        const ramoFilter = elRamo.value;
+        const estadoFilter = elEstado.value;
+        const q = elSearch.value.trim().toLowerCase();
+
+        const filtered = allItems.filter((it) => {
+          if (q) {
+            const hay = `${it.titulo} ${it.resumen_ejecutivo} ${it.detalles_tecnicos || ''} ${it.sub_rama}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const hitl = filtered.filter((it) => it.ramo_code === '00' && it.estado === 'REVISION_HITL');
+        const troncales = filtered.filter((it) => {
+          if (it.ramo_code === '00') return false;
+          if (ramoFilter && it.ramo_code !== ramoFilter) return false;
+          if (estadoFilter) {
+            if (it.estado !== estadoFilter) return false;
+          } else if (it.estado === 'HECHO' || it.estado === 'ARCHIVADO') {
+            return false;
+          }
+          return true;
+        });
+
+        const current = troncales.filter((it) => it.item_month === CURRENT_MONTH || !PREV_MONTHS.has(it.item_month));
+        const prev = troncales.filter((it) => PREV_MONTHS.has(it.item_month));
+
+        countCurrent.textContent = `${current.length} fichas`;
+        countPrev.textContent = String(prev.length);
+        countHitl.textContent = String(hitl.length);
+
+        listCurrent.innerHTML = current.length
+          ? current.map((it) => renderCard(it, false)).join('')
+          : '<div class="empty">Sin fichas activas para este filtro en el mes corriente.</div>';
+
+        listPrev.innerHTML = prev.length
+          ? prev.map((it) => renderCard(it, false)).join('')
+          : '<div class="empty">Sin fichas en los dos meses previos.</div>';
+
+        listHitl.innerHTML = hitl.length
+          ? hitl.map((it) => renderCard(it, true)).join('')
+          : '<div class="empty">Bandeja HITL vacía. Todo al día.</div>';
+      }
+
+      async function loadItems() {
+        const res = await fetch('/api/agenda/items');
+        const data = await res.json();
+        allItems = Array.isArray(data.items) ? data.items : [];
+        renderAll();
+      }
+
+      document.addEventListener('click', async (e) => {
+        const target = e.target;
+        if (!(target instanceof HTMLElement)) return;
+
+        if (target.classList.contains('act-done')) {
+          const id = target.dataset.id;
+          const nextEstado = target.dataset.estado === 'HECHO' ? 'LISTO_PARA_CODEAR' : 'HECHO';
+          await fetch('/api/agenda/items', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, estado: nextEstado }),
+          });
+          await loadItems();
+        } else if (target.classList.contains('act-archive')) {
+          const id = target.dataset.id;
+          await fetch('/api/agenda/items', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, estado: 'ARCHIVADO' }),
+          });
+          await loadItems();
+        } else if (target.classList.contains('act-delete')) {
+          const id = target.dataset.id;
+          await fetch(`/api/agenda/items?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+          await loadItems();
+        } else if (target.classList.contains('act-promote')) {
+          const id = target.dataset.id;
+          const sel = document.querySelector(`.promote-select[data-id="${CSS.escape(id)}"]`);
+          const targetRamo = sel ? sel.value : '03';
+          await fetch('/api/agenda/items', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, ramo_code: targetRamo, estado: 'FALTA_REFINAMIENTO' }),
+          });
+          await loadItems();
+        } else if (target.classList.contains('act-md')) {
+          const key = target.dataset.key;
+          mdTitle.textContent = target.dataset.title || key;
+          mdBody.textContent = 'Cargando Markdown literal desde R2 privado...';
+          mdModal.showModal();
+          const res = await fetch(`/api/agenda/md?key=${encodeURIComponent(key)}`);
+          const data = await res.json();
+          mdBody.textContent = data.ok ? data.markdown : `Error: ${data.error || 'no disponible'}`;
+        } else if (target.classList.contains('act-cal')) {
+          const id = target.dataset.id;
+          target.textContent = 'Agendando...';
+          const res = await fetch('/api/agenda/calendar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ item_id: id }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            target.textContent = '📅 Agendado ✓';
+            await loadItems();
+          } else {
+            alert(`Calendar: ${data.error || 'Error creando evento'}`);
+            target.textContent = '📅 Agendar en Calendar';
+          }
+        }
+      });
+
+      elRamo.addEventListener('change', renderAll);
+      elEstado.addEventListener('change', renderAll);
+      elSearch.addEventListener('input', renderAll);
+
+      loadItems();
+    })();
+  </script>
+</body>
+</html>

@@ -520,6 +520,16 @@
           Inspector
         </button>
 
+        <a
+          href="/agenda"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Abrir Agenda TGP (Ideas, Desarrollos y RAG de Chats)"
+          class="px-3 py-1.5 rounded-full text-xs border bg-[#1E1F20] border-[#d4af37]/35 text-[#e6c77a] hover:bg-[#282A2C] hover:text-white transition"
+        >
+          Agenda
+        </a>
+
         <!-- BOTÓN CTA GRANDE (ÚNICO DISPARADOR CLOUD RUN EN FASE 3) -->
         <button
           type="button"
