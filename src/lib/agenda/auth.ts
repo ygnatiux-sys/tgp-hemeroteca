@@ -59,9 +59,9 @@ export function isAgendaUiAuthorized(
  * Nunca cae a `TGP_STORAGE` (bucket público).
  */
 export function getAgendaR2Bucket(locals: any): AgendaR2BucketLike | null {
-  const cfEnv = locals?.runtime?.env;
-  if (cfEnv?.AGENDA_R2) {
-    return cfEnv.AGENDA_R2 as AgendaR2BucketLike;
+  const env = getRuntimeEnv(locals);
+  if (env?.AGENDA_R2) {
+    return env.AGENDA_R2 as AgendaR2BucketLike;
   }
   return null;
 }

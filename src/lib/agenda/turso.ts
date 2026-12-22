@@ -89,8 +89,29 @@ function decodeCell(cell: any): string | number | null {
 
 export function resolveTursoConfig(env?: Record<string, any>): TursoConfig {
   const source = env || (typeof process !== 'undefined' ? process.env : {});
-  const rawUrl = String(source.TURSO_DATABASE_URL || '').trim();
-  const authToken = String(source.TURSO_AUTH_TOKEN || '').trim();
+  let rawUrl = String(source.TURSO_DATABASE_URL || '').trim();
+  let authToken = String(source.TURSO_AUTH_TOKEN || '').trim();
+
+  // Fallback automático en desarrollo local: leer workers/tgp-scriptorium/.dev.vars si no está en .env raíz
+  if ((!rawUrl || !authToken) && typeof process !== 'undefined' && typeof (process as any).getBuiltinModule === 'function') {
+    try {
+      const fs = (process as any).getBuiltinModule('node:fs');
+      const path = (process as any).getBuiltinModule('node:path');
+      const devVarsPath = path.resolve('workers/tgp-scriptorium/.dev.vars');
+      if (fs?.existsSync(devVarsPath)) {
+        const lines = String(fs.readFileSync(devVarsPath, 'utf8')).split(/\r?\n/);
+        for (const line of lines) {
+          const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.+?)\s*$/);
+          if (!m) continue;
+          const val = m[2].replace(/^["']|["']$/g, '').trim();
+          if (m[1] === 'TURSO_DATABASE_URL' && !rawUrl) rawUrl = val;
+          if (m[1] === 'TURSO_AUTH_TOKEN' && !authToken) authToken = val;
+        }
+      }
+    } catch {
+      // Ignorar en entornos sin FS
+    }
+  }
 
   if (!rawUrl || !authToken) {
     throw new Error('[Agenda Turso] Faltan TURSO_DATABASE_URL o TURSO_AUTH_TOKEN.');
