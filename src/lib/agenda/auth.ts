@@ -66,9 +66,18 @@ export function getAgendaR2Bucket(locals: any): AgendaR2BucketLike | null {
   return null;
 }
 
-export const AGENDA_CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': 'https://gemini.google.com',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Agenda-Token',
-  'Cache-Control': 'no-store',
-};
+export function getAgendaCorsHeaders(request?: Request): Record<string, string> {
+  const origin = request?.headers.get('origin') || '';
+  const allowOrigin =
+    origin === 'https://gemini.google.com' || origin.startsWith('chrome-extension://')
+      ? origin
+      : 'https://gemini.google.com';
+
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Agenda-Token, CF-Access-Client-Id, CF-Access-Client-Secret',
+    'Vary': 'Origin',
+    'Cache-Control': 'no-store',
+  };
+}

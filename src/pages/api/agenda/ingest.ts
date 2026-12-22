@@ -10,7 +10,7 @@
 
 import type { APIRoute } from 'astro';
 import {
-  AGENDA_CORS_HEADERS,
+  getAgendaCorsHeaders,
   getAgendaEnv,
   getAgendaR2Bucket,
   isAgendaTokenAuthorized,
@@ -18,8 +18,8 @@ import {
 
 export const prerender = false;
 
-export const OPTIONS: APIRoute = async () => {
-  return new Response(null, { status: 204, headers: AGENDA_CORS_HEADERS });
+export const OPTIONS: APIRoute = async ({ request }) => {
+  return new Response(null, { status: 204, headers: getAgendaCorsHeaders(request) });
 };
 
 function sanitizeChatId(raw: string): string {
@@ -32,11 +32,12 @@ function sanitizeChatId(raw: string): string {
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const env = getAgendaEnv(locals);
+  const cors = getAgendaCorsHeaders(request);
 
   if (!isAgendaTokenAuthorized(request, env)) {
     return new Response(JSON.stringify({ ok: false, error: 'Unauthorized: X-Agenda-Token inválido' }), {
       status: 401,
-      headers: { 'Content-Type': 'application/json', ...AGENDA_CORS_HEADERS },
+      headers: { 'Content-Type': 'application/json', ...cors },
     });
   }
 
@@ -46,7 +47,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   } catch {
     return new Response(JSON.stringify({ ok: false, error: 'JSON inválido' }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json', ...AGENDA_CORS_HEADERS },
+      headers: { 'Content-Type': 'application/json', ...cors },
     });
   }
 
@@ -62,7 +63,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (messages.length === 0) {
     return new Response(JSON.stringify({ ok: false, error: 'El chat no contiene mensajes válidos' }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json', ...AGENDA_CORS_HEADERS },
+      headers: { 'Content-Type': 'application/json', ...cors },
     });
   }
 
@@ -97,7 +98,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }),
       {
         status: 503,
-        headers: { 'Content-Type': 'application/json', ...AGENDA_CORS_HEADERS },
+        headers: { 'Content-Type': 'application/json', ...cors },
       }
     );
   }
@@ -115,7 +116,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }),
     {
       status: 200,
-      headers: { 'Content-Type': 'application/json', ...AGENDA_CORS_HEADERS },
+      headers: { 'Content-Type': 'application/json', ...cors },
     }
   );
 };
