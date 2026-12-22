@@ -154,3 +154,12 @@ Cada vez que se proponga o ejecute la creación de **imágenes sintéticas** en 
    7. **Reconstrucción de Archivo Forense** (`archival-reconstruction` / placa 4x5, luz plana documental, encuadre frontal disciplinado). *Ideal para mesas de estudio, mapas antiguos, códices, instrumentos científicos y evidencia documental sin cliché gótico.*
    8. **Surrealismo Material (Concepto)** (`material-surrealism` + `concepto` / bleach bypass sobrio, fotografía realista con una única anomalía física). *Ideal para ensayos de tiempo, sueños lúcidos, laberintos y paradojas ontológicas.*
    9. **Reliquia Editorial / Archivo Museográfico *(USO RESTRINGIDO — NO DEFAULT)*** (`editorial-relic` + `archivo-museo` / Hasselblad Macro, vitrina neutra). *Solo para piezas únicas o OOPARTs de pequeño porte cuando el usuario lo apruebe explícitamente en HITL.*
+
+
+# PROTOCOLO MANDATORIO DE INGESTA CERO PÉRDIDA EN GRAFO (D1 + R2 + VISIBILIDAD PRIVADA)
+
+Al ingestar nuevos bloques, hubs o informes provenientes de Gemini App hacia el grafo (`tgp-bento-graph` en Cloudflare D1):
+1. **Visibilidad Privada por Defecto (`acceso = 'privada'` 🔒):** Todo nuevo hub o sala ingestada en esta etapa nace estrictamente con `acceso = 'privada'` (ni `'publica'` ni `'miembros'`) hasta autorización explícita de apertura.
+2. **Cero Entidades Perdidas:** Toda entidad o autor nombrado en un informe de Gemini App DEBE tener su nodo correspondiente en `bento_nodes` (aunque sea un nodo de referencia o bisagra, ej. Petrie, Sitchin, Childress, Sweatman) para no perder información ni dejar referencias huérfanas.
+3. **Descarga Obligatoria a R2 (`MANDATORY`):** Toda imagen encontrada en Wikidata o Wikimedia Commons durante el enriquecimiento DEBE descargarse, optimizarse a WebP (`<= 800px`) y subirse a Cloudflare R2 (`tgp-storage/bento-graph/nodes/<node_id>.webp`), guardando `primary_image_url`, `r2_thumb_key`, `img_autor`, `img_licencia` y `enriched_data` en D1. Prohibido dejar hotlinks externos sin respaldo en R2.
+4. **Separación de Aristas:** Distinguir explícitamente filiación teórica (`sub_arista = 'genealogia_o_influencia'`) de amplificación mediática (`sub_arista = 'metamorfosis_soporte'`).
