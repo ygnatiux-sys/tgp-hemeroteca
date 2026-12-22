@@ -42,29 +42,43 @@ export async function fetchWikimediaScenePhoto(params: {
   let license = fallbackLicense || 'CC BY-SA';
 
   if (!imageUrl) {
-    const apiUrl = new URL('https://commons.wikimedia.org/w/api.php');
-    apiUrl.searchParams.set('action', 'query');
-    apiUrl.searchParams.set('generator', 'search');
-    apiUrl.searchParams.set('gsrnamespace', '6'); // File:
-    apiUrl.searchParams.set('gsrsearch', `${query} filetype:bitmap`);
-    apiUrl.searchParams.set('gsrlimit', '5');
-    apiUrl.searchParams.set('prop', 'imageinfo');
-    apiUrl.searchParams.set('iiprop', 'url|size|extmetadata');
-    apiUrl.searchParams.set('iiurlwidth', '1600');
-    apiUrl.searchParams.set('format', 'json');
+    const queryVariants = [
+      `${query} filetype:bitmap`,
+      query,
+      query.replace(/\b(museum|peru|photo|ancient)\b/gi, '').replace(/\s+/g, ' ').trim(),
+      query.split(/\s+/).slice(0, 2).join(' '),
+    ].filter((q, idx, arr) => q.length >= 3 && arr.indexOf(q) === idx);
 
-    const res = await fetch(apiUrl.toString(), {
-      headers: { 'User-Agent': TGP_USER_AGENT },
-    });
-    if (!res.ok) {
-      throw new Error(`[Wikimedia] HTTP ${res.status} buscando "${query}"`);
+    let candidate: any = null;
+    for (const q of queryVariants) {
+      const apiUrl = new URL('https://commons.wikimedia.org/w/api.php');
+      apiUrl.searchParams.set('action', 'query');
+      apiUrl.searchParams.set('generator', 'search');
+      apiUrl.searchParams.set('gsrnamespace', '6'); // File:
+      apiUrl.searchParams.set('gsrsearch', q);
+      apiUrl.searchParams.set('gsrlimit', '10');
+      apiUrl.searchParams.set('prop', 'imageinfo');
+      apiUrl.searchParams.set('iiprop', 'url|size|mime|extmetadata');
+      apiUrl.searchParams.set('iiurlwidth', '1600');
+      apiUrl.searchParams.set('format', 'json');
+
+      const res = await fetch(apiUrl.toString(), {
+        headers: { 'User-Agent': TGP_USER_AGENT },
+      });
+      if (!res.ok) continue;
+
+      const data = (await res.json()) as any;
+      const pages = Object.values(data?.query?.pages || {}) as any[];
+      candidate = pages
+        .filter((p) => {
+          const info = p.imageinfo?.[0];
+          const mime = String(info?.mime || '');
+          return info?.url && /^image\/(jpeg|png|webp)$/i.test(mime);
+        })
+        .sort((a, b) => (b.imageinfo[0].width || 0) - (a.imageinfo[0].width || 0))[0];
+
+      if (candidate) break;
     }
-
-    const data = (await res.json()) as any;
-    const pages = Object.values(data?.query?.pages || {}) as any[];
-    const candidate = pages
-      .filter((p) => Array.isArray(p.imageinfo) && p.imageinfo[0]?.url)
-      .sort((a, b) => (b.imageinfo[0].width || 0) - (a.imageinfo[0].width || 0))[0];
 
     if (!candidate) {
       throw new Error(`[Wikimedia] Sin resultados de imagen para "${query}"`);

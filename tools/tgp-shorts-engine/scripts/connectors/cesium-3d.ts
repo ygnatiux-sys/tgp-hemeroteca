@@ -25,11 +25,12 @@ const execFileAsync = promisify(execFile);
 function findFfmpegBin(): string {
   const candidates = [
     process.env.FFMPEG_PATH,
-    'ffmpeg',
+    path.resolve('tools/tgp-shorts-engine/node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe'),
+    path.resolve('node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe'),
     'C:\\ffmpeg\\bin\\ffmpeg.exe',
   ].filter(Boolean) as string[];
   for (const c of candidates) {
-    if (c === 'ffmpeg' || fs.existsSync(c)) return c;
+    if (fs.existsSync(c)) return c;
   }
   return 'ffmpeg';
 }
@@ -153,6 +154,7 @@ export async function renderMap3DScene(params: {
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'],
   });
 
+  let success = false;
   try {
     const page = await browser.newPage({
       viewport: { width: SHORT_WIDTH, height: SHORT_HEIGHT },
@@ -169,29 +171,41 @@ export async function renderMap3DScene(params: {
       await page.waitForTimeout(45);
       const frameName = `frame_${String(f).padStart(5, '0')}.png`;
       await page.screenshot({ path: path.join(framesDir, frameName), type: 'png' });
+      if ((f + 1) % 30 === 0 || f === totalFrames - 1) {
+        console.log(`   🛰️  [${scene.id}] Frame ${f + 1}/${totalFrames}`);
+      }
     }
 
     const ffmpegBin = findFfmpegBin();
-    await execFileAsync(ffmpegBin, [
-      '-y',
-      '-framerate',
-      String(SHORT_FPS),
-      '-i',
-      path.join(framesDir, 'frame_%05d.png'),
-      '-c:v',
-      'libx264',
-      '-pix_fmt',
-      'yuv420p',
-      '-r',
-      String(SHORT_FPS),
-      '-crf',
-      '18',
-      outMp4,
-    ]);
+    await execFileAsync(
+      ffmpegBin,
+      [
+        '-y',
+        '-framerate',
+        String(SHORT_FPS),
+        '-start_number',
+        '0',
+        '-i',
+        'frame_%05d.png',
+        '-c:v',
+        'libx264',
+        '-pix_fmt',
+        'yuv420p',
+        '-r',
+        String(SHORT_FPS),
+        '-crf',
+        '18',
+        outMp4,
+      ],
+      { cwd: framesDir }
+    );
+    success = true;
   } finally {
     await browser.close();
     server.close();
-    fs.rmSync(framesDir, { recursive: true, force: true });
+    if (success) {
+      fs.rmSync(framesDir, { recursive: true, force: true });
+    }
   }
 
   return outMp4;

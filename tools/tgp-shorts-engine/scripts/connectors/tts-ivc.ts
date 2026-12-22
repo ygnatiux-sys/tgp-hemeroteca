@@ -132,18 +132,31 @@ from tts_tgp import generar_audio_tgp
 
 text = sys.stdin.read().strip()
 res = generar_audio_tgp(text, Path(${JSON.stringify(outWavPath)}))
-print("TTS_OK", res.get("duration_sec", 0))
+print("TTS_OK", res)
 `;
 
   const pythonBin = fs.existsSync(path.join(REPO_ROOT, 'tgp-editorial-core', '.venv', 'Scripts', 'python.exe'))
     ? path.join(REPO_ROOT, 'tgp-editorial-core', '.venv', 'Scripts', 'python.exe')
     : 'python';
 
+  const childEnv: Record<string, string | undefined> = {
+    ...process.env,
+    TGP_VOICE_ID: voiceId,
+    PYTHONIOENCODING: 'utf-8',
+  };
+  const gacPath = (childEnv.GOOGLE_APPLICATION_CREDENTIALS || '').trim();
+  if (gacPath && !fs.existsSync(gacPath)) {
+    delete childEnv.GOOGLE_APPLICATION_CREDENTIALS;
+  }
+
   await new Promise<void>((resolve, reject) => {
     const child = execFile(
       pythonBin,
       ['-c', pyScript],
-      { env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, maxBuffer: 1024 * 1024 * 10 },
+      {
+        env: childEnv,
+        maxBuffer: 1024 * 1024 * 10,
+      },
       (err, stdout, stderr) => {
         if (err) {
           reject(new Error(`[TTS IVC] Error Python: ${stderr || err.message}`));
