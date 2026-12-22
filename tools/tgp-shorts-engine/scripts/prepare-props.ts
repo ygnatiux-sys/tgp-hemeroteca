@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EpisodeSchema, SHORT_FPS } from '../src/schema/episode.js';
-import { buildSceneSubtitleBlocks } from './connectors/tts-ivc.js';
+import { buildSceneSubtitleBlocks, readWavDurationSec } from './connectors/tts-ivc.js';
 import type { RuntimeSceneAsset, TgpShortProps } from '../src/types/runtime.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -51,11 +51,14 @@ export function prepareEpisodeProps(slug: string): {
   for (let idx = 0; idx < episode.scenes.length; idx++) {
     const scene = episode.scenes[idx];
     const sceneTiming = timings?.scenes?.[scene.id];
-    const durationSec = Number(sceneTiming?.durationSec || scene.targetDurationSec);
-
-    // Audio WAV (si ya existe en cache/)
+    // Audio WAV (si ya existe en cache/) — SIEMPRE leer la duración real del WAV para cero superposición
     const wavFile = `${scene.id}.wav`;
-    const hasAudio = copyIfExists(path.join(cacheDir, wavFile), path.join(publicEpDir, wavFile));
+    const wavCachePath = path.join(cacheDir, wavFile);
+    const hasAudio = copyIfExists(wavCachePath, path.join(publicEpDir, wavFile));
+    const realWavSec = hasAudio ? readWavDurationSec(wavCachePath) : 0;
+    const durationSec = realWavSec > 0
+      ? Math.round((realWavSec + 0.25) * 1000) / 1000
+      : Number(sceneTiming?.durationSec || scene.targetDurationSec);
 
     // Media visual (prioridad: flow_overrides -> cache -> placeholder $0)
     let mediaPublicPath: string | null = null;
@@ -111,13 +114,12 @@ export function prepareEpisodeProps(slug: string): {
     };
 
     const durFrames = Math.max(SHORT_FPS * 2, Math.round(durationSec * SHORT_FPS));
-    const overlap = idx === 0 ? 0 : Math.min(scene.transitionFrames ?? 8, 10);
-    const from = Math.max(0, cursor - overlap);
+    const from = cursor;
     cursor = from + durFrames;
   }
 
   const outroFrames = Math.max(SHORT_FPS, Math.round((episode.outro.durationSec || 2) * SHORT_FPS));
-  const totalFrames = Math.max(SHORT_FPS * 5, cursor - 8 + outroFrames);
+  const totalFrames = Math.max(SHORT_FPS * 5, cursor + outroFrames);
 
   const props: TgpShortProps = { episode, assetsByScene };
   const propsPath = path.join(ENGINE_ROOT, 'src', 'active-props.generated.json');

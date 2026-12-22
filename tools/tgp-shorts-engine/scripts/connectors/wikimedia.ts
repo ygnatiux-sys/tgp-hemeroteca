@@ -47,6 +47,7 @@ export async function fetchWikimediaScenePhoto(params: {
       query,
       query.replace(/\b(museum|peru|photo|ancient)\b/gi, '').replace(/\s+/g, ' ').trim(),
       query.split(/\s+/).slice(0, 2).join(' '),
+      query.split(/\s+/)[0],
     ].filter((q, idx, arr) => q.length >= 3 && arr.indexOf(q) === idx);
 
     let candidate: any = null;

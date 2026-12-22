@@ -186,6 +186,7 @@ export async function runFetchAssets(
           cacheDir,
         });
         existingCredits[scene.id] = credit;
+        fs.writeFileSync(creditsPath, JSON.stringify(existingCredits, null, 2) + '\n', 'utf8');
       }
     } else if (scene.type === 'veo_video') {
       const flowPath = path.join(flowDir, scene.flowOverrideFile);

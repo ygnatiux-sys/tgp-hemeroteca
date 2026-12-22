@@ -54,20 +54,19 @@ export const TgpShort: React.FC<TgpShortProps> = ({ episode, assetsByScene }) =>
   const { fps, durationInFrames } = useVideoConfig();
   const { bgHex, accentHex, textHex } = episode.theme;
 
-  // Calcular timeline secuencial con solapamiento suave de 8 frames
+  // Calcular timeline secuencial SIN superposición de audio (cada escena arranca al terminar la anterior)
   let cursor = 0;
-  const timeline = episode.scenes.map((scene, idx) => {
+  const timeline = episode.scenes.map((scene) => {
     const asset = assetsByScene[scene.id];
     const durSec = asset?.durationSec || scene.targetDurationSec;
     const durFrames = Math.max(fps * 2, Math.round(durSec * fps));
-    const overlap = idx === 0 ? 0 : Math.min(scene.transitionFrames ?? CROSSFADE_DEFAULT, 10);
-    const from = Math.max(0, cursor - overlap);
+    const from = cursor;
     cursor = from + durFrames;
-    return { scene, asset, from, durFrames, overlap };
+    return { scene, asset, from, durFrames, overlap: 0 };
   });
 
   const outroFrames = Math.max(fps, Math.round((episode.outro.durationSec || 2) * fps));
-  const outroFrom = Math.max(0, cursor - CROSSFADE_DEFAULT);
+  const outroFrom = cursor;
   const progressPct = durationInFrames > 1 ? Math.min(100, (frame / (durationInFrames - 1)) * 100) : 0;
 
   return (
