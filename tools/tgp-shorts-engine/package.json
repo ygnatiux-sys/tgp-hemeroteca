@@ -1,0 +1,32 @@
+{
+  "name": "tgp-shorts-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor reutilizable y aislado de YouTube Shorts documentales (9:16, 1080x1920, 30fps) para The Great Puzzle Project.",
+  "scripts": {
+    "validate": "tsx scripts/validate-episode.ts",
+    "fetch": "tsx scripts/fetch-assets.ts",
+    "fetch:dry": "tsx scripts/fetch-assets.ts --dry-run",
+    "preview": "remotion studio src/index.ts",
+    "render:short": "tsx scripts/render-short.ts",
+    "publish:short": "tsx scripts/publish-short-r2.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.50.1",
+    "@remotion/cli": "^4.0.290",
+    "@remotion/media-utils": "^4.0.290",
+    "dotenv": "^17.4.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.290",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "playwright": "^1.51.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
