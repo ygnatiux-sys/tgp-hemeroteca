@@ -75,6 +75,20 @@ export const TgpShort: React.FC<TgpShortProps> = ({ episode, assetsByScene }) =>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Literata:ital,wght@0,600;0,700;1,500&display=swap');
       `}</style>
 
+      {/* Cama sonora mineral/suspenso generada con FFmpeg ($0) — volumen bajo con fade-in/out */}
+      <Audio
+        src={staticFile('audio/tgp-drone-paracas.wav')}
+        loop
+        volume={(f) =>
+          interpolate(
+            f,
+            [0, fps * 1.5, Math.max(fps * 2, durationInFrames - fps * 2), durationInFrames],
+            [0, 0.14, 0.14, 0],
+            { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+          )
+        }
+      />
+
       {timeline.map(({ scene, asset, from, durFrames, overlap }, idx) => (
         <Sequence key={scene.id} from={from} durationInFrames={durFrames} name={scene.id}>
           <SceneFadeWrapper

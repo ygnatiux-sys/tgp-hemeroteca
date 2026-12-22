@@ -4,7 +4,18 @@
 
 ---
 
-## 1. Jerarquía Estricta de Costos (De `$0` a APIs Pagas)
+## 1. Ranking Crítico de Costos por Asset (No Repetir Gastos)
+
+| Prioridad | Asset / API | Impacto de costo | Regla obligatoria |
+| :--- | :--- | :--- | :--- |
+| **1. 🔴 Crítico** | **Vertex AI Veo (`veo_video`)** | `~USD $0.35–$0.75` por clip (5–8s) | **Bloqueado por defecto (`--allow-veo`).** Priorizar siempre `flow_overrides/scene_XX.mp4` (`$0`) o caché local. |
+| **2. 🟡 Moderado** | **Google Map Tiles 3D (`map_3d`)** | Por sesión de tiles (cuota gratis mensual) | Grabar 1 sola vez en `cache/scene_XX.mp4` y reutilizar. No re-grabar para ajustar subtítulos o audio. |
+| **3. 🟢 Bajo** | **Voz IVC (`gemini-3.8-flash-tts`)** | Unos pocos centavos por Short entero (~60–70s) | Guardar cada `scene_XX.wav` en caché; nunca regenerar audios para cambios visuales/layout. |
+| **4. ⚪ Gratis (`$0`)** | **Wikimedia Commons, FFmpeg drone y Remotion local** | `$0` | Renderizar, mezclar drones y ajustar previews siempre en escritorio local (`$0` de cómputo en Cloud Run). |
+
+---
+
+## 2. Jerarquía Estricta de Costos (De `$0` a APIs Pagas)
 
 Toda producción nueva DEBE seguir este orden estricto de prioridad:
 
