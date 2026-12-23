@@ -1,9 +1,18 @@
 ---
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
+import AppleShowcaseBento, { type BentoHistoryItem } from '../components/AppleShowcaseBento.astro';
 import { getLatestPostsChronological } from '../lib/latest-posts';
 
 const allLatest = await getLatestPostsChronological(import.meta.env.PROD);
+const showcaseLatest: BentoHistoryItem[] = allLatest.slice(0, 8).map((post) => ({
+  slug: post.canonicalPath.replace(/^\/+|\/+$/g, '').split('/').pop() || post.title,
+  title: post.title,
+  subtitle: post.excerpt || '',
+  category: post.category,
+  img: post.image,
+  href: post.canonicalPath,
+}));
 const pageSize = 12;
 const totalPages = Math.max(1, Math.ceil(allLatest.length / pageSize));
 ---
@@ -13,8 +22,22 @@ const totalPages = Math.max(1, Math.ceil(allLatest.length / pageSize));
   description="Listado cronológico completo de las últimas publicaciones, ensayos cinemáticos y dossiers de The Great Puzzle Project."
   headerTransparentUntilScroll={false}
 >
-  <main class="min-h-screen bg-[#0A0A0B] text-[#EFEBE3] pt-24 pb-20 px-4 sm:px-6 lg:px-10">
-    <div class="max-w-7xl mx-auto">
+  <main class="min-h-screen bg-[#0A0A0B] text-[#EFEBE3] pt-20 pb-20">
+    {showcaseLatest.length > 0 && (
+      <AppleShowcaseBento
+        posts={showcaseLatest}
+        featuredCount={8}
+        collectionHref="/archivo/"
+        collectionKicker="ÚLTIMAS PUBLICACIONES"
+        collectionTagline="ÚLTIMAS PUBLICACIONES · TGP"
+        collectionTitle='Las 8 más recientes.<br class="hidden md:inline" /> Últimas Publicaciones.'
+        collectionDesc="Recorrido cronológico por los ocho ensayos cinemáticos y dossiers recién incorporados a la Hemeroteca."
+        secondaryCtaLabel="Ver Archivo"
+        sectionClass="w-full px-4 sm:px-6 md:px-10 pt-2 pb-10 md:pb-14 bg-transparent"
+      />
+    )}
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
       <header class="mb-8 pb-6 border-b border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-[#fbbf24] mb-2">

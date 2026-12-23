@@ -444,7 +444,7 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
        2. SECCIÓN INFERIOR: REPARTO Y EQUIPO (FRAMES REDONDOS) + CÓMO VER
        ═══════════════════════════════════════════════════════════════════ -->
   {showBottomSection && (
-    <div class="cinema-bottom-section relative w-full mt-8 p-6 sm:p-10 rounded-3xl overflow-hidden border border-white/10 shadow-[0_20px_70px_rgba(0,0,0,0.85)]">
+    <div class="cinema-bottom-section relative w-full mt-8 min-h-[250px] sm:min-h-[275px] rounded-3xl overflow-hidden border border-white/10 shadow-[0_20px_70px_rgba(0,0,0,0.85)] bg-[#090a0d]">
       
       <!-- MAIN BG GRADIENT GLOW EXACTO DE APPLE TV (HEX #090a0d base con glow radial #1c263c) -->
       <div class="absolute inset-0 bg-[#090a0d] z-0 pointer-events-none"></div>
@@ -453,9 +453,18 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
         style="background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(28, 38, 56, 0.45) 0%, rgba(9, 10, 13, 0.98) 100%);"
       ></div>
 
-      <!-- ── BLOQUE A: REPARTO Y EQUIPO (FRAMES REDONDOS) ── -->
-      <div class="relative z-10 mb-10">
-        <div class="flex items-center gap-2 mb-6">
+      <!-- BOTÓN SKIP DISIMULADO (OPACO / DISCRETO POR DEFECTO) -->
+      <button
+        type="button"
+        class="cinema-skip-btn absolute top-4 right-5 z-40 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/12 border border-white/10 hover:border-white/25 font-mono text-[10px] uppercase tracking-[0.2em] text-white/35 hover:text-white/80 transition-all duration-300 cursor-pointer backdrop-blur-sm"
+        aria-label="Saltar secuencia de reparto"
+      >
+        Skip
+      </button>
+
+      <!-- ── CAPA 1: REPARTO Y EQUIPO (FRAMES REDONDOS · SECUENCIA "GUEST STARS") ── -->
+      <div class="cinema-cast-stage relative z-10 w-full p-6 sm:p-10 flex flex-col justify-center min-h-[250px] sm:min-h-[275px]">
+        <div class="flex items-center gap-2 mb-6 pr-16">
           <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight flex items-center gap-1.5">
             <span>Reparto y autores del acervo</span>
             <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -465,11 +474,11 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
         </div>
 
         <!-- Fila horizontal scrolleable con los frames redondos -->
-        <div class="flex items-center gap-5 sm:gap-6 md:gap-8 overflow-x-auto pb-4 scrollbar-none">
+        <div class="cinema-cast-track flex items-center gap-5 sm:gap-6 md:gap-8 overflow-x-auto pb-2 pt-2 px-1 scrollbar-none">
           {finalRoundFrames.map((frame) => (
-            <div class="group/frame flex flex-col items-center text-center shrink-0 w-22 sm:w-24 md:w-28 cursor-pointer">
+            <div class="cinema-cast-item group/frame flex flex-col items-center text-center shrink-0 w-22 sm:w-24 md:w-28 cursor-pointer will-change-transform">
               <!-- Frame Redondo Perfecto (rounded-full aspect-square) -->
-              <div class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-26 md:h-26 rounded-full overflow-hidden border border-white/15 bg-zinc-900 shadow-xl transition-all duration-300 group-hover/frame:scale-105 group-hover/frame:border-amber-400/80 group-hover/frame:shadow-[0_0_20px_rgba(245,158,11,0.3)] mb-2.5">
+              <div class="cinema-cast-ring relative w-20 h-20 sm:w-24 sm:h-24 md:w-26 md:h-26 rounded-full overflow-hidden border-2 border-white/15 bg-zinc-900 shadow-xl transition-colors duration-300 group-hover/frame:border-[#d4af37]/80 mb-2.5">
                 {frame.image ? (
                   <img 
                     src={sanitizeImageUrl(frame.image) || frame.image} 
@@ -486,7 +495,7 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
               </div>
 
               <!-- Nombre y Rol con jerarquía Apple TV -->
-              <h3 class="text-xs sm:text-sm font-bold text-white leading-tight group-hover/frame:text-amber-200 transition-colors line-clamp-1">
+              <h3 class="cinema-cast-name text-xs sm:text-sm font-bold text-white leading-tight group-hover/frame:text-[#f3d884] transition-colors line-clamp-1">
                 {frame.name}
               </h3>
               <span class="text-[10px] sm:text-[11px] text-zinc-400 font-normal leading-tight line-clamp-1 mt-0.5">
@@ -497,31 +506,52 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
         </div>
       </div>
 
-      <!-- ── BLOQUE B: CÓMO VER (CARD OSCURO TIPO TGP PROJECT C I N E M A T I C A) ── -->
-      <div class="relative z-10 pt-4 border-t border-white/10">
-        <h2 class="text-base sm:text-lg font-bold text-white tracking-tight mb-4">
-          Cómo explorar
-        </h2>
+      <!-- ── CAPA 2: TGP CINEMA FULL-BLEED CON RIBETES DORADOS GRUESOS PREMIUM ── -->
+      <div
+        class="cinema-brand-stage absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-6 sm:px-12 py-8 rounded-3xl border-[3px] border-[#d4af37] shadow-[inset_0_0_60px_rgba(212,175,55,0.16),0_0_40px_rgba(212,175,55,0.18)] opacity-0 invisible pointer-events-none"
+        style="background: radial-gradient(ellipse 75% 85% at 50% 45%, rgba(212,175,55,0.14) 0%, rgba(16,14,10,0.96) 58%, #070604 100%);"
+      >
+        <!-- Filete interior dorado premium (doble marco) -->
+        <div class="pointer-events-none absolute inset-2.5 sm:inset-3 rounded-[18px] border border-[#f3d884]/35"></div>
 
-        <!-- Card oscuro estilo Apple TV con branding espaciado -->
-        <div class="max-w-md p-5 rounded-2xl bg-black/60 backdrop-blur-md border border-white/15 shadow-xl flex flex-col gap-2">
-          <div class="flex items-center gap-3">
-            <!-- Logo / Ícono estilo tv pero con TGP PROJECT C I N E M A T I C A -->
-            <div class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/10 flex items-center gap-1.5 text-white">
-              <span class="font-bold text-sm tracking-widest font-mono">TGP</span>
-              <span class="text-[10px] font-sans font-light tracking-[0.25em] uppercase text-zinc-300">
-                c i n e m a
-              </span>
-            </div>
-            <span class="text-sm font-bold text-white tracking-wide">
+        <!-- Esquinas decorativas sutiles en dorado -->
+        <span class="pointer-events-none absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 border-[#f3d884]/80 rounded-tl-md"></span>
+        <span class="pointer-events-none absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 border-[#f3d884]/80 rounded-tr-md"></span>
+        <span class="pointer-events-none absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 border-[#f3d884]/80 rounded-bl-md"></span>
+        <span class="pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 border-[#f3d884]/80 rounded-br-md"></span>
+
+        <div class="relative z-10 flex flex-col items-center gap-3 max-w-3xl">
+          <div class="inline-flex items-center gap-3 px-4 py-1 rounded-full border border-[#d4af37]/45 bg-[#d4af37]/10 backdrop-blur-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#f3d884] shadow-[0_0_8px_#d4af37]"></span>
+            <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.32em] text-[#f3d884]">
               Acceso libre e inmediato
             </span>
           </div>
 
-          <p class="text-[11px] text-zinc-400 font-mono pl-1">
+          <div class="flex flex-wrap items-baseline justify-center gap-3 sm:gap-5 select-none">
+            <span class="cinema-gold-wordmark font-mono font-black text-3xl sm:text-5xl md:text-6xl tracking-[0.18em]">
+              TGP
+            </span>
+            <span class="cinema-gold-wordmark font-sans font-light text-2xl sm:text-4xl md:text-5xl tracking-[0.42em] uppercase">
+              Cinema
+            </span>
+          </div>
+
+          <div class="w-24 h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent my-0.5"></div>
+
+          <p class="font-mono text-[11px] sm:text-xs text-[#e5dcc5]/80 tracking-wide max-w-xl">
             Investigaciones completas, acervo visual y dossiers sin suscripción comercial.
           </p>
         </div>
+
+        <!-- Enlace discreto para volver a ver los créditos si el usuario quiere -->
+        <button
+          type="button"
+          class="cinema-replay-btn absolute bottom-5 right-6 z-30 font-mono text-[10px] uppercase tracking-[0.2em] text-[#f3d884]/45 hover:text-[#f3d884] transition-colors cursor-pointer"
+          aria-label="Volver a ver el reparto"
+        >
+          Ver reparto
+        </button>
       </div>
 
     </div>
@@ -721,12 +751,238 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMaydayShowcase);
-  } else {
-    initMaydayShowcase();
+  function initCinemaCreditsSequence() {
+    const sections = document.querySelectorAll<HTMLElement>('.cinema-bottom-section');
+    if (!sections.length) return;
+
+    const SEEN_KEY = 'tgp-cinema-credits-seen';
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    sections.forEach((section) => {
+      if (section.dataset.creditsReady === 'true') return;
+      section.dataset.creditsReady = 'true';
+
+      const castStage = section.querySelector<HTMLElement>('.cinema-cast-stage');
+      const castTrack = section.querySelector<HTMLElement>('.cinema-cast-track');
+      const brandStage = section.querySelector<HTMLElement>('.cinema-brand-stage');
+      const skipBtn = section.querySelector<HTMLButtonElement>('.cinema-skip-btn');
+      const replayBtn = section.querySelector<HTMLButtonElement>('.cinema-replay-btn');
+      const items = gsap.utils.toArray<HTMLElement>(section.querySelectorAll('.cinema-cast-item'));
+
+      if (!castStage || !brandStage || !items.length) return;
+
+      let creditsTl: gsap.core.Timeline | null = null;
+      let hasStarted = false;
+
+      function markSeen() {
+        try {
+          sessionStorage.setItem(SEEN_KEY, '1');
+        } catch {}
+      }
+
+      function settleToBrand(immediate = false) {
+        if (creditsTl) {
+          creditsTl.kill();
+          creditsTl = null;
+        }
+        gsap.killTweensOf([castStage, brandStage, ...items]);
+        if (skipBtn) {
+          gsap.set(skipBtn, { autoAlpha: 0, pointerEvents: 'none' });
+        }
+        if (immediate) {
+          gsap.set(castStage, { autoAlpha: 0, y: 0, pointerEvents: 'none' });
+          gsap.set(brandStage, { autoAlpha: 1, scale: 1, pointerEvents: 'auto' });
+        } else {
+          gsap.to(castStage, {
+            autoAlpha: 0,
+            y: -8,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              gsap.set(castStage, { pointerEvents: 'none' });
+            }
+          });
+          gsap.fromTo(
+            brandStage,
+            { autoAlpha: 0, scale: 0.98 },
+            { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'power3.out', pointerEvents: 'auto' }
+          );
+        }
+        markSeen();
+      }
+
+      function resetCastVisuals() {
+        items.forEach((item) => {
+          const ring = item.querySelector<HTMLElement>('.cinema-cast-ring');
+          const name = item.querySelector<HTMLElement>('.cinema-cast-name');
+          gsap.set(item, { scale: 1, opacity: 1 });
+          if (ring) {
+            gsap.set(ring, {
+              borderColor: 'rgba(255,255,255,0.15)',
+              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.4)'
+            });
+          }
+          if (name) gsap.set(name, { color: '#ffffff' });
+        });
+        if (castTrack) castTrack.scrollLeft = 0;
+      }
+
+      function playCreditsSequence() {
+        if (creditsTl) creditsTl.kill();
+        resetCastVisuals();
+
+        gsap.set(brandStage, { autoAlpha: 0, scale: 0.97, pointerEvents: 'none' });
+        gsap.set(castStage, { autoAlpha: 1, y: 0, pointerEvents: 'auto' });
+        if (skipBtn) {
+          gsap.set(skipBtn, { autoAlpha: 1, pointerEvents: 'auto' });
+        }
+
+        const tl = gsap.timeline({
+          repeat: 0,
+          onComplete: () => {
+            if (skipBtn) {
+              gsap.to(skipBtn, { autoAlpha: 0, duration: 0.25, pointerEvents: 'none' });
+            }
+            markSeen();
+            creditsTl = null;
+          }
+        });
+        creditsTl = tl;
+
+        // 1. Pausa breve viendo todos los círculos juntos
+        tl.to({}, { duration: 0.65 });
+
+        // 2. Atenuación sutil del elenco antes del foco "guest stars"
+        tl.to(items, {
+          opacity: 0.42,
+          scale: 0.95,
+          duration: 0.35,
+          ease: 'power2.out'
+        });
+
+        // 3. Recorrido secuencial "guest stars" con leve scale-out dorado
+        items.forEach((item, idx) => {
+          const ring = item.querySelector<HTMLElement>('.cinema-cast-ring');
+          const name = item.querySelector<HTMLElement>('.cinema-cast-name');
+          const label = `star-${idx}`;
+
+          tl.addLabel(label);
+          tl.call(() => {
+            if (castTrack && castTrack.scrollWidth > castTrack.clientWidth + 4) {
+              const targetLeft = item.offsetLeft - (castTrack.clientWidth / 2) + (item.offsetWidth / 2);
+              castTrack.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+            }
+          }, [], label);
+
+          tl.to(item, {
+            opacity: 1,
+            scale: 1.12,
+            duration: 0.28,
+            ease: 'power3.out'
+          }, label);
+
+          if (ring) {
+            tl.to(ring, {
+              borderColor: '#d4af37',
+              boxShadow: '0 0 26px rgba(212, 175, 55, 0.55)',
+              duration: 0.28,
+              ease: 'power2.out'
+            }, label);
+          }
+          if (name) {
+            tl.to(name, { color: '#f3d884', duration: 0.22 }, label);
+          }
+
+          // Hold breve del invitado destacado
+          tl.to({}, { duration: 0.34 });
+
+          // Apagar antes de pasar al siguiente
+          tl.to(item, {
+            opacity: 0.48,
+            scale: 0.96,
+            duration: 0.22,
+            ease: 'power2.inOut'
+          });
+          if (ring) {
+            tl.to(ring, {
+              borderColor: 'rgba(255,255,255,0.15)',
+              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.4)',
+              duration: 0.22
+            }, '<');
+          }
+          if (name) {
+            tl.to(name, { color: '#ffffff', duration: 0.18 }, '<');
+          }
+        });
+
+        // 4. Fade out de toda la franja circular
+        tl.to(castStage, {
+          autoAlpha: 0,
+          y: -10,
+          duration: 0.55,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            gsap.set(castStage, { pointerEvents: 'none' });
+          }
+        }, '+=0.15');
+
+        // 5. Revelación full-bleed de TGP CINEMA con ribetes dorados y STOP
+        tl.set(brandStage, { pointerEvents: 'auto' }, '-=0.2');
+        tl.fromTo(
+          brandStage,
+          { autoAlpha: 0, scale: 0.97 },
+          { autoAlpha: 1, scale: 1, duration: 0.75, ease: 'power3.out' },
+          '-=0.2'
+        );
+      }
+
+      skipBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        settleToBrand(false);
+      });
+
+      replayBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        playCreditsSequence();
+      });
+
+      let alreadySeen = false;
+      try {
+        alreadySeen = sessionStorage.getItem(SEEN_KEY) === '1';
+      } catch {}
+
+      if (prefersReduced || alreadySeen) {
+        settleToBrand(true);
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !hasStarted) {
+              hasStarted = true;
+              observer.disconnect();
+              playCreditsSequence();
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+      observer.observe(section);
+    });
   }
-  document.addEventListener('astro:page-load', initMaydayShowcase);
+
+  function initAllCinemaShowcase() {
+    initMaydayShowcase();
+    initCinemaCreditsSequence();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllCinemaShowcase);
+  } else {
+    initAllCinemaShowcase();
+  }
+  document.addEventListener('astro:page-load', initAllCinemaShowcase);
 </script>
 
 <style>
@@ -734,5 +990,13 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95))
             drop-shadow(0 6px 16px rgba(0, 0, 0, 0.95))
             drop-shadow(0 16px 36px rgba(0, 0, 0, 0.85));
+  }
+
+  .cinema-gold-wordmark {
+    background: linear-gradient(180deg, #fff6d6 0%, #f3d884 38%, #d4af37 72%, #9a741c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 20px rgba(212, 175, 55, 0.35));
   }
 </style>
