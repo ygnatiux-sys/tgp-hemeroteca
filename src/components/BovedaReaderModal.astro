@@ -1,0 +1,133 @@
+---
+interface RecoveredPost {
+  id: string;
+  title: string;
+  category?: string;
+  date?: string | number;
+  fullText?: string;
+  excerpt?: string;
+}
+
+interface Props {
+  posts: RecoveredPost[];
+}
+
+const { posts = [] } = Astro.props;
+---
+
+<!-- MODAL LECTOR MINIMALISTA DE ENSAYOS RESCATADOS -->
+<dialog id="boveda-reader-dialog" class="fixed inset-0 z-[120] w-full h-full bg-black/90 backdrop-blur-2xl p-4 sm:p-8 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+  <div class="relative w-full max-w-4xl max-h-[90vh] bg-[#0c100d] rounded-2xl sm:rounded-3xl border border-white/15 p-6 sm:p-10 md:p-12 overflow-y-auto shadow-2xl text-white">
+    
+    <!-- Botón de Cierre Minimalista -->
+    <button
+      type="button"
+      id="btn-close-boveda-modal"
+      class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/70 hover:text-white cursor-pointer transition-all"
+      aria-label="Cerrar lectura"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <!-- Cabecera del Lector -->
+    <div class="flex items-center gap-3 mb-4">
+      <span id="modal-category-badge" class="font-mono text-xs uppercase tracking-widest px-3 py-1 rounded bg-white/10 border border-white/15 text-[#4ef2d2]">
+        Categoría
+      </span>
+      <span id="modal-date-text" class="font-mono text-xs text-white/50">2026</span>
+    </div>
+
+    <!-- Título -->
+    <h3 id="modal-title-text" class="font-fraunces font-black uppercase text-2xl sm:text-4xl text-[#F3EFE6] leading-tight mb-6">
+      Título del Ensayo
+    </h3>
+
+    <div class="w-full h-px bg-white/10 mb-6"></div>
+
+    <!-- Cuerpo del Ensayo Formateado -->
+    <div id="modal-content-body" class="font-sans text-sm sm:text-base text-zinc-300 leading-relaxed space-y-4 whitespace-pre-line max-w-3xl">
+      Contenido del ensayo...
+    </div>
+
+    <!-- Pie de Autoría -->
+    <footer class="mt-10 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-white/50 font-mono">
+      <span>THE GREAT PUZZLE PROJECT · ARCHIVO RECUPERADO</span>
+      <span>AUTOR: XAVIER BENÍTEZ</span>
+    </footer>
+
+  </div>
+</dialog>
+
+<!-- DATA RESGUARDADA PARA EL MODAL LECTOR (SERIALIZADA DE FORMA SEGURA) -->
+<script is:inline type="application/json" id="boveda-posts-json" set:html={JSON.stringify(posts)}></script>
+
+<script>
+  function setupBovedaReader() {
+    const dialog = document.getElementById('boveda-reader-dialog') as HTMLDialogElement | null;
+    if (!dialog || dialog.dataset.readerReady === 'true') return;
+    dialog.dataset.readerReady = 'true';
+
+    const closeBtn = document.getElementById('btn-close-boveda-modal');
+    const titleEl = document.getElementById('modal-title-text');
+    const catEl = document.getElementById('modal-category-badge');
+    const dateEl = document.getElementById('modal-date-text');
+    const bodyEl = document.getElementById('modal-content-body');
+    const jsonEl = document.getElementById('boveda-posts-json');
+
+    let posts: any[] = [];
+    try {
+      if (jsonEl && jsonEl.textContent) {
+        posts = JSON.parse(jsonEl.textContent);
+      }
+    } catch (err) {
+      console.error('Error parseando datos de boveda:', err);
+    }
+
+    function openReader(postId: string) {
+      const found = posts.find((p: any) => p.id === postId);
+      if (!found) return;
+
+      if (titleEl) titleEl.textContent = found.title;
+      if (catEl) catEl.textContent = found.category || 'Archivo Recuperado';
+      if (dateEl) dateEl.textContent = found.date ? String(found.date) : '2026';
+      if (bodyEl) bodyEl.textContent = found.fullText || found.excerpt || '';
+
+      dialog?.classList.remove('opacity-0', 'pointer-events-none');
+      dialog?.classList.add('opacity-100', 'pointer-events-auto');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeReader() {
+      dialog?.classList.add('opacity-0', 'pointer-events-none');
+      dialog?.classList.remove('opacity-100', 'pointer-events-auto');
+      document.body.style.overflow = '';
+    }
+
+    closeBtn?.addEventListener('click', closeReader);
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) closeReader();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeReader();
+    });
+
+    // Delegación de clics en botones de acción con data-open-modal
+    document.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement).closest('[data-open-modal]');
+      if (!target) return;
+      const modalId = target.getAttribute('data-open-modal');
+      if (modalId) {
+        e.preventDefault();
+        openReader(modalId);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupBovedaReader);
+  } else {
+    setupBovedaReader();
+  }
+  document.addEventListener('astro:page-load', setupBovedaReader);
+</script>

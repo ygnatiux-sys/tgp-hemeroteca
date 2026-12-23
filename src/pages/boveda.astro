@@ -12,72 +12,203 @@
 
 export const prerender = true;
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PolvoDorado from '../components/PolvoDorado.astro';
 import AppleCinemaShowcase, { type CinemaShowcaseItem } from '../components/AppleCinemaShowcase.astro';
 import AppleDualBentoDark from '../components/AppleDualBentoDark.astro';
+import A24StaggeredGallery from '../components/A24StaggeredGallery.astro';
+import TriplicoRevelacion, { type TriplicoPost } from '../components/TriplicoRevelacion.astro';
+import BovedaReaderModal from '../components/BovedaReaderModal.astro';
 import curatedData from '../data/lost-posts-curated.json';
 import { OOPART_ITEMS } from '../lib/ooparts-catalog';
+import {
+  type EssayEntry,
+  getPublishableEssays,
+  groupByCategory,
+  formatCategory,
+  resolveEssayImage,
+  sortEssaysByVisualFirst,
+  isValidImageSrc,
+} from '../lib/content-filter';
 
-const rawReel1 = (curatedData.reel1_arqueologia_litica || []).slice(0, 6);
 const rawReel2 = (curatedData.reel2_filosofia_gnosis || []).slice(0, 6);
 
-// PRESETS TIPOGRÁFICOS DE ALTO IMPACTO (CERO GLOOCK / CERO CINZEL)
-const REEL1_PRESETS = [
-  {
-    fontH1: "font-['Unbounded',sans-serif] font-black tracking-[-0.02em] uppercase",
-    fontH2: "font-['Inter',sans-serif]",
-    serviceColor: "#0284c7",
-    serviceIcon: "⟡",
-    ratingScore: "98%",
-    ratingIcon: "🍅",
-    techSpecs: ["4K", "IMAX 70MM", "ARCHIVO TGP", "CC", "AD"]
-  },
-  {
-    fontH1: "font-['Fraunces',serif] font-black italic tracking-[-0.03em] uppercase",
-    fontH2: "font-['Space_Mono',monospace]",
-    serviceColor: "#e11d48",
-    serviceIcon: "✦",
-    ratingScore: "97%",
-    ratingIcon: "🍅",
-    techSpecs: ["4K", "RESTITUCIÓN", "POMPEYA RAW", "SDH"]
-  },
-  {
-    fontH1: "font-['Syne',sans-serif] font-black tracking-[0.06em] uppercase",
-    fontH2: "font-['IBM_Plex_Mono',monospace]",
-    serviceColor: "#9333ea",
-    serviceIcon: "◈",
-    ratingScore: "95%",
-    ratingIcon: "✳️",
-    techSpecs: ["4K", "DOLBY VISION", "ISMAILÍSMO", "CC"]
-  },
-  {
-    fontH1: "font-['Bodoni_Moda',serif] font-black tracking-[0.04em] uppercase",
-    fontH2: "font-['Plus_Jakarta_Sans',sans-serif]",
-    serviceColor: "#d97706",
-    serviceIcon: "",
-    ratingScore: "96%",
-    ratingIcon: "🍅",
-    techSpecs: ["4K", "IMAX 70MM", "ARCHIVOS 1307", "AD"]
-  },
-  {
-    fontH1: "font-['Clash_Display',sans-serif] font-bold tracking-tight uppercase",
-    fontH2: "font-['Space_Mono',monospace]",
-    serviceColor: "#059669",
-    serviceIcon: "⟡",
-    ratingScore: "99%",
-    ratingIcon: "🍅",
-    techSpecs: ["4K", "TEBAS RAW", "DINASTÍA XVIII", "CC"]
-  },
-  {
-    fontH1: "font-['League_Spartan',sans-serif] font-black tracking-[-0.03em] uppercase",
-    fontH2: "font-['Inter',sans-serif]",
-    serviceColor: "#4f46e5",
-    serviceIcon: "✦",
-    ratingScore: "94%",
-    ratingIcon: "✳️",
-    techSpecs: ["4K", "IMAX 70MM", "MEGALITO FLOTANTE", "SDH"]
+// ─── CARGA EDITORIAL PARA BLOQUES REUBICADOS DESDE INICIO (TRÍPTICO + ENSAYOS RECIENTES) ───
+const allEssaysRaw = await getCollection('ensayos').catch(() => []);
+const allCinematicosRaw = await getCollection('ensayosCinematicos').catch(() => []);
+const allGeorefsRaw = await getCollection('georreferencias').catch(() => []);
+const allArquetiposRaw = await getCollection('arquetiposGlobales').catch(() => []);
+
+const isProd = import.meta.env.PROD;
+const publishableEssays = getPublishableEssays(allEssaysRaw, isProd);
+const publishableGeorefs = getPublishableEssays(allGeorefsRaw, isProd);
+const publishableArquetipos = getPublishableEssays(allArquetiposRaw, isProd);
+
+const publishableCinematicos: EssayEntry[] = allCinematicosRaw.map(item => {
+  const slug = item.id.replace(/\/index$/, '');
+  const data = item.data as any;
+
+  let directCover = data.coverImage || data.image || data.portada || null;
+  if (!directCover && Array.isArray(data.gallery) && data.gallery.length > 0) {
+    directCover = data.gallery[0];
   }
+
+  let aiImage = null;
+  let aiText = data.generadorTexto || '';
+  if (typeof data.generadorTexto === 'string' && data.generadorTexto.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(data.generadorTexto);
+      if (parsed?.image && typeof parsed.image === 'string' && isValidImageSrc(parsed.image)) {
+        aiImage = parsed.image;
+      }
+      if (parsed?.text && typeof parsed.text === 'string') {
+        aiText = parsed.text;
+      }
+    } catch (e) {}
+  }
+
+  const dynamicCoverImage = (directCover && isValidImageSrc(typeof directCover === 'object' ? directCover.src : directCover))
+    ? directCover
+    : aiImage;
+
+  let postDate: string | null = (item.data as any).date || null;
+  if (!postDate) {
+    try {
+      const jsonPath = path.join(process.cwd(), 'src', 'content', 'ensayos-cinematicos', slug, 'index.json');
+      if (fs.existsSync(jsonPath)) {
+        postDate = fs.statSync(jsonPath).mtime.toISOString();
+      }
+    } catch (e) {}
+  }
+  if (!postDate) {
+    postDate = new Date(0).toISOString();
+  }
+
+  const cleanExcerpt = ((item.data as any).dek ||
+    (item.data as any).excerpt ||
+    (aiText ? aiText.replace(/[#*_`>\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180) + '…' : '')) as string;
+
+  return {
+    slug,
+    isCinematicGSAP: true,
+    entry: {
+      title: item.data.title || 'Dossier Cinemático',
+      category: 'Ensayos Cinemáticos',
+      coverImage: dynamicCoverImage,
+      image: dynamicCoverImage,
+      portada: dynamicCoverImage,
+      excerpt: cleanExcerpt,
+      dek: cleanExcerpt,
+      date: postDate,
+      themeColor: 'obsidiana',
+      spotifyLink: null,
+      youtubeLink: null,
+    }
+  };
+}).sort((a, b) => {
+  const dateA = a.entry.date ? new Date(a.entry.date).getTime() : 0;
+  const dateB = b.entry.date ? new Date(b.entry.date).getTime() : 0;
+  return dateB - dateA;
+});
+
+const publishable: EssayEntry[] = [
+  ...publishableCinematicos,
+  ...publishableEssays,
+  ...publishableGeorefs,
+  ...publishableArquetipos
+].sort(sortEssaysByVisualFirst);
+
+const umbralPostEntry = publishableCinematicos.find(c => c.slug.includes('umbral-de-lo-irrevocable')) || publishableCinematicos[0];
+
+const umbralHeroPost: TriplicoPost | undefined = umbralPostEntry ? {
+  title: umbralPostEntry.entry.title || 'El umbral de lo irrevocable: Fenomenología del confirmar y publicar',
+  excerpt: umbralPostEntry.entry.dek || umbralPostEntry.entry.excerpt || '',
+  img: resolveEssayImage(umbralPostEntry.entry, umbralPostEntry.slug),
+  href: `/hemeroteca/${umbralPostEntry.slug}/`,
+  badge: 'Ensayos Cinemáticos · Edición Principal',
+} : undefined;
+
+const afinesSlugs = [
+  'la-catedral-de-la-razon-arqueosemiotica-y-vigencia-de-la-escolastica',
+  'la-hemeroteca-del-porvenir-el-oraculo-de-delfos-y-el-archivo-de-las-voces-perdidas',
+  'borges-y-su-obra-el-laberinto-del-infinito',
+  'borges-y-el-porvenir-el-laberinto-de-los-futuros-bifurcados',
+  'la-ciudadela-interior-anatomia-cinematica-del-estoicismo-romano',
+  'tacito-y-la-dramaturgia-del-poder-anatomia-de-la-sombra-imperial',
+];
+
+const afinesCandidates = publishableCinematicos.filter(c =>
+  c.slug !== umbralPostEntry?.slug &&
+  !c.slug.includes('kheper') &&
+  (afinesSlugs.includes(c.slug) || /catedral|hemeroteca|borges|escolastica|oraculo|ciudadela|tacito|tucidides/i.test(c.entry.title || ''))
+);
+
+const fallbackCandidates = publishableCinematicos.filter(c =>
+  c.slug !== umbralPostEntry?.slug &&
+  !c.slug.includes('kheper') &&
+  !afinesCandidates.some(a => a.slug === c.slug)
+);
+
+const dossierInnerCinematics = [...afinesCandidates, ...fallbackCandidates].slice(0, 3);
+
+const dossierTriplicoPosts: TriplicoPost[] = dossierInnerCinematics.map((c, idx) => ({
+  title: c.entry.title || 'Dossier Cinemático',
+  excerpt: c.entry.dek || c.entry.excerpt || '',
+  img: resolveEssayImage(c.entry, c.slug),
+  href: `/hemeroteca/${c.slug}/`,
+  badge: formatCategory(c.entry.category) || `Dossier ${idx + 1}`,
+}));
+
+const topFeaturedSlugs = new Set([
+  umbralPostEntry?.slug,
+  ...dossierInnerCinematics.map(c => c.slug),
+].filter(Boolean));
+
+const availableCinematics = publishableCinematicos.filter(c => !topFeaturedSlugs.has(c.slug));
+const remaining = publishable.slice(Math.min(6, publishable.length));
+
+const recentEssays: EssayEntry[] = [
+  ...availableCinematics,
+  ...remaining.filter(e => !topFeaturedSlugs.has(e.slug) && !availableCinematics.some(c => c.slug === e.slug))
+].slice(0, 12);
+
+const categoryGroups = groupByCategory(publishable, 1);
+const collections = Array.from(categoryGroups.entries())
+  .map(([key, essays]) => ({
+    key,
+    label: formatCategory(essays[0].entry.category),
+    count: essays.length,
+    coverEssay: essays[0],
+    essays: essays.map(e => ({
+      ...e,
+      img: resolveEssayImage(e.entry, e.slug),
+    })),
+  }))
+  .sort((a, b) => b.count - a.count);
+
+const oopartRecentItems = OOPART_ITEMS.map(item => ({
+  slug: item.slug,
+  href: item.href,
+  img: item.image.src,
+  entry: {
+    title: item.title,
+    category: 'OOPARTs & Anomalías',
+    coverImage: item.image.src,
+    excerpt: item.excerpt,
+    dek: item.subtitle,
+    date: item.date,
+  },
+}));
+
+const resolvedRecent = [
+  ...oopartRecentItems,
+  ...recentEssays.map(e => ({
+    ...e,
+    img: resolveEssayImage(e.entry, e.slug),
+  })),
 ];
 
 const REEL2_PRESETS = [
@@ -137,34 +268,6 @@ const REEL2_PRESETS = [
   }
 ];
 
-const showcaseReel1: CinemaShowcaseItem[] = rawReel1.map((p, idx) => {
-  const preset = REEL1_PRESETS[idx % REEL1_PRESETS.length];
-  const oopartPalette = OOPART_ITEMS[idx % OOPART_ITEMS.length];
-  return {
-    title: p.title.toUpperCase(),
-    subtitle: p.excerpt,
-    category: p.category || "Hemeroteca Clásica",
-    image: p.coverImage || "/images/placeholder-cover.png",
-    href: `#modal-${p.id}`,
-    fontH1: preset.fontH1,
-    h1Style: oopartPalette.h1Style,
-    fontH2: preset.fontH2,
-    accentBadge: `Expediente 0${idx + 1} · Arqueología Lítica`,
-    serviceColor: preset.serviceColor,
-    serviceIcon: preset.serviceIcon,
-    categoryLabel: `Expediente 0${idx + 1} · Arqueología Lítica`,
-    samRating: "SAM 13",
-    ratingScore: preset.ratingScore,
-    ratingIcon: preset.ratingIcon,
-    techSpecs: preset.techSpecs,
-    duration: "22 min lectura",
-    author: "Xavier Benítez",
-    director: "The Great Puzzle Project",
-    modalId: p.id,
-    actionLabel: "Leer Ensayo Rescatado"
-  };
-});
-
 const showcaseReel2: CinemaShowcaseItem[] = rawReel2.map((p, idx) => {
   const preset = REEL2_PRESETS[idx % REEL2_PRESETS.length];
   const oopartPalette = OOPART_ITEMS[(idx + 3) % OOPART_ITEMS.length];
@@ -192,34 +295,6 @@ const showcaseReel2: CinemaShowcaseItem[] = rawReel2.map((p, idx) => {
     actionLabel: "Leer Ensayo Rescatado"
   };
 });
-
-const showcaseOoparts: CinemaShowcaseItem[] = OOPART_ITEMS.map((item, idx) => {
-  const preset = REEL1_PRESETS[idx % REEL1_PRESETS.length];
-  return {
-    title: item.title.toUpperCase(),
-    subtitle: item.excerpt,
-    category: "OOPARTs & Anomalías",
-    image: item.image.src,
-    href: item.href,
-    fontH1: item.fontClass,
-    h1Style: item.h1Style,
-    fontH2: preset.fontH2,
-    accentBadge: `Estreno 0${idx + 1} · ${item.location}`,
-    serviceColor: item.accentColor,
-    serviceIcon: preset.serviceIcon,
-    categoryLabel: `Estreno 0${idx + 1} · OOPARTs`,
-    samRating: "SAM 16",
-    ratingScore: preset.ratingScore,
-    ratingIcon: preset.ratingIcon,
-    techSpecs: ["4K", "IMAX 70MM", "ESTRENO 2026", "DOSSIER TGP"],
-    duration: "12 min lectura",
-    author: "Xavier Benítez",
-    director: "The Great Puzzle Project",
-    actionLabel: "Abrir Dossier OOPART"
-  };
-});
-
-const allRecoveredPosts = [...rawReel1, ...rawReel2];
 ---
 
 <Layout
@@ -284,67 +359,39 @@ const allRecoveredPosts = [...rawReel1, ...rawReel2];
     </header>
 
     <!-- ══════════════════════════════════════════════════════════════════════════
-         SECCIÓN 0: VISOR DE NOVEDADES & ESTRENOS (OOPARTS & ANOMALÍAS · GSAP)
+         SECCIÓN 0 (REUBICADA DESDE INICIO): ENSAYOS DE FONDO — TRÍPTICO CINEMÁTICO
          ══════════════════════════════════════════════════════════════════════════ -->
-    <section class="relative z-10 max-w-7xl mx-auto mb-20">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4 px-2">
-        <div>
-          <div class="inline-flex items-center gap-2 mb-2 font-mono text-[11px] tracking-[0.3em] uppercase text-[#d4af37]">
-            <span>ESTRENOS 2026</span>
-            <span>•</span>
-            <span>NOVEDADES &amp; DOSSIERS OOPART</span>
-          </div>
-          <h2 class="font-fraunces font-black uppercase text-2xl sm:text-3xl md:text-4xl text-[#F3EFE6] leading-none">
-            Novedades &amp; Post de Estreno
-          </h2>
-        </div>
-        <a href="/colecciones/ooparts/" class="font-mono text-xs uppercase tracking-widest text-[#d4af37] hover:text-white transition-colors">
-          Ver Colección OOPARTs (8) →
-        </a>
-      </div>
-
-      <AppleCinemaShowcase
-        items={showcaseOoparts}
-        isImax={true}
-        showBottomSection={false}
-        minimalist={true}
-        actionLabel="Abrir Dossier OOPART"
-        collectionTitle="OOPARTs & Anomalías · Estrenos"
-      />
-    </section>
+    {umbralHeroPost && dossierTriplicoPosts.length > 0 && (
+      <section class="relative z-10 max-w-7xl mx-auto mb-20 flex flex-col gap-5">
+        <TriplicoRevelacion
+          instanceId="dossieres-destacados-boveda"
+          posts={dossierTriplicoPosts}
+          heroPost={umbralHeroPost}
+          label="Ensayos de Fondo"
+          headline="El Umbral de lo Irrevocable. Fenomenología del Publicar."
+          ctaHref={umbralHeroPost.href}
+          ctaLabel="Acceder al Registro Completo"
+          variant="archive"
+        />
+      </section>
+    )}
 
     <!-- ══════════════════════════════════════════════════════════════════════════
-         SECCIÓN 1: VISOR APPLE TV IMAX MAX (REEL 1 — LÍTICA & HEREJÍAS)
+         SECCIÓN 1 (REUBICADA DESDE INICIO): ARCHIVO DE ENSAYOS — ENSAYOS RECIENTES
          ══════════════════════════════════════════════════════════════════════════ -->
-    <section class="relative z-10 max-w-7xl mx-auto">
-      
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4 px-2">
-        <div>
-          <div class="inline-flex items-center gap-2 mb-2 font-mono text-[11px] tracking-[0.3em] uppercase text-[#4ef2d2]">
-            <span>REEL I</span>
-            <span>•</span>
-            <span>ARQUEOLOGÍA FORENSE</span>
-          </div>
-          <h2 class="font-fraunces font-black uppercase text-2xl sm:text-3xl md:text-4xl text-[#F3EFE6] leading-none">
-            Estratigrafía Lítica & Herejías Arcaicas
-          </h2>
-        </div>
-        <p class="font-mono text-xs text-white/50 max-w-md sm:text-right">
-          De los falos apotropaicos en Pompeya a la fortaleza de Alamut y la red sacra de los templarios.
-        </p>
-      </div>
-
-      <!-- VISOR 1 (IMAX MAX APPLE TV) -->
-      <AppleCinemaShowcase
-        items={showcaseReel1}
-        isImax={true}
-        showBottomSection={false}
-        minimalist={true}
-        actionLabel="Leer Ensayo Rescatado"
-        collectionTitle="Arqueología Lítica & Herejías"
-      />
-
-    </section>
+    {resolvedRecent.length > 0 && (
+      <section class="relative z-10 max-w-7xl mx-auto flex flex-col">
+        <A24StaggeredGallery
+          title="Ensayos Recientes"
+          eyebrow="Archivo de Ensayos"
+          items={resolvedRecent}
+          collections={collections}
+          max={12}
+          actionText={`Ver Catálogo Completo (${publishable.length}) →`}
+          actionHref="/archivo/"
+        />
+      </section>
+    )}
 
     <!-- ══════════════════════════════════════════════════════════════════════════
          INTERSTICIO FILOSÓFICO: CITA DE XAVIER BENÍTEZ (1 SCROLL COMPLETO DE DISTANCIA)
@@ -431,50 +478,7 @@ const allRecoveredPosts = [...rawReel1, ...rawReel2];
       </div>
     </footer>
 
-    <!-- ══════════════════════════════════════════════════════════════════════════
-         MODAL LECTOR MINIMALISTA DE ENSAYOS RESCATADOS
-         ══════════════════════════════════════════════════════════════════════════ -->
-    <dialog id="boveda-reader-dialog" class="fixed inset-0 z-[120] w-full h-full bg-black/90 backdrop-blur-2xl p-4 sm:p-8 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
-      <div class="relative w-full max-w-4xl max-h-[90vh] bg-[#0c100d] rounded-2xl sm:rounded-3xl border border-white/15 p-6 sm:p-10 md:p-12 overflow-y-auto shadow-2xl text-white">
-        
-        <!-- Botón de Cierre Minimalista -->
-        <button
-          type="button"
-          id="btn-close-boveda-modal"
-          class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/70 hover:text-white cursor-pointer transition-all"
-          aria-label="Cerrar lectura"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-
-        <!-- Cabecera del Lector -->
-        <div class="flex items-center gap-3 mb-4">
-          <span id="modal-category-badge" class="font-mono text-xs uppercase tracking-widest px-3 py-1 rounded bg-white/10 border border-white/15 text-[#4ef2d2]">
-            Categoría
-          </span>
-          <span id="modal-date-text" class="font-mono text-xs text-white/50">2026</span>
-        </div>
-
-        <!-- Título -->
-        <h3 id="modal-title-text" class="font-fraunces font-black uppercase text-2xl sm:text-4xl text-[#F3EFE6] leading-tight mb-6">
-          Título del Ensayo
-        </h3>
-
-        <div class="w-full h-px bg-white/10 mb-6"></div>
-
-        <!-- Cuerpo del Ensayo Formateado -->
-        <div id="modal-content-body" class="font-sans text-sm sm:text-base text-zinc-300 leading-relaxed space-y-4 whitespace-pre-line max-w-3xl">
-          Contenido del ensayo...
-        </div>
-
-        <!-- Pie de Autoría -->
-        <footer class="mt-10 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-white/50 font-mono">
-          <span>THE GREAT PUZZLE PROJECT · ARCHIVO RECUPERADO</span>
-          <span>AUTOR: XAVIER BENÍTEZ</span>
-        </footer>
-
-      </div>
-    </dialog>
+    <BovedaReaderModal posts={rawReel2} />
 
   </main>
 
@@ -511,77 +515,4 @@ const allRecoveredPosts = [...rawReel1, ...rawReel2];
       border-color: #DADCE0 !important;
     }
   </style>
-
-  <!-- DATA RESGUARDADA PARA EL MODAL LECTOR (SERIALIZADA DE FORMA SEGURA) -->
-  <script is:inline type="application/json" id="boveda-posts-json" set:html={JSON.stringify(allRecoveredPosts)}></script>
-
-  <script>
-    function setupBovedaReader() {
-      const dialog = document.getElementById('boveda-reader-dialog') as HTMLDialogElement | null;
-      const closeBtn = document.getElementById('btn-close-boveda-modal');
-      const titleEl = document.getElementById('modal-title-text');
-      const catEl = document.getElementById('modal-category-badge');
-      const dateEl = document.getElementById('modal-date-text');
-      const bodyEl = document.getElementById('modal-content-body');
-      const jsonEl = document.getElementById('boveda-posts-json');
-
-      if (!dialog) return;
-
-      let posts: any[] = [];
-      try {
-        if (jsonEl && jsonEl.textContent) {
-          posts = JSON.parse(jsonEl.textContent);
-        }
-      } catch (err) {
-        console.error('Error parseando datos de boveda:', err);
-      }
-
-      function openReader(postId: string) {
-        const found = posts.find((p: any) => p.id === postId);
-        if (!found) return;
-
-        if (titleEl) titleEl.textContent = found.title;
-        if (catEl) catEl.textContent = found.category || 'Archivo Recuperado';
-        if (dateEl) dateEl.textContent = found.date ? String(found.date) : '2026';
-        if (bodyEl) bodyEl.textContent = found.fullText || found.excerpt || '';
-
-        dialog?.classList.remove('opacity-0', 'pointer-events-none');
-        dialog?.classList.add('opacity-100', 'pointer-events-auto');
-        document.body.style.overflow = 'hidden';
-      }
-
-      function closeReader() {
-        dialog?.classList.add('opacity-0', 'pointer-events-none');
-        dialog?.classList.remove('opacity-100', 'pointer-events-auto');
-        document.body.style.overflow = '';
-      }
-
-      closeBtn?.addEventListener('click', closeReader);
-      dialog.addEventListener('click', (e) => {
-        if (e.target === dialog) closeReader();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeReader();
-      });
-
-      // Delegación de clics en botones de acción con data-open-modal
-      document.addEventListener('click', (e) => {
-        const target = (e.target as HTMLElement).closest('[data-open-modal]');
-        if (!target) return;
-        const modalId = target.getAttribute('data-open-modal');
-        if (modalId) {
-          e.preventDefault();
-          openReader(modalId);
-        }
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setupBovedaReader);
-    } else {
-      setupBovedaReader();
-    }
-    document.addEventListener('astro:page-load', setupBovedaReader);
-  </script>
 </Layout>

@@ -70,7 +70,7 @@ const isAmerica = collection === "america";
     {isAmerica ? (
       <>
         {/* INTERLUDIO: NOMBRE DE COLECCIÓN AMÉRICA SECRETS (Cian Andino 2026) */}
-        <div class="imax-layer imax-layer-intro absolute inset-0 w-full h-full opacity-0 pointer-events-none z-20 flex items-center justify-center overflow-hidden bg-[#05080b]" data-layer-index="0">
+        <div class="imax-layer imax-layer-intro absolute inset-0 w-full h-full opacity-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden bg-[#05080b]" data-layer-index="0">
           <div class="imax-ambient-orb-1 absolute -top-[15%] -left-[10%] w-[75vw] h-[75vw] max-w-225 max-h-225 rounded-full bg-[radial-gradient(circle_at_center,rgba(78,242,210,0.28)_0%,rgba(69,123,119,0.16)_35%,rgba(20,40,38,0.06)_60%,transparent_75%)] blur-3xl pointer-events-none"></div>
           <div class="imax-ambient-orb-2 absolute -bottom-[20%] -right-[15%] w-[60vw] h-[60vw] max-w-175 max-h-175 rounded-full bg-[radial-gradient(circle_at_center,rgba(217,119,6,0.18)_0%,rgba(146,64,14,0.08)_40%,transparent_70%)] blur-3xl pointer-events-none"></div>
           <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,rgba(5,6,7,0.75)_70%,#050607_100%)] pointer-events-none"></div>
@@ -287,7 +287,7 @@ const isAmerica = collection === "america";
     ) : (
       <>
         {/* INTERLUDIO: NOMBRE DE COLECCIÓN ENIGMAS SUBTERRÁNEOS (Ámbar Cobre 2026) */}
-        <div class="imax-layer imax-layer-intro absolute inset-0 w-full h-full opacity-0 pointer-events-none z-20 flex items-center justify-center overflow-hidden bg-[#0b0806]" data-layer-index="0">
+        <div class="imax-layer imax-layer-intro absolute inset-0 w-full h-full opacity-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden bg-[#0b0806]" data-layer-index="0">
           <div class="alt-ambient-orb-1 absolute -top-[15%] -right-[10%] w-[75vw] h-[75vw] max-w-225 max-h-225 rounded-full bg-[radial-gradient(circle_at_center,rgba(230,154,70,0.32)_0%,rgba(212,86,50,0.15)_35%,rgba(74,13,6,0.06)_60%,transparent_75%)] blur-3xl pointer-events-none"></div>
           <div class="alt-ambient-orb-2 absolute -bottom-[20%] -left-[15%] w-[60vw] h-[60vw] max-w-175 max-h-175 rounded-full bg-[radial-gradient(circle_at_center,rgba(180,60,25,0.22)_0%,rgba(100,20,10,0.08)_40%,transparent_70%)] blur-3xl pointer-events-none"></div>
           <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,rgba(10,10,10,0.75)_70%,#0a0a0a_100%)] pointer-events-none"></div>
@@ -535,7 +535,7 @@ const isAmerica = collection === "america";
             type="button"
             class:list={[
               "imax-step-btn w-6 sm:w-7 h-1.5 rounded-full transition-all duration-500 cursor-pointer focus:outline-none",
-              stepIdx === 0
+              stepIdx === 1
                 ? isAmerica ? "bg-[#4ef2d2] w-9 sm:w-11 is-active" : "bg-[#E69A46] w-9 sm:w-11 is-active"
                 : "bg-white/20 hover:bg-white/40"
             ]}
@@ -1061,9 +1061,43 @@ const isAmerica = collection === "america";
 
     const activeColor = isAmerica ? "bg-[#4ef2d2]" : "bg-[#E69A46]";
 
+    function killAllStepTimelines() {
+      Object.keys(stepTimelines).forEach((key) => {
+        const idx = Number(key);
+        stepTimelines[idx]?.kill();
+        delete stepTimelines[idx];
+      });
+    }
+
+    function syncStepButtons(activeIdx: number) {
+      stepBtns.forEach((btn, bIdx) => {
+        if (bIdx === activeIdx) {
+          btn.classList.add("is-active", activeColor, "w-9", "sm:w-11");
+          btn.classList.remove("bg-white/20", "w-6", "sm:w-7");
+        } else {
+          btn.classList.remove("is-active", activeColor, "w-9", "sm:w-11");
+          btn.classList.add("bg-white/20", "w-6", "sm:w-7");
+        }
+      });
+    }
+
+    // Estado inicial determinista: solo la capa activa visible y en z-index 20
+    layers.forEach((layer, idx) => {
+      if (idx === currentIndex) {
+        gsap.set(layer, { autoAlpha: 1, zIndex: 20 });
+        layer.classList.remove("pointer-events-none", "opacity-0");
+        layer.classList.add("pointer-events-auto", "opacity-100");
+      } else {
+        gsap.set(layer, { autoAlpha: 0, zIndex: 0 });
+        layer.classList.remove("pointer-events-auto", "opacity-100");
+        layer.classList.add("pointer-events-none", "opacity-0");
+      }
+    });
+    syncStepButtons(currentIndex);
+
     function goToStep(targetIndex: number) {
       if (targetIndex < 0 || targetIndex >= totalSteps) return;
-      if (targetIndex === currentIndex && layers[targetIndex].classList.contains("opacity-100")) return;
+      if (targetIndex === currentIndex) return;
 
       const prevIndex = currentIndex;
       currentIndex = targetIndex;
@@ -1071,37 +1105,47 @@ const isAmerica = collection === "america";
       const prevLayer = layers[prevIndex];
       const nextLayer = layers[targetIndex];
 
-      stepBtns.forEach((btn, bIdx) => {
-        if (bIdx === currentIndex) {
-          btn.classList.add("is-active", activeColor);
-          btn.classList.remove("bg-white/20");
-        } else {
-          btn.classList.remove("is-active", activeColor);
-          btn.classList.add("bg-white/20");
+      // 1. Cancelar TODOS los tweens de capas y timelines internos en vuelo
+      gsap.killTweensOf(layers);
+      killAllStepTimelines();
+
+      syncStepButtons(currentIndex);
+
+      // 2. Ocultar inmediatamente cualquier capa ajena a la transición actual
+      layers.forEach((layer, idx) => {
+        if (idx !== prevIndex && idx !== targetIndex) {
+          gsap.set(layer, { autoAlpha: 0, zIndex: 0 });
+          layer.classList.remove("pointer-events-auto", "opacity-100");
+          layer.classList.add("pointer-events-none", "opacity-0");
         }
       });
 
+      // 3. Salida limpia de prevLayer en plano intermedio (zIndex: 10)
       if (prevLayer && prevLayer !== nextLayer) {
-        stepTimelines[prevIndex]?.kill();
+        prevLayer.classList.remove("pointer-events-auto", "opacity-100");
+        prevLayer.classList.add("pointer-events-none", "opacity-0");
+        gsap.set(prevLayer, { zIndex: 10 });
         gsap.to(prevLayer, {
-          opacity: 0,
-          duration: 0.65,
+          autoAlpha: 0,
+          duration: 0.5,
           ease: "power2.inOut",
+          overwrite: "auto",
           onComplete: () => {
-            prevLayer.classList.remove("pointer-events-auto");
-            prevLayer.classList.add("pointer-events-none");
+            gsap.set(prevLayer, { zIndex: 0 });
           },
         });
       }
 
+      // 4. Entrada limpia de nextLayer en plano superior (zIndex: 20)
       if (nextLayer) {
-        nextLayer.classList.remove("pointer-events-none");
-        nextLayer.classList.add("pointer-events-auto");
-
+        nextLayer.classList.remove("pointer-events-none", "opacity-0");
+        nextLayer.classList.add("pointer-events-auto", "opacity-100");
+        gsap.set(nextLayer, { zIndex: 20 });
         gsap.to(nextLayer, {
-          opacity: 1,
-          duration: 0.7,
+          autoAlpha: 1,
+          duration: 0.6,
           ease: "power2.out",
+          overwrite: "auto",
           onStart: () => {
             playStepAnimation(targetIndex);
           },

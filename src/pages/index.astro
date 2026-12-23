@@ -12,7 +12,9 @@ import CinematicArchiveCard from '../components/CinematicArchiveCard.astro';
 import CinematicPostEngine from '../components/CinematicPostEngine.astro';
 import SliderCinematico from '../components/SliderCinematico.astro';
 import RowNetflixClasico from '../components/RowNetflixClasico.astro';
-import A24StaggeredGallery from '../components/A24StaggeredGallery.astro';
+import AppleCinemaShowcase, { type CinemaShowcaseItem } from '../components/AppleCinemaShowcase.astro';
+import BovedaReaderModal from '../components/BovedaReaderModal.astro';
+import curatedData from '../data/lost-posts-curated.json';
 import BlockCarousel from '../components/BlockCarousel.astro';
 import SpotlightHero from '../components/SpotlightHero.astro';
 import CinematicGrid from '../components/CinematicGrid.astro';
@@ -410,6 +412,120 @@ const collectionVisorItems: ItineraryItem[] = curatedCollections.map(c => ({
   url: c.url,
   imageUrl: c.imageUrl,
 }));
+
+// ─── VISORES IMAX DE NOVEDADES Y ESTRATIGRAFÍA LÍTICA (MOVIDOS DESDE BÓVEDA) ───
+const rawReel1 = (curatedData.reel1_arqueologia_litica || []).slice(0, 6);
+
+const REEL1_PRESETS = [
+  {
+    fontH1: "font-['Unbounded',sans-serif] font-black tracking-[-0.02em] uppercase",
+    fontH2: "font-['Inter',sans-serif]",
+    serviceColor: "#0284c7",
+    serviceIcon: "⟡",
+    ratingScore: "98%",
+    ratingIcon: "🍅",
+    techSpecs: ["4K", "IMAX 70MM", "ARCHIVO TGP", "CC", "AD"]
+  },
+  {
+    fontH1: "font-['Fraunces',serif] font-black italic tracking-[-0.03em] uppercase",
+    fontH2: "font-['Space_Mono',monospace]",
+    serviceColor: "#e11d48",
+    serviceIcon: "✦",
+    ratingScore: "97%",
+    ratingIcon: "🍅",
+    techSpecs: ["4K", "RESTITUCIÓN", "POMPEYA RAW", "SDH"]
+  },
+  {
+    fontH1: "font-['Syne',sans-serif] font-black tracking-[0.06em] uppercase",
+    fontH2: "font-['IBM_Plex_Mono',monospace]",
+    serviceColor: "#9333ea",
+    serviceIcon: "◈",
+    ratingScore: "95%",
+    ratingIcon: "✳️",
+    techSpecs: ["4K", "DOLBY VISION", "ISMAILÍSMO", "CC"]
+  },
+  {
+    fontH1: "font-['Bodoni_Moda',serif] font-black tracking-[0.04em] uppercase",
+    fontH2: "font-['Plus_Jakarta_Sans',sans-serif]",
+    serviceColor: "#d97706",
+    serviceIcon: "",
+    ratingScore: "96%",
+    ratingIcon: "🍅",
+    techSpecs: ["4K", "IMAX 70MM", "ARCHIVOS 1307", "AD"]
+  },
+  {
+    fontH1: "font-['Clash_Display',sans-serif] font-bold tracking-tight uppercase",
+    fontH2: "font-['Space_Mono',monospace]",
+    serviceColor: "#059669",
+    serviceIcon: "⟡",
+    ratingScore: "99%",
+    ratingIcon: "🍅",
+    techSpecs: ["4K", "TEBAS RAW", "DINASTÍA XVIII", "CC"]
+  },
+  {
+    fontH1: "font-['League_Spartan',sans-serif] font-black tracking-[-0.03em] uppercase",
+    fontH2: "font-['Inter',sans-serif]",
+    serviceColor: "#4f46e5",
+    serviceIcon: "✦",
+    ratingScore: "94%",
+    ratingIcon: "✳️",
+    techSpecs: ["4K", "IMAX 70MM", "MEGALITO FLOTANTE", "SDH"]
+  }
+];
+
+const showcaseOoparts: CinemaShowcaseItem[] = OOPART_ITEMS.map((item, idx) => {
+  const preset = REEL1_PRESETS[idx % REEL1_PRESETS.length];
+  return {
+    title: item.title.toUpperCase(),
+    subtitle: item.excerpt,
+    category: "OOPARTs & Anomalías",
+    image: item.image.src,
+    href: item.href,
+    fontH1: item.fontClass,
+    h1Style: item.h1Style,
+    fontH2: preset.fontH2,
+    accentBadge: `Estreno 0${idx + 1} · ${item.location}`,
+    serviceColor: item.accentColor,
+    serviceIcon: preset.serviceIcon,
+    categoryLabel: `Estreno 0${idx + 1} · OOPARTs`,
+    samRating: "SAM 16",
+    ratingScore: preset.ratingScore,
+    ratingIcon: preset.ratingIcon,
+    techSpecs: ["4K", "IMAX 70MM", "ESTRENO 2026", "DOSSIER TGP"],
+    duration: "12 min lectura",
+    author: "Xavier Benítez",
+    director: "The Great Puzzle Project",
+    actionLabel: "Abrir Dossier OOPART"
+  };
+});
+
+const showcaseReel1: CinemaShowcaseItem[] = rawReel1.map((p, idx) => {
+  const preset = REEL1_PRESETS[idx % REEL1_PRESETS.length];
+  const oopartPalette = OOPART_ITEMS[idx % OOPART_ITEMS.length];
+  return {
+    title: p.title.toUpperCase(),
+    subtitle: p.excerpt,
+    category: p.category || "Hemeroteca Clásica",
+    image: p.coverImage || "/images/placeholder-cover.png",
+    href: `#modal-${p.id}`,
+    fontH1: preset.fontH1,
+    h1Style: oopartPalette.h1Style,
+    fontH2: preset.fontH2,
+    accentBadge: `Expediente 0${idx + 1} · Arqueología Lítica`,
+    serviceColor: preset.serviceColor,
+    serviceIcon: preset.serviceIcon,
+    categoryLabel: `Expediente 0${idx + 1} · Arqueología Lítica`,
+    samRating: "SAM 13",
+    ratingScore: preset.ratingScore,
+    ratingIcon: preset.ratingIcon,
+    techSpecs: preset.techSpecs,
+    duration: "22 min lectura",
+    author: "Xavier Benítez",
+    director: "The Great Puzzle Project",
+    modalId: p.id,
+    actionLabel: "Leer Ensayo Rescatado"
+  };
+});
 ---
 
 <Layout
@@ -463,42 +579,6 @@ const collectionVisorItems: ItineraryItem[] = curatedCollections.map(c => ({
         <div class="w-full reveal-item">
           <NewestPostHighlight posts={latestPostsChrono.slice(0, 4)} totalCount={latestPostsChrono.length} />
         </div>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════════════
-          BLOQUE 2: DOSSIERES DESTACADOS — TRÍPTICO PANORÁMICO DE REVELACIÓN
-      ═══════════════════════════════════════════════════════════════════ */}
-      {umbralHeroPost && dossierTriplicoPosts.length > 0 && (
-        <section class="w-full flex flex-col gap-5 reveal-item">
-          <TriplicoRevelacion
-            instanceId="dossieres-destacados-home"
-            posts={dossierTriplicoPosts}
-            heroPost={umbralHeroPost}
-            label="Ensayos de Fondo"
-            headline="El Umbral de lo Irrevocable. Fenomenología del Publicar."
-            ctaHref={umbralHeroPost.href}
-            ctaLabel="Acceder al Registro Completo"
-            variant="archive"
-          />
-        </section>
-      )}
-
-
-      {/* ═══════════════════════════════════════════════════════════════════
-          BLOQUE 3: ENSAYOS RECIENTES — GRILLA ESCALONADA A24 / APPLE EDITORIAL
-      ═══════════════════════════════════════════════════════════════════ */}
-      {resolvedRecent.length > 0 && (
-        <section class="w-full flex flex-col reveal-item">
-          <A24StaggeredGallery 
-            title="Ensayos Recientes"
-            eyebrow="Archivo de Ensayos"
-            items={resolvedRecent}
-            collections={collections}
-            max={12}
-            actionText={`Ver Catálogo Completo (${publishable.length}) →`}
-            actionHref="/archivo/"
-          />
-        </section>
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════
@@ -567,6 +647,66 @@ const collectionVisorItems: ItineraryItem[] = curatedCollections.map(c => ({
         <div class="w-full flex flex-col">
           <AsiaSecretsNarrative />
         </div>
+
+        {/* ═══════════════════════════════════════════════════════════════════
+            VISOR IMAX 1 (TRAÍDO DE BÓVEDA): NOVEDADES & POST DE ESTRENO (OOPARTS)
+        ═══════════════════════════════════════════════════════════════════ */}
+        <section class="w-full flex flex-col pt-4">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-2 px-1">
+            <div>
+              <div class="inline-flex items-center gap-2 mb-2 font-mono text-[11px] tracking-[0.3em] uppercase text-[#d4af37]">
+                <span>ESTRENOS 2026</span>
+                <span>•</span>
+                <span>NOVEDADES &amp; DOSSIERS OOPART</span>
+              </div>
+              <h2 class="font-fraunces font-black uppercase text-2xl sm:text-3xl md:text-4xl text-[#F3EFE6] leading-none">
+                Novedades &amp; Post de Estreno
+              </h2>
+            </div>
+            <a href="/colecciones/ooparts/" class="font-mono text-xs uppercase tracking-widest text-[#d4af37] hover:text-white transition-colors">
+              Ver Colección OOPARTs (8) →
+            </a>
+          </div>
+
+          <AppleCinemaShowcase
+            items={showcaseOoparts}
+            isImax={true}
+            showBottomSection={false}
+            minimalist={true}
+            actionLabel="Abrir Dossier OOPART"
+            collectionTitle="OOPARTs & Anomalías · Estrenos"
+          />
+        </section>
+
+        {/* ═══════════════════════════════════════════════════════════════════
+            VISOR IMAX 2 (TRAÍDO DE BÓVEDA): ESTRATIGRAFÍA LÍTICA & HEREJÍAS ARCAICAS
+        ═══════════════════════════════════════════════════════════════════ */}
+        <section class="w-full flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-2 px-1">
+            <div>
+              <div class="inline-flex items-center gap-2 mb-2 font-mono text-[11px] tracking-[0.3em] uppercase text-[#4ef2d2]">
+                <span>REEL I</span>
+                <span>•</span>
+                <span>ARQUEOLOGÍA FORENSE</span>
+              </div>
+              <h2 class="font-fraunces font-black uppercase text-2xl sm:text-3xl md:text-4xl text-[#F3EFE6] leading-none">
+                Estratigrafía Lítica &amp; Herejías Arcaicas
+              </h2>
+            </div>
+            <p class="font-mono text-xs text-white/50 max-w-md sm:text-right">
+              De los falos apotropaicos en Pompeya a la fortaleza de Alamut y la red sacra de los templarios.
+            </p>
+          </div>
+
+          <AppleCinemaShowcase
+            items={showcaseReel1}
+            isImax={true}
+            showBottomSection={false}
+            minimalist={true}
+            actionLabel="Leer Ensayo Rescatado"
+            collectionTitle="Arqueología Lítica & Herejías"
+          />
+        </section>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
@@ -646,6 +786,8 @@ const collectionVisorItems: ItineraryItem[] = curatedCollections.map(c => ({
 
     </div>{/* /#home-canvas */}
   </div>
+
+  <BovedaReaderModal posts={rawReel1} />
 </Layout>
 
 <script>
