@@ -22,6 +22,99 @@ const entries = [
     href: '/colecciones/nocturne-salon/memorias-de-una-princesa-rusa/',
   },
 ];
+
+const canonClasico = [
+  {
+    num: '01',
+    slug: 'safo-de-lesbos',
+    autor: 'Safo de Lesbos',
+    obra: 'Fragmentos líricos',
+    fechaLugar: 'c. 630–570 a. C. · Lesbos',
+    nota: 'Base de toda la poesía erótica occidental y matriz del imaginario sáfico rescatado luego en el siglo XIX.',
+    badge: 'Matriz sáfica',
+  },
+  {
+    num: '02',
+    slug: 'aristofanes',
+    autor: 'Aristófanes',
+    obra: 'Lisístrata (Lysistrátē)',
+    fechaLugar: '411 a. C. · Atenas',
+    nota: 'Comedia política y sátira sexual; clave para conectar eros y poder en el grafo.',
+    badge: 'Eros & poder',
+  },
+  {
+    num: '03',
+    slug: 'catulo',
+    autor: 'Cayo Valerio Catulo',
+    obra: 'Carmina',
+    fechaLugar: 'c. 60–54 a. C. · Roma',
+    nota: 'Poesía que oscila entre la pasión más fina (el ciclo de Lesbia) y la invectiva obscena romana.',
+    badge: 'Lírica & invectiva',
+  },
+  {
+    num: '04',
+    slug: 'ovidio',
+    autor: 'Ovidio',
+    obra: 'Ars Amatoria (Arte de amar)',
+    fechaLugar: 'c. 2 a. C.–2 d. C. · Roma',
+    nota: 'Del latín ars («técnica, oficio reglado») y amatoria («relativa al amor»): manual irónico de seducción que le costó al poeta el destierro en Tomis bajo Augusto.',
+    badge: 'Etimología · ars / amatoria',
+  },
+  {
+    num: '05',
+    slug: 'petronio',
+    autor: 'Petronio',
+    obra: 'Satiricón (Satyricon)',
+    fechaLugar: 'c. 60–66 d. C. · Roma',
+    nota: 'Novela picaresca y paródica de la época de Nerón, esencial para rastrear la sátira de costumbres y la ambigüedad sexual antigua.',
+    badge: 'Sátira & ambigüedad',
+  },
+  {
+    num: '06',
+    slug: 'marcial',
+    autor: 'Marco Valerio Marcial',
+    obra: 'Epigramas',
+    fechaLugar: 'c. 86–103 d. C. · Roma',
+    nota: 'Piezas brevísimas de ingenio procaz y realismo urbano; formato ideal para cápsulas cortas.',
+    badge: 'Formato: cápsulas cortas',
+  },
+  {
+    num: '07',
+    slug: 'luciano-de-samosata',
+    autor: 'Luciano de Samósata',
+    obra: 'Diálogos de las cortesanas (Hetairikoì diálogoi)',
+    fechaLugar: 'c. 160 d. C. · Grecia romana',
+    nota: 'Quince diálogos breves en torno a las hetairai (cortesanas cultas); funcionan muy bien en formato de lectura dramatizada.',
+    badge: 'Formato: lectura dramatizada',
+  },
+  {
+    num: '08',
+    slug: 'apuleyo',
+    autor: 'Apuleyo',
+    obra: 'El asno de oro (Metamorphoses)',
+    fechaLugar: 'c. 170 d. C. · África romana',
+    nota: 'Combina fábula milesia, sensualidad explícita (como el episodio de Fotis) y misticismo isíaco.',
+    badge: 'Fábula milesia · Isis',
+  },
+  {
+    num: '09',
+    slug: 'longo-de-lesbos',
+    autor: 'Longo de Lesbos',
+    obra: 'Dafnis y Cloe (Daphnis et Chloé)',
+    fechaLugar: 'siglo II d. C. · Lesbos',
+    nota: 'Novela pastoral sobre el despertar sexual; puente directo hacia el erotismo helenizante moderno.',
+    badge: 'Pastoral helenizante',
+  },
+  {
+    num: '10',
+    slug: 'vatsyayana',
+    autor: 'Vātsyāyana',
+    obra: 'Kama Sutra',
+    fechaLugar: 'siglos II–IV d. C. · India',
+    nota: 'Del sánscrito kāma («deseo, placer sensorial») y sūtra («hilo, aforismo»). La célebre traducción inglesa de Richard Burton (1883) está libre en Gutenberg y conecta en el grafo la tratadística oriental con el círculo secreto victoriano que la editó.',
+    badge: 'Burton 1883 · Gutenberg',
+  },
+];
 ---
 
 <Layout
@@ -102,15 +195,24 @@ const entries = [
         {entries.map((item) => (
           <a
             href={item.href}
-            class="group relative block rounded-[22px] bg-[#111114] border border-white/[0.09] hover:border-[#9E3A47]/65 p-7 sm:p-10 transition-all duration-300 overflow-hidden"
+            class="group relative grid grid-cols-1 md:grid-cols-12 rounded-[22px] bg-[#111114] border border-white/[0.09] hover:border-[#9E3A47]/65 transition-all duration-300 overflow-hidden"
           >
-            <div
-              class="pointer-events-none absolute top-0 right-0 w-72 h-72 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-              style="background: radial-gradient(circle at top right, rgba(158, 58, 71, 0.16), transparent 68%);"
-            ></div>
+            <div class="relative md:col-span-5 min-h-[220px] md:min-h-[280px] overflow-hidden border-b md:border-b-0 md:border-r border-white/[0.08] bg-[#0A0A0C]">
+              <img
+                src="/images/nocturne-salon/princesa-rusa-romanov.jpg"
+                alt="Retrato de salón de época Romanov para Memorias de una princesa rusa"
+                class="w-full h-full object-cover object-[50%_28%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                loading="eager"
+                decoding="async"
+              />
+              <div
+                class="pointer-events-none absolute inset-0"
+                style="background: linear-gradient(180deg, rgba(10,10,12,0.05) 0%, rgba(10,10,12,0.55) 100%);"
+              ></div>
+            </div>
 
-            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div class="space-y-3 max-w-2xl">
+            <div class="relative md:col-span-7 p-7 sm:p-9 flex flex-col justify-between gap-6">
+              <div class="space-y-3">
                 <div class="flex flex-wrap items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.2em]">
                   <span class="text-[#9E3A47]">EXP. {item.numero}</span>
                   <span class="text-white/25">·</span>
@@ -133,7 +235,7 @@ const entries = [
                 </div>
               </div>
 
-              <div class="shrink-0">
+              <div class="pt-1">
                 <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#9E3A47]/15 group-hover:bg-[#9E3A47] border border-[#9E3A47]/45 text-xs font-mono uppercase tracking-[0.14em] text-[#ECE6DA] group-hover:text-white transition-all duration-300">
                   <span>Leer brief completo</span>
                   <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -142,6 +244,66 @@ const entries = [
             </div>
           </a>
         ))}
+      </div>
+
+      <!-- CANON CLÁSICO: 10 fichas vinculadas al Atlas + notas curatoriales de Gemini -->
+      <div class="mt-20 sm:mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-white/[0.08] pb-4 mb-10 gap-3">
+          <div>
+            <span class="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#9E3A47]">
+              Canon Clásico · Conectado a Atlas TGP
+            </span>
+            <h2 class="text-2xl sm:text-3xl text-[#F5F0E6] mt-1" style="font-family: 'Fraunces', Georgia, serif;">
+              10 obras y autores fundamentales
+            </h2>
+          </div>
+          <span class="font-mono text-[11px] text-[#ECE6DA]/55">
+            Notas curatoriales volcadas también a metadata D1
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {canonClasico.map((item) => (
+            <div class="group rounded-[20px] bg-[#111114] border border-white/[0.08] hover:border-[#C8A262]/45 p-6 flex flex-col justify-between gap-4 transition-all duration-300">
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+                  <span class="text-[#C8A262]">{item.num} · {item.fechaLugar}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#9E3A47]/15 border border-[#9E3A47]/35 text-[#ECE6DA]/85">
+                    {item.badge}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 class="text-xl sm:text-2xl text-[#F5F0E6] leading-tight" style="font-family: 'Fraunces', Georgia, serif;">
+                    {item.autor}
+                  </h3>
+                  <div class="text-sm italic text-[#C8A262]/90 mt-0.5" style="font-family: 'Newsreader', Georgia, serif;">
+                    {item.obra}
+                  </div>
+                </div>
+
+                <p class="text-[14.5px] leading-[1.6] text-[#ECE6DA]/78 border-l-2 border-[#C8A262]/40 pl-3.5" style="font-family: 'Newsreader', Georgia, serif;">
+                  {item.nota}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] text-[#ECE6DA]/45">
+                  Ficha en Atlas TGP
+                </span>
+                <a
+                  href={`https://atlas.thegreatpuzzleproject.com/entidad/${item.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#C8A262] hover:text-white transition-colors"
+                >
+                  <span>Abrir ficha</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   </main>
