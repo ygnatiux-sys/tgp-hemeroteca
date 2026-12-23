@@ -684,7 +684,7 @@ const finalRoundFrames = frames && frames.length > 0 ? frames : DEFAULT_ROUND_FR
         });
       }
 
-      let manualIdle: gsap.core.DelayedCall | null = null;
+      let manualIdle: gsap.core.Tween | null = null;
       function pauseManualThenResume() {
         if (autoTimer) autoTimer.kill();
         if (manualIdle) manualIdle.kill();
