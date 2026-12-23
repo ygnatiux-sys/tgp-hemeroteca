@@ -1,0 +1,148 @@
+---
+/**
+ * src/pages/colecciones/nocturne-salon/index.astro
+ * COLECCIÓN: NOCTURNE SALON — Literatura erótica clandestina, curiosa y fondo reservado.
+ * Enlazada con la sala de Erótica en Atlas TGP.
+ */
+export const prerender = true;
+
+import Layout from '../../../layouts/Layout.astro';
+import BackSlideButton from '../../../components/BackSlideButton.astro';
+
+const ATLAS_EROTICA_URL = 'https://atlas.thegreatpuzzleproject.com/sala/erotica-oriente-occidente';
+
+const entries = [
+  {
+    slug: 'memorias-de-una-princesa-rusa',
+    numero: '01',
+    volanta: 'Curiosa · Ficción Apócrifa · c. 1890',
+    titulo: 'Memorias de una princesa rusa',
+    subtitulo: 'Diario íntimo apócrifo, circuito editorial subterráneo (Londres / Bruselas) y la precisión sobre el fin de siècle frente a lo victoriano.',
+    meta: '9 notas etimológicas · Glosario lateral · Edición íntegra',
+    href: '/colecciones/nocturne-salon/memorias-de-una-princesa-rusa/',
+  },
+];
+---
+
+<Layout
+  title="Nocturne Salon · Literatura Clandestina y Curiosa | Hemeroteca TGP"
+  description="Colección Nocturne Salon: expedientes sobre literatura erótica clandestina, fondos reservados (Enfer, Private Case) y novela libertina apócrifa en vínculo con el Atlas TGP."
+  headerTransparentUntilScroll={true}
+>
+  <main class="min-h-screen w-full bg-[#0A0A0C] text-[#ECE6DA] pb-28">
+    <div class="fixed top-5 left-6 z-40">
+      <BackSlideButton fallbackUrl="/colecciones/" />
+    </div>
+
+    <!-- Pre-Hero Dark Cinematográfico (Opción 1: Fraunces Black + IBM Plex Mono) -->
+    <header class="relative w-full overflow-hidden border-b border-white/[0.08] bg-[#0A0A0C]">
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(ellipse 75% 55% at 50% 0%, rgba(158, 58, 71, 0.22) 0%, rgba(10, 10, 12, 0) 70%);"
+      ></div>
+      <div class="relative max-w-6xl mx-auto px-6 sm:px-10 pt-28 sm:pt-36 pb-16 sm:pb-24">
+        <div class="flex flex-wrap items-center gap-3 mb-6 font-mono text-[11px] uppercase tracking-[0.26em] text-[#C8A262]">
+          <span class="w-2 h-2 rounded-full bg-[#9E3A47]"></span>
+          <span>Hemeroteca TGP · Colección Reservada</span>
+          <span class="text-white/30">·</span>
+          <span class="text-[#ECE6DA]/60">Fase I</span>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+          <div>
+            <h1
+              class="font-serif font-black text-5xl sm:text-7xl lg:text-[5.5rem] leading-[0.94] tracking-[-0.025em] text-[#F5F0E6]"
+              style="font-family: 'Fraunces', Georgia, serif;"
+            >
+              Nocturne<br />
+              <span class="italic font-normal text-[#C8A262]">Salon</span>
+            </h1>
+          </div>
+
+          <div class="max-w-md space-y-4">
+            <h2
+              class="text-xs font-mono uppercase tracking-[0.2em] text-[#9E3A47]"
+            >
+              Fondo Reservado · Curiosa &amp; Edición Clandestina
+            </h2>
+            <p class="text-[15px] leading-relaxed text-[#ECE6DA]/78" style="font-family: 'Newsreader', Georgia, serif;">
+              Expedientes editoriales, glosarios etimológicos y notas de archivo dedicados al mercado subterráneo del libro, las novelas libertinas apócrifas y el diálogo entre lo histórico y lo prohibido.
+            </p>
+            <a
+              href={ATLAS_EROTICA_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#161316] hover:bg-[#9E3A47]/25 border border-[#C8A262]/35 text-[11px] font-mono uppercase tracking-[0.14em] text-[#C8A262] transition-colors"
+            >
+              <span>Abrir sala Erótica en Atlas</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Catálogo de Expedientes de Nocturne Salon -->
+    <section class="max-w-6xl mx-auto px-6 sm:px-10 pt-16 sm:pt-20">
+      <div class="flex items-end justify-between border-b border-white/[0.08] pb-4 mb-10">
+        <div>
+          <span class="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#C8A262]">
+            Índice de la Colección
+          </span>
+          <h2 class="text-2xl sm:text-3xl text-[#F5F0E6] mt-1" style="font-family: 'Fraunces', Georgia, serif;">
+            Expedientes abiertos
+          </h2>
+        </div>
+        <span class="font-mono text-[11px] text-[#ECE6DA]/50">
+          {entries.length} {entries.length === 1 ? 'brief publicado' : 'briefs publicados'}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6">
+        {entries.map((item) => (
+          <a
+            href={item.href}
+            class="group relative block rounded-[22px] bg-[#111114] border border-white/[0.09] hover:border-[#9E3A47]/65 p-7 sm:p-10 transition-all duration-300 overflow-hidden"
+          >
+            <div
+              class="pointer-events-none absolute top-0 right-0 w-72 h-72 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+              style="background: radial-gradient(circle at top right, rgba(158, 58, 71, 0.16), transparent 68%);"
+            ></div>
+
+            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-3 max-w-2xl">
+                <div class="flex flex-wrap items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.2em]">
+                  <span class="text-[#9E3A47]">EXP. {item.numero}</span>
+                  <span class="text-white/25">·</span>
+                  <span class="text-[#C8A262]">{item.volanta}</span>
+                </div>
+                <h3
+                  class="text-3xl sm:text-4xl text-[#F5F0E6] group-hover:text-white leading-[1.08] transition-colors"
+                  style="font-family: 'Fraunces', Georgia, serif;"
+                >
+                  {item.titulo}
+                </h3>
+                <p
+                  class="text-[16px] leading-relaxed text-[#ECE6DA]/72"
+                  style="font-family: 'Newsreader', Georgia, serif;"
+                >
+                  {item.subtitulo}
+                </p>
+                <div class="font-mono text-[11px] text-[#ECE6DA]/50 pt-1">
+                  {item.meta}
+                </div>
+              </div>
+
+              <div class="shrink-0">
+                <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#9E3A47]/15 group-hover:bg-[#9E3A47] border border-[#9E3A47]/45 text-xs font-mono uppercase tracking-[0.14em] text-[#ECE6DA] group-hover:text-white transition-all duration-300">
+                  <span>Leer brief completo</span>
+                  <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                </span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+</Layout>

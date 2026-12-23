@@ -1,0 +1,384 @@
+---
+/**
+ * src/pages/colecciones/nocturne-salon/memorias-de-una-princesa-rusa.astro
+ * Brief completo de "Memorias de una princesa rusa" — Colección Nocturne Salon (Hemeroteca TGP).
+ * Incluye:
+ *  - Texto íntegro sin omisiones (excluye únicamente datos comerciales ajenos).
+ *  - 9 etimologías en negrita con llamadas numeradas hacia notas al pie desplegables.
+ *  - Glosario lateral sticky (desktop) / acordeón (móvil).
+ *  - Precisión historiográfica (victoriano vs. Segundo Imperio / Belle Époque / fin de siècle).
+ *  - Puente final hacia Nocturne Salon y hacia la sala Erótica en Atlas TGP.
+ */
+export const prerender = true;
+
+import Layout from '../../../layouts/Layout.astro';
+import BackSlideButton from '../../../components/BackSlideButton.astro';
+
+const ATLAS_EROTICA_URL = 'https://atlas.thegreatpuzzleproject.com/sala/erotica-oriente-occidente';
+const NOCTURNE_INDEX_URL = '/colecciones/nocturne-salon/';
+
+interface GlossaryEntry {
+  n: number;
+  id: string;
+  term: string;
+  lang: string;
+  definition: string;
+}
+
+const glossary: GlossaryEntry[] = [
+  {
+    n: 1,
+    id: 'nota-1',
+    term: 'privatnyi',
+    lang: 'Ruso',
+    definition: '«Privado». Marca manuscrita que el supuesto compilador Katoumbah Pasha atribuye al diario hallado en el Palacio de Invierno de San Petersburgo tras la guerra de Crimea (1854–1855).',
+  },
+  {
+    n: 2,
+    id: 'nota-2',
+    term: 'curiosa',
+    lang: 'Latín',
+    definition: 'Plural neutro sustantivado del adjetivo latino curiosus («raro, digno de indagación»). Designaba en las grandes bibliotecas europeas —como el Enfer de la Biblioteca Nacional de Francia o el Private Case del Museo Británico— el fondo reservado de impresos eróticos segregados del catálogo público.',
+  },
+  {
+    n: 3,
+    id: 'nota-3',
+    term: 'apócrifo',
+    lang: 'Griego',
+    definition: 'Del griego apókryphos («oculto, apartado»), formado por apó- («lejos de») y krýptein («esconder»). Vocablo que designa textos de atribución falsa o supuesta.',
+  },
+  {
+    n: 4,
+    id: 'nota-4',
+    term: 'clandestino',
+    lang: 'Latín',
+    definition: 'Del latín clandestinus, derivado de clam («a escondidas, en secreto»). Referido a la circulación editorial que eludía la censura estatal.',
+  },
+  {
+    n: 5,
+    id: 'nota-5',
+    term: 'libertino',
+    lang: 'Latín',
+    definition: 'Del latín libertinus, originalmente el esclavo manumitido. Desde los siglos XVII y XVIII nombró a quien se emancipaba de la ortodoxia religiosa y la moral convencional.',
+  },
+  {
+    n: 6,
+    id: 'nota-6',
+    term: 'muzhiks',
+    lang: 'Ruso',
+    definition: 'Término que designa a la servidumbre campesina en Rusia, empleado en la novela en contraste con el refinamiento francófono de la corte de San Petersburgo.',
+  },
+  {
+    n: 7,
+    id: 'nota-7',
+    term: 'erotismo',
+    lang: 'Griego',
+    definition: 'Del griego erōtikós, relativo a Érōs, el deseo carnal.',
+  },
+  {
+    n: 8,
+    id: 'nota-8',
+    term: 'victoriano',
+    lang: 'Precisión historiográfica',
+    definition: 'Rótulo estrictamente anglosajón (1837–1901). Agrupar todo el erotismo europeo del siglo XIX bajo ese término introduce un anacronismo geográfico respecto del eje editorial francés (Segundo Imperio → Belle Époque → fin de siècle).',
+  },
+  {
+    n: 9,
+    id: 'nota-9',
+    term: 'fin de siècle',
+    lang: 'Francés',
+    definition: 'Literalmente «fin de siglo». Expresión francesa que designa la sensibilidad decadente, simbolista y escéptica de 1880–1900.',
+  },
+];
+---
+
+<Layout
+  title="Memorias de una princesa rusa · Nocturne Salon | Hemeroteca TGP"
+  description="Brief completo sobre Memorias de una princesa rusa (c. 1890): historia editorial clandestina, glosario etimológico, notas al pie y precisión historiográfica."
+  headerTransparentUntilScroll={true}
+>
+  <link
+    slot="head"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,900;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <main class="min-h-screen w-full bg-[#0A0A0C] text-[#ECE6DA] pb-28 ns-shell">
+    <div class="fixed top-5 left-6 z-40">
+      <BackSlideButton fallbackUrl={NOCTURNE_INDEX_URL} />
+    </div>
+
+    <!-- Pre-Hero Dark Cinematográfico -->
+    <header class="relative w-full overflow-hidden border-b border-white/[0.08] bg-[#0A0A0C]">
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: radial-gradient(ellipse 70% 55% at 30% 0%, rgba(158, 58, 71, 0.20) 0%, rgba(10, 10, 12, 0) 68%), radial-gradient(ellipse 50% 45% at 88% 20%, rgba(200, 162, 98, 0.08) 0%, rgba(10, 10, 12, 0) 65%);"
+      ></div>
+      <div class="relative max-w-6xl mx-auto px-6 sm:px-10 pt-28 sm:pt-36 pb-14 sm:pb-20">
+        <div class="flex flex-wrap items-center gap-3 mb-5 ns-mono text-[11px] uppercase tracking-[0.22em] text-[#C8A262]">
+          <a href={NOCTURNE_INDEX_URL} class="inline-flex items-center gap-2 hover:text-white transition-colors">
+            <span class="w-2 h-2 rounded-full bg-[#9E3A47]"></span>
+            <span>Nocturne Salon</span>
+          </a>
+          <span class="text-white/25">·</span>
+          <span class="text-[#ECE6DA]/65">Expediente 01</span>
+          <span class="text-white/25">·</span>
+          <span class="text-[#9E3A47]">c. 1890 / 1893</span>
+        </div>
+
+        <h1 class="ns-display text-4xl sm:text-6xl lg:text-[4.6rem] font-black leading-[0.98] tracking-[-0.02em] text-[#F5F0E6] max-w-4xl">
+          Memorias de una<br />
+          <span class="italic font-normal text-[#C8A262]">princesa rusa</span>
+        </h1>
+
+        <p class="ns-serif text-lg sm:text-xl leading-relaxed text-[#ECE6DA]/78 max-w-3xl mt-6">
+          No es una autobiografía histórica auténtica, sino un clásico célebre de la literatura erótica clandestina de fines del siglo XIX, inscrito en la tradición de la novela libertina apócrifa.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 mt-7 ns-mono text-[11px] text-[#ECE6DA]/60">
+          <span class="px-3 py-1 rounded-full bg-[#141317] border border-white/[0.1]">Londres · c. 1890</span>
+          <span class="px-3 py-1 rounded-full bg-[#141317] border border-white/[0.1]">Bruselas · 1893</span>
+          <span class="px-3 py-1 rounded-full bg-[#141317] border border-white/[0.1]">Seudónimo: Katoumbah Pasha</span>
+          <a
+            href="#notas-al-pie"
+            class="px-3 py-1 rounded-full bg-[#9E3A47]/15 border border-[#9E3A47]/45 text-[#ECE6DA] hover:bg-[#9E3A47]/30 transition-colors"
+          >
+            9 notas etimológicas ↓
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Layout editorial: Brief completo (izq) + Glosario lateral sticky (der) -->
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 pt-14 sm:pt-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <!-- COLUMNA PRINCIPAL: Brief completo sin omisiones -->
+      <article class="lg:col-span-8 space-y-8 ns-prose">
+        <p id="ref-intro">
+          <em>Memorias de una princesa rusa</em> no es una autobiografía histórica auténtica, sino un clásico célebre de la literatura erótica clandestina de fines del siglo XIX, inscrito en la tradición de la novela libertina apócrifa. El título funciona como un artificio deliberado del género: presentar una ficción pornográfica y transgresora bajo la apariencia documental de un diario íntimo rescatado de los archivos de la nobleza zarista.
+        </p>
+
+        <section class="space-y-5">
+          <h2 class="ns-h2">I. Origen editorial y fondo reservado</h2>
+          <p>
+            La obra vio la luz originalmente en inglés bajo el título <em>Memoirs of a Russian Princess, Gleaned from Her Secret Diary</em> en Londres hacia 1890, dentro del circuito editorial subterráneo animado por Harry Sidney Nichols y Leonard Smithers —quienes operarían el célebre sello <em>Erotika Biblion Society</em>—, y circuló casi de inmediato en francés como <em>Souvenirs d'une princesse russe d'après son journal particulier et secret</em> (Bruselas, 1893), capital europea de la edición prohibida francófona.
+          </p>
+          <p>
+            Su autor real permanece anónimo, oculto tras el seudónimo orientalista de un supuesto compilador, Katoumbah Pasha (a veces hispanizado como Katumba Pasha), quien alega haber reconstruido un manuscrito marcado como <strong id="ref-1" class="ns-term">privatnyi</strong><a href="#nota-1" class="ns-fn-ref" aria-label="Ver nota 1">1</a> («privado») en el Palacio de Invierno de San Petersburgo tras la guerra de Crimea de 1854–1855.
+          </p>
+          <p>
+            En los repertorios especializados sobre el mercado subterráneo <strong id="ref-8" class="ns-term">victoriano</strong><a href="#nota-8" class="ns-fn-ref" aria-label="Ver nota 8">8</a> —como el <em>Registrum Librorum Eroticorum</em> (1936) de Alfred Rose y <em>Clandestine Erotic Fiction in English, 1800–1930</em> (1993) de Peter Mendes—, el libro figura como una pieza paradigmática de los llamados <strong id="ref-2" class="ns-term">curiosa</strong><a href="#nota-2" class="ns-fn-ref" aria-label="Ver nota 2">2</a>. El término bibliográfico <strong class="ns-term">curiosa</strong> designaba en las grandes bibliotecas europeas —como el <em>Enfer</em> de la Biblioteca Nacional de Francia o el <em>Private Case</em> del Museo Británico— el fondo reservado de impresos eróticos segregados del catálogo público.
+          </p>
+        </section>
+
+        <section class="space-y-5">
+          <h2 class="ns-h2">II. Registros genéricos y arquitectura de la ficción</h2>
+          <p>
+            Desde el punto de vista genérico, la novela articula tres registros de la cultura literaria europea: lo <strong id="ref-3" class="ns-term">apócrifo</strong><a href="#nota-3" class="ns-fn-ref" aria-label="Ver nota 3">3</a>, lo <strong id="ref-4" class="ns-term">clandestino</strong><a href="#nota-4" class="ns-fn-ref" aria-label="Ver nota 4">4</a> y lo <strong id="ref-5" class="ns-term">libertino</strong><a href="#nota-5" class="ns-fn-ref" aria-label="Ver nota 5">5</a>.
+          </p>
+          <p>
+            Ambientada en Rusia durante el breve y errático reinado del zar Pablo I (1796–1801), hijo de Catalina II la Grande, la trama adopta la forma de un diario iniciado a los catorce años por la ficticia princesa Vavara Softa, hija del príncipe Demetri y luego esposa del conde Tarásov, implicado en la conspiración palaciega que culminó con el asesinato del monarca.
+          </p>
+          <p>
+            El texto explota el tópico occidental del despotismo oriental —oponiendo el refinamiento francófono de la corte de San Petersburgo a la brutalidad de la servidumbre campesina o <strong id="ref-6" class="ns-term">muzhiks</strong><a href="#nota-6" class="ns-fn-ref" aria-label="Ver nota 6">6</a>— para desplegar una escalada de transgresiones sexuales, sadismo, incesto y crímenes de clara filiación sadiana.
+          </p>
+        </section>
+
+        <section class="space-y-5">
+          <h2 class="ns-h2">III. Trayectoria editorial, culto y deslinde bibliográfico</h2>
+          <p>
+            Su trayectoria editorial explica tanto su fama como la dificultad actual para hallarlo en mesas de novedades. Tras décadas de circulación restringida para bibliófilos, fue reeditado en Nueva York por Grove Press en 1967, en pleno retroceso de la censura anglosajona.
+          </p>
+          <p>
+            En el ámbito hispanohablante alcanzó estatus de culto al integrarse como el volumen 83 de la mítica colección <em>La Sonrisa Vertical</em> de Tusquets Editores (Barcelona), fundada en 1977 por Luis García Berlanga y Beatriz de Moura para rescatar los clásicos históricos del <strong id="ref-7" class="ns-term">erotismo</strong><a href="#nota-7" class="ns-fn-ref" aria-label="Ver nota 7">7</a>, con traducción de Iris Menéndez.
+          </p>
+          <p>
+            En la Argentina tuvo además una difusión masiva en kioscos hacia el año 2000 mediante colecciones populares ligadas a <em>Página/12</em> y reediciones económicas posteriores de editoriales como Gradifco o Editora AC. Hoy es esquivo en librerías comerciales porque <em>La Sonrisa Vertical</em> discontinuó su catálogo histórico, las tiradas locales económicas quedaron agotadas sin reimpresión y el título quedó confinado al circuito de librerías de viejo y repositorios digitales.
+          </p>
+          <p>
+            Conviene no confundirlo ni con memorias auténticas de la aristocracia rusa —como las de la princesa Ekaterina Dáshkova (1840) o <em>Educación de una princesa</em> de la gran duquesa María Pávlovna (1930)— ni con <em>Memorias de otra princesa rusa</em> (2009), libro de Elizaveta Landa prologado por Alicia Dujovne Ortiz cuyo título juega precisamente por contraste con el recuerdo de aquella célebre ficción erótica.
+          </p>
+        </section>
+
+        <!-- Precisión historiográfica para el grafo -->
+        <aside class="rounded-[20px] bg-[#111114] border border-[#C8A262]/35 p-6 sm:p-7 space-y-3 my-8">
+          <div class="ns-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#C8A262]">
+            Precisión historiográfica para el grafo
+          </div>
+          <p class="ns-serif text-[16px] leading-[1.68] text-[#ECE6DA]/88 m-0">
+            Agrupar todo el erotismo del siglo XIX bajo el rótulo «<strong class="ns-term">victoriano</strong>» introduce un anacronismo geográfico. Lo victoriano (1837–1901) corresponde estrictamente al ámbito anglosajón; en Francia —verdadero motor editorial y estético del género— el arco va del Segundo Imperio a la Belle Époque y al <strong id="ref-9" class="ns-term">fin de siècle</strong><a href="#nota-9" class="ns-fn-ref" aria-label="Ver nota 9">9</a> (literalmente «fin de siglo», expresión francesa que designa la sensibilidad decadente, simbolista y escéptica de 1880–1900). Separar esa arista geográfica hace más preciso el mapa de influencias.
+          </p>
+        </aside>
+
+        <!-- NOTAS AL PIE (desplegable para que el lector decida si las lee o no) -->
+        <section id="notas-al-pie" class="pt-6 border-t border-white/[0.1]">
+          <details id="ns-footnotes-details" class="group rounded-[18px] bg-[#111114] border border-white/[0.09] overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 px-6 py-4 cursor-pointer select-none list-none hover:bg-white/[0.025] transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="ns-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C8A262]">
+                  Notas al pie · Etimologías ({glossary.length})
+                </span>
+                <span class="hidden sm:inline ns-mono text-[10.5px] text-[#ECE6DA]/45">
+                  Opcional · desplegá para consultar el origen de cada término
+                </span>
+              </div>
+              <span class="ns-mono text-xs text-[#C8A262] transition-transform duration-200 group-open:rotate-180">⌄</span>
+            </summary>
+            <ol class="px-6 pb-6 pt-3 border-t border-white/[0.07] space-y-3.5 text-[14.5px] leading-relaxed text-[#ECE6DA]/78">
+              {glossary.map((item) => (
+                <li id={item.id} class="scroll-mt-24 flex gap-3">
+                  <span class="ns-mono text-[11px] font-semibold text-[#C8A262] shrink-0 pt-0.5">
+                    [{item.n}]
+                  </span>
+                  <div class="space-y-0.5">
+                    <strong class="text-[#F5F0E6] font-semibold">{item.term}</strong>
+                    <span class="ns-mono text-[10px] uppercase tracking-[0.12em] text-[#9E3A47] ml-2">
+                      {item.lang}
+                    </span>
+                    <p class="m-0 text-[14px] text-[#ECE6DA]/74">{item.definition}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </section>
+
+        <!-- PUENTE A HEMEROTECA (NOCTURNE SALON) Y ATLAS / GRAFO -->
+        <section class="pt-8 border-t border-white/[0.08]">
+          <div class="rounded-[22px] bg-[#111114] border border-white/[0.1] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-lg">
+              <div class="ns-mono text-[10.5px] uppercase tracking-[0.2em] text-[#C8A262]">
+                Conexión de Ecosistema · Hemeroteca ↔ Atlas
+              </div>
+              <h3 class="ns-display text-2xl text-[#F5F0E6]">
+                Continuar en <span class="italic font-normal text-[#C8A262]">Nocturne Salon</span> y el Atlas
+              </h3>
+              <p class="ns-serif text-[15px] leading-relaxed text-[#ECE6DA]/70 m-0">
+                Este brief vive en la colección <strong>Nocturne Salon</strong> de la Hemeroteca y se vincula directamente con la sala donde residen las biografías, corrientes y nodos relacionados.
+              </p>
+            </div>
+            <div class="flex flex-col sm:items-end gap-2.5 shrink-0">
+              <a
+                href={ATLAS_EROTICA_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C8A262] hover:bg-[#D7B374] text-[#0A0A0C] ns-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors"
+              >
+                <span>Ir a la sala en Atlas / Grafo</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a
+                href={NOCTURNE_INDEX_URL}
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.12] text-[#ECE6DA]/85 ns-mono text-[11px] uppercase tracking-[0.12em] transition-colors"
+              >
+                <span>← Colección Nocturne Salon</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <!-- COLUMNA LATERAL: Glosario etimológico -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="rounded-[20px] bg-[#111114] border border-white/[0.09] p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <div>
+              <div class="ns-mono text-[10px] uppercase tracking-[0.22em] text-[#9E3A47]">
+                Aparato crítico
+              </div>
+              <h2 class="ns-display text-xl text-[#F5F0E6] mt-0.5">
+                Glosario etimológico
+              </h2>
+            </div>
+            <span class="ns-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-white/[0.05] text-[#C8A262]">
+              {glossary.length} voces
+            </span>
+          </div>
+
+          <dl class="space-y-3.5 max-h-[65vh] overflow-y-auto pr-1">
+            {glossary.map((item) => (
+              <div class="pb-3 border-b border-white/[0.05] last:border-b-0 last:pb-0">
+                <dt class="flex items-baseline justify-between gap-2">
+                  <a
+                    href={`#${item.id}`}
+                    class="ns-serif text-[15px] font-semibold text-[#F5F0E6] hover:text-[#C8A262] transition-colors"
+                  >
+                    <span class="ns-mono text-[10.5px] text-[#C8A262] mr-1.5">{item.n}.</span>
+                    {item.term}
+                  </a>
+                  <span class="ns-mono text-[9.5px] uppercase tracking-[0.1em] text-[#ECE6DA]/45 shrink-0">
+                    {item.lang}
+                  </span>
+                </dt>
+                <dd class="text-[12.5px] leading-[1.52] text-[#ECE6DA]/68 mt-1">
+                  {item.definition}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <style>
+    .ns-display {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+    .ns-serif {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .ns-mono {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    .ns-h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: #f5f0e6;
+      letter-spacing: -0.01em;
+      padding-top: 0.4rem;
+    }
+    .ns-prose p {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.125rem;
+      line-height: 1.76;
+      color: rgba(236, 230, 218, 0.86);
+    }
+    .ns-term {
+      font-weight: 700;
+      color: #f7f1e6;
+      text-decoration: underline;
+      text-decoration-color: rgba(200, 162, 98, 0.45);
+      text-underline-offset: 3px;
+    }
+    .ns-fn-ref {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 0.68rem;
+      vertical-align: super;
+      margin-left: 2px;
+      padding: 0 3px;
+      border-radius: 4px;
+      color: #c8a262;
+      background: rgba(200, 162, 98, 0.12);
+      text-decoration: none;
+    }
+    .ns-fn-ref:hover {
+      background: rgba(158, 58, 71, 0.35);
+      color: #fff;
+    }
+  </style>
+
+  <script>
+    // Si el lector hace clic en cualquier llamada numérica o entrada del glosario,
+    // abre automáticamente el bloque de notas al pie antes de desplazarse.
+    document.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement | null;
+      const link = target?.closest<HTMLAnchorElement>('a[href^="#nota-"]');
+      if (!link) return;
+      const details = document.getElementById('ns-footnotes-details') as HTMLDetailsElement | null;
+      if (details && !details.open) {
+        details.open = true;
+      }
+    });
+  </script>
+</Layout>
