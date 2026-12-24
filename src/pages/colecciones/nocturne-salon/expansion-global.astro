@@ -1,0 +1,200 @@
+---
+/**
+ * src/pages/colecciones/nocturne-salon/expansion-global.astro
+ * EXP. 02 — Expansión global: Asia, África y América (y el anacronismo que hay que evitar).
+ * Estética unificada Material You Gris Grafito (#0D0E10 / #16171A / #D4A359, Gloock + Plus Jakarta Sans + Inter).
+ */
+export const prerender = true;
+
+import Layout from '../../../layouts/Layout.astro';
+import BackSlideButton from '../../../components/BackSlideButton.astro';
+
+const NOCTURNE_INDEX_URL = '/colecciones/nocturne-salon/';
+const ATLAS_EROTICA_URL = 'https://atlas.thegreatpuzzleproject.com/sala/erotica-oriente-occidente';
+
+const glossary = [
+  { n: 1, id: 'g-1', term: 'ʿilm al-bāh', lang: 'Árabe', def: 'De ʿilm («ciencia, saber sistemático») y bāh («coito, apetito sexual»): género médico-higiénico y literario clásico del mundo islámico.' },
+  { n: 2, id: 'g-2', term: 'mashairi / kanga / oríkì', lang: 'Suajili / Yoruba', def: 'Formas orales y materiales del África subsahariana: cantos poéticos suajili (mashairi), proverbios de telas kanga y alabanzas yoruba (oríkì).' },
+  { n: 3, id: 'g-3', term: 'chōnin', lang: 'Japonés', def: 'Clase mercantil urbana del shogunato Tokugawa (periodo Edo, 1603–1868) que impulsó el mercado editorial de los barrios de placer.' },
+  { n: 4, id: 'g-4', term: 'ukiyo-zōshi', lang: 'Japonés', def: '浮世草子, literalmente «libros del mundo flotante», donde ukiyo invirtió su viejo sentido budista de mundo doloroso hacia el disfrute del instante efímero.' },
+  { n: 5, id: 'g-5', term: 'shunga', lang: 'Japonés', def: '春画, «imágenes de primavera», metáfora clásica del acto sexual en grabados xilográficos.' },
+  { n: 6, id: 'g-6', term: 'enpon', lang: 'Japonés', def: '艶本, «libros ilustrados de deleite».' },
+  { n: 7, id: 'g-7', term: 'fangzhongshu', lang: 'Chino', def: '房中術, antiguos manuales taoístas de longevidad y alcoba documentados desde los manuscritos de seda de Mawangdui (siglo II a. C.).' },
+  { n: 8, id: 'g-8', term: 'cuecuechcuicatl', lang: 'Náhuatl', def: 'De cuecuech («cosquilleo, travesura, picardía») y cuicatl («canto»): piezas recogidas en los Cantares Mexicanos (siglo XVI).' },
+  { n: 9, id: 'g-9', term: 'ahuilcuicatl', lang: 'Náhuatl', def: '«Cantos de placer o regocijo» mexicas, donde danza, humor y sensualidad dialogaban con la conciencia de la muerte.' },
+  { n: 10, id: 'g-10', term: "nikte'", lang: 'Maya yucateco', def: 'Flor ritual asociada al deseo y al trance amoroso en los Cantares de Dzitbalché (c. 1740).' },
+];
+
+const featuredCards = [
+  { slug: 'las-mil-y-una-noches', title: 'Las mil y una noches', meta: 's. IX–XIV · Bagdad / El Cairo', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q8258.webp' },
+  { slug: 'antoine-galland', title: 'Antoine Galland', meta: '1704–1717 · París', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q319399.webp' },
+  { slug: 'muhammad-al-nafzawi', title: 'Muhammad al-Nafzawi', meta: 'c. 1410–1430 · Túnez', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q2962111.webp' },
+  { slug: 'papiro-satirico-erotico-turin', title: 'Papiro de Turín', meta: 'Dinastía XX · Deir el-Medina', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q3362985.webp' },
+  { slug: 'ihara-saikaku', title: 'Ihara Saikaku', meta: '1682 · Osaka / Edo', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q352561.webp' },
+  { slug: 'jin-ping-mei', title: 'Jin Ping Mei', meta: '1610 · China Ming', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q753535.webp' },
+  { slug: 'manuscritos-mawangdui-fangzhongshu', title: 'Manuscritos de Mawangdui', meta: 's. II a. C. · China Han', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q6794358.webp' },
+  { slug: 'jayadeva', title: 'Jayadeva (Gītagovinda)', meta: 's. XII · Bengala', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q335015.webp' },
+  { slug: 'cantares-mexicanos-cuecuechcuicatl', title: 'Cantares Mexicanos', meta: 's. XVI · Mesoamérica', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q3655671.webp' },
+  { slug: 'manuscrito-de-huarochiri', title: 'Manuscrito de Huarochirí', meta: 'c. 1598 · Andes centrales', img: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q498294.webp' },
+];
+---
+
+<Layout
+  title="Expansión global: Asia, África y América · Nocturne Salon | Hemeroteca TGP"
+  description="Expansión global del canon erótico fuera de Europa: mundo árabe-islámico, África, Japón Tokugawa, China Ming/Qing, India y culturas americanas."
+  headerTransparentUntilScroll={true}
+>
+  <link
+    slot="head"
+    href="https://fonts.googleapis.com/css2?family=Gloock&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <main class="min-h-screen w-full bg-[#0D0E10] text-[#F2F3F5] pb-28 eg-shell">
+    <div class="fixed top-5 left-6 z-40">
+      <BackSlideButton fallbackUrl={NOCTURNE_INDEX_URL} />
+    </div>
+
+    <header class="w-full border-b border-white/[0.08] bg-[#0D0E10]">
+      <div class="max-w-6xl mx-auto px-6 sm:px-10 pt-28 sm:pt-36 pb-14">
+        <div class="flex flex-wrap items-center gap-2.5 mb-5 eg-meta text-[11px] font-medium uppercase tracking-[0.16em] text-[#8C919A]">
+          <a href={NOCTURNE_INDEX_URL} class="inline-flex items-center gap-2 hover:text-white transition-colors">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#D4A359]"></span>
+            <span>Nocturne Salon</span>
+          </a>
+          <span class="text-white/20">·</span>
+          <span>Expediente 02</span>
+          <span class="text-white/20">·</span>
+          <span>4 horizontes globales</span>
+        </div>
+
+        <h1 class="eg-h1 text-4xl sm:text-6xl lg:text-[4.2rem] font-normal leading-[1.03] tracking-[-0.015em] text-white max-w-4xl">
+          Expansión global: Asia, África y América
+        </h1>
+
+        <p class="eg-body text-lg leading-[1.58] text-white/75 max-w-3xl mt-5">
+          El mayor punto ciego al expandir este puzzle fuera de Europa es buscar «novelas eróticas prohibidas» en todas partes. La literatura erótica clandestina tal como la conocemos nació únicamente allí donde coincidieron dos condiciones materiales: <strong>imprenta comercial urbana</strong> y <strong>censura moral estatal o religiosa</strong> (Europa moderna, China Ming/Qing y Japón Tokugawa). En el antiguo Egipto, Mesoamérica, los Andes o África subsahariana el deseo no era un género «prohibido», sino una fuerza cosmológica, satírica o ritual.
+        </p>
+      </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <article class="lg:col-span-8 space-y-10 eg-prose">
+        <section class="space-y-4">
+          <h2 class="eg-h2">I. Mundo árabe-islámico y puente norteafricano</h2>
+          <p>
+            El ciclo de <em>Las mil y una noches</em> (<em>Alf Layla wa-Layla</em>, gestado entre el sustrato persa de los <em>Hezār Afsān</em> y compilaciones árabes de Bagdad y El Cairo entre los siglos IX y XIV) es uno de los nodos más fértiles del grafo porque permite rastrear una mutación editorial exacta: <strong>Antoine Galland</strong> lo introdujo en París (1704–1717) expurgando los pasajes procaces, mientras que <strong>Richard Burton</strong> (1885–1888) y <strong>Joseph-Charles Mardrus</strong> (1899–1904) restauraron y amplificaron su erotismo para el público europeo de fin de siglo.
+          </p>
+          <p>
+            Junto a la narrativa, el mundo islámico clásico desarrolló el <strong class="eg-term">ʿilm al-bāh</strong><a href="#g-1" class="eg-fn">1</a> (del árabe <em>ʿilm</em>, «ciencia, saber sistemático», y <em>bāh</em>, «coito, apetito sexual»), un género médico-higiénico y literario que no ocultaba el placer. Sus dos grandes referentes magrebíes —puente directo entre África y Oriente Medio— son el erudito <strong>Ahmad al-Tifashi</strong> (fallecido en 1253), autor de la enciclopedia anecdótica <em>Nuzhat al-albāb</em> (<em>El esparcimiento de los corazones</em>, siglo XIII), y el tunecino <strong>Muhammad al-Nafzawi</strong>, autor de <em>Al-Rawd al-Atir</em> (<em>El jardín perfumado</em>, c. 1410–1430).
+          </p>
+        </section>
+
+        <section class="space-y-4">
+          <h2 class="eg-h2">II. África más allá del Magreb</h2>
+          <p>
+            En el noreste africano, el punto de partida inevitable es el Egipto del Reino Nuevo: por un lado, los poemas amorosos de los papiros <strong>Chester Beatty I</strong> y <strong>Harris 500</strong> (c. 1300–1150 a. C.); por otro, el célebre <strong>Papiro satírico-erótico de Turín</strong> (Cat. 2031 / CGT 55001, hallado en la aldea obrera de Deir el-Medina, Dinastía XX), que yuxtapone fábulas de animales tocando instrumentos con viñetas sexuales caricaturescas para parodiar las normas aristocráticas.
+          </p>
+          <p>
+            En el África subsahariana, en cambio, sería un error buscar un corpus impreso antiguo equivalente: la transmisión del saber erótico operó mediante la oralidad ritual, los cantos de iniciación y la poesía social —como las tradiciones suajili (<strong class="eg-term">mashairi</strong> y proverbios de las telas <strong class="eg-term">kanga</strong>) o las alabanzas yoruba (<strong class="eg-term">oríkì</strong>)<a href="#g-2" class="eg-fn">2</a>—. En el grafo conviene incorporarlos como nodos de transmisión oral y material, no forzarlos dentro de categorías librescas.
+          </p>
+        </section>
+
+        <section class="space-y-4">
+          <h2 class="eg-h2">III. Asia Oriental y Meridional (Japón, China e India)</h2>
+          <p>
+            El Japón del shogunato Tokugawa o periodo Edo (1603–1868) ofrece el paralelo más exacto con la modernidad europea por el ascenso de la clase mercantil urbana (<strong class="eg-term">chōnin</strong><a href="#g-3" class="eg-fn">3</a>) y el mercado editorial de los barrios de placer. Tres conceptos organizan ese bloque: los <strong class="eg-term">ukiyo-zōshi</strong><a href="#g-4" class="eg-fn">4</a> (浮世草子, literalmente «libros del mundo flotante», donde <em>ukiyo</em> invirtió su viejo sentido budista de «mundo transitorio y doloroso» hacia el disfrute del instante efímero), inaugurados en Osaka por <strong>Ihara Saikaku</strong> con <em>Kōshoku Ichidai Otoko</em> (<em>Vida de un hombre amoroso</em>, 1682; ilustrado en su edición de Edo de 1684 por el maestro xilógrafo <strong>Hishikawa Moronobu</strong>) y <em>Kōshoku Gonin Onna</em> (<em>Cinco mujeres apasionadas</em>, 1686); los grabados <strong class="eg-term">shunga</strong><a href="#g-5" class="eg-fn">5</a> (春画, «imágenes de primavera»); y los <strong class="eg-term">enpon</strong><a href="#g-6" class="eg-fn">6</a> (艶本, «libros ilustrados de deleite»).
+          </p>
+          <p>
+            En China, a los antiguos manuales taoístas de longevidad y alcoba (<strong class="eg-term">fangzhongshu</strong><a href="#g-7" class="eg-fn">7</a>, 房中術, documentados desde los manuscritos de seda de Mawangdui, siglo II a. C.) les sucedió durante las dinastías Ming y Qing la gran novela erótico-costumbrista urbana: el anónimo <em>Jin Ping Mei</em> (<em>El ciruelo en el vaso de oro</em>, firmado bajo el seudónimo Lanling Xiaoxiao Sheng, primera edición xilográfica en 1610, prohibido reiteradamente pero leído en secreto por la élite letrada) y <em>Rou Putuan</em> (<em>La alfombrilla de oración carnal</em>, 1657) de <strong>Li Yu</strong>.
+          </p>
+          <p>
+            En India, más allá del <em>Kama Sutra</em>, el eje se amplía con la lírica sagrada-sensual del <em>Gītagovinda</em> de <strong>Jayadeva</strong> (Bengala, siglo XII) y el tratado <em>Ananga Ranga</em> de <strong>Kalyanamalla</strong> (siglos XV–XVI), fundamental para el grafo porque <strong>Richard Burton</strong> y <strong>Forster Fitzgerald Arbuthnot</strong> lo tradujeron clandestinamente al inglés en 1885.
+          </p>
+        </section>
+
+        <section class="space-y-4">
+          <h2 class="eg-h2">IV. Culturas americanas: qué relatos sobreviven</h2>
+          <p>
+            Casi toda la literatura indígena que conservamos atravesó el filtro de la escritura alfabética colonial (siglos XVI–XVIII), muchas veces recopilada por frailes o letrados indígenas durante campañas evangelizadoras que expurgaron lo que juzgaban obsceno. Aun así, sobrevivieron testimonios directos de enorme riqueza:
+          </p>
+          <p>
+            <strong>Mesoamérica náhuatl:</strong> en el manuscrito de los <em>Cantares Mexicanos</em> (siglo XVI, con edición crítica bilingüe coordinada por <strong>Miguel León-Portilla</strong> en la UNAM, 2011–2019) se conservan los <strong class="eg-term">cuecuechcuicatl</strong><a href="#g-8" class="eg-fn">8</a> y los <strong class="eg-term">ahuilcuicatl</strong><a href="#g-9" class="eg-fn">9</a> (analizados por <strong>Patrick Johansson</strong> en <em>Ahuilcuicatl. Cantos eróticos de los mexicas</em>, 2018), donde danza, humor y sensualidad dialogaban con la conciencia de la muerte. A esto se suma <em>La historia del tohuenyo</em> (preservada en el <em>Códice Florentino</em> y estudiada por León-Portilla en <em>Estudios de Cultura Náhuatl</em>, vol. 1, 1959, y en <em>Erótica náhuatl</em>, 2018), narración mítica sobre un forastero desnudo (<strong>Tezcatlipoca</strong>) que enciende el deseo de la hija del gobernante tolteca <strong>Huémac</strong>.
+          </p>
+          <p>
+            <strong>Área maya:</strong> los <em>Cantares de Dzitbalché</em> (manuscrito en maya yucateco de Campeche datado hacia 1740, rescatado en 1942 y traducido por <strong>Alfredo Barrera Vásquez</strong> en 1965) incluyen cantos rituales de deseo y trance amoroso en torno a la flor <strong class="eg-term">nikte'</strong><a href="#g-10" class="eg-fn">10</a>.
+          </p>
+          <p>
+            <strong>Mundo andino:</strong> el <em>Manuscrito quechua de Huarochirí</em> (compuesto entre c. 1598 y principios del siglo XVII bajo el impulso del extirpador <strong>Francisco de Ávila</strong>; edición crítica de <strong>Gerald Taylor</strong>, 1987) conserva mitos cargados de fecundidad y sexualidad sagrada —como el episodio de <strong>Cuniraya Viracocha</strong> y Cahuillaca o el culto a <strong>Chaupiñamca</strong>—. Como contrapunto material no escrito, la <strong>cerámica erótica moche</strong> (costa norte del Perú, siglos II–VIII d. C.) muestra que el sexo representado en vasijas funerarias articulaba intercambios de energía vital con los ancestros, no pornografía recreativa.
+          </p>
+        </section>
+
+        <!-- Tarjetas con miniaturas R2 en escala de grises -->
+        <section class="pt-6 border-t border-white/[0.08] space-y-5">
+          <div class="flex items-end justify-between gap-4">
+            <h2 class="eg-h2 m-0">Nodos con archivo visual en R2</h2>
+            <a href={ATLAS_EROTICA_URL} target="_blank" rel="noopener noreferrer" class="eg-meta text-[11px] uppercase tracking-[0.12em] text-[#D4A359] hover:text-white transition-colors">
+              Ver sala completa ↗
+            </a>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {featuredCards.map((c) => (
+              <a
+                href={`https://atlas.thegreatpuzzleproject.com/entidad/${c.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex items-center gap-3.5 rounded-[16px] bg-[#16171A] hover:bg-[#1E2024] border border-white/[0.08] hover:border-white/[0.16] p-3 transition-all"
+              >
+                <div class="w-16 h-16 rounded-[12px] overflow-hidden bg-[#121316] shrink-0">
+                  <img src={c.img} alt={c.title} loading="lazy" class="w-full h-full object-cover object-[50%_24%] grayscale contrast-[1.06] brightness-[0.92] group-hover:grayscale-[25%] transition-all" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="eg-meta text-[10px] uppercase tracking-[0.12em] text-[#666B73] truncate">{c.meta}</div>
+                  <div class="eg-h1 text-[17px] text-white leading-tight truncate mt-0.5">{c.title}</div>
+                </div>
+                <span class="eg-meta text-xs text-white/40 group-hover:text-[#D4A359] pr-1">↗</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      </article>
+
+      <!-- Glosario lateral sticky -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="rounded-[20px] bg-[#16171A] border border-white/[0.08] p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <div>
+              <div class="eg-meta text-[10px] font-medium uppercase tracking-[0.14em] text-[#8C919A]">Aparato crítico</div>
+              <h2 class="eg-h1 text-xl font-normal text-white mt-0.5">Glosario intercultural</h2>
+            </div>
+            <span class="eg-meta text-[10.5px] px-2.5 py-0.5 rounded-full bg-white/[0.05] text-[#D4A359]">{glossary.length} voces</span>
+          </div>
+          <dl class="space-y-3.5 max-h-[65vh] overflow-y-auto pr-1">
+            {glossary.map((g) => (
+              <div id={g.id} class="scroll-mt-24 pb-3 border-b border-white/[0.06] last:border-b-0 last:pb-0">
+                <dt class="flex items-baseline justify-between gap-2">
+                  <span class="eg-body text-[14px] font-semibold text-white">
+                    <span class="eg-meta text-[10.5px] text-[#D4A359] mr-1.5">{g.n}.</span>{g.term}
+                  </span>
+                  <span class="eg-meta text-[9.5px] uppercase tracking-[0.1em] text-[#666B73] shrink-0">{g.lang}</span>
+                </dt>
+                <dd class="eg-body text-[12.5px] leading-[1.52] text-white/68 mt-1">{g.def}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <style>
+    .eg-h1 { font-family: 'Gloock', Georgia, serif; }
+    .eg-body, .eg-h2 { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .eg-meta { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .eg-h2 { font-size: 1.35rem; font-weight: 600; color: #f2f3f5; padding-top: 0.35rem; }
+    .eg-prose p { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-size: 1.02rem; line-height: 1.72; color: rgba(242, 243, 245, 0.8); }
+    .eg-term { font-weight: 600; color: #ffffff; text-decoration: underline; text-decoration-color: rgba(212, 163, 89, 0.45); text-underline-offset: 3px; }
+    .eg-fn { font-family: 'Inter', system-ui, sans-serif; font-size: 0.68rem; font-weight: 600; vertical-align: super; margin-left: 2px; padding: 0 4px; border-radius: 4px; color: #e8c88a; background: rgba(212, 163, 89, 0.14); text-decoration: none; }
+    .eg-fn:hover { background: rgba(212, 163, 89, 0.3); color: #fff; }
+  </style>
+</Layout>

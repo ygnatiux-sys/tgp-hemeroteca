@@ -22,6 +22,19 @@ const entries = [
     subtitulo: 'Diario íntimo apócrifo, circuito editorial subterráneo (Londres / Bruselas) y la precisión sobre el fin de siècle frente a lo victoriano.',
     meta: '9 notas etimológicas · Glosario lateral · Edición íntegra',
     href: '/colecciones/nocturne-salon/memorias-de-una-princesa-rusa/',
+    imgUrl: '/images/nocturne-salon/princesa-rusa-romanov.jpg',
+    credit: 'Reconstrucción visual · Época Romanov',
+  },
+  {
+    slug: 'expansion-global',
+    numero: '02',
+    volanta: 'Asia · África · América',
+    titulo: 'Expansión global: el anacronismo que hay que evitar',
+    subtitulo: 'Del ʿilm al-bāh y Las mil y una noches al Japón Tokugawa (ukiyo-zōshi, shunga), China Ming/Qing, India y los corpus indígenas americanos.',
+    meta: '4 horizontes globales · 10 voces interculturales · Nodos R2',
+    href: '/colecciones/nocturne-salon/expansion-global/',
+    imgUrl: 'https://storage.thegreatpuzzleproject.com/vault-media/entidades/Q8258.webp',
+    credit: 'Public domain / R2 TGP',
   },
 ];
 
@@ -215,8 +228,8 @@ const canonClasico = [
           >
             <div class="relative md:col-span-5 min-h-[240px] md:min-h-[300px] overflow-hidden border-b md:border-b-0 md:border-r border-white/[0.08] bg-[#121316]">
               <img
-                src="/images/nocturne-salon/princesa-rusa-romanov.jpg"
-                alt="Retrato de salón de época Romanov para Memorias de una princesa rusa"
+                src={item.imgUrl}
+                alt={item.titulo}
                 class="w-full h-full object-cover object-[50%_28%] grayscale contrast-[1.06] brightness-[0.92] transition-all duration-500 ease-out group-hover:grayscale-[30%] group-hover:brightness-100 group-hover:scale-[1.03]"
                 loading="eager"
                 decoding="async"
@@ -226,7 +239,7 @@ const canonClasico = [
                 style="background: linear-gradient(180deg, rgba(13,14,16,0.08) 0%, rgba(13,14,16,0.0) 55%, rgba(18,19,22,0.72) 100%);"
               ></div>
               <span class="pointer-events-none absolute bottom-3 left-4 ns-meta text-[10.5px] text-white/60">
-                Reconstrucción visual · Época Romanov
+                {item.credit}
               </span>
             </div>
 
