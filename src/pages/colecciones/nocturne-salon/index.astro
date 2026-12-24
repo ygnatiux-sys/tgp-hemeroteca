@@ -220,127 +220,104 @@ const canonClasico = [
         </span>
       </div>
 
-      <div class="grid grid-cols-1 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {entries.map((item) => (
-          <a
-            href={item.href}
-            class="group grid grid-cols-1 md:grid-cols-12 rounded-[24px] bg-[#16171A] hover:bg-[#1E2024] border border-white/[0.08] hover:border-white/[0.16] transition-all duration-300 overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
-          >
-            <div class="relative md:col-span-5 min-h-[240px] md:min-h-[300px] overflow-hidden border-b md:border-b-0 md:border-r border-white/[0.08] bg-[#121316]">
-              <img
-                src={item.imgUrl}
-                alt={item.titulo}
-                class="w-full h-full object-cover object-[50%_28%] grayscale contrast-[1.06] brightness-[0.92] transition-all duration-500 ease-out group-hover:grayscale-[30%] group-hover:brightness-100 group-hover:scale-[1.03]"
-                loading="eager"
-                decoding="async"
-              />
-              <div
-                class="pointer-events-none absolute inset-0"
-                style="background: linear-gradient(180deg, rgba(13,14,16,0.08) 0%, rgba(13,14,16,0.0) 55%, rgba(18,19,22,0.72) 100%);"
-              ></div>
-              <span class="pointer-events-none absolute bottom-3 left-4 ns-meta text-[10.5px] text-white/60">
-                {item.credit}
-              </span>
-            </div>
-
-            <div class="md:col-span-7 p-7 sm:p-10 flex flex-col justify-between gap-6">
-              <div class="space-y-3.5">
-                <div class="flex flex-wrap items-center gap-2.5 ns-meta text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#8C919A]">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#D4A359]"></span>
-                  <span>EXP. {item.numero}</span>
-                  <span class="text-white/20">·</span>
-                  <span>{item.volanta}</span>
-                </div>
-                <h3 class="ns-h1 text-3xl sm:text-4xl font-normal text-white leading-[1.08]">
-                  {item.titulo}
-                </h3>
-                <p class="ns-body text-[15.5px] leading-[1.58] text-white/75">
-                  {item.subtitulo}
-                </p>
-                <div class="ns-meta text-[11.5px] text-[#666B73]">
-                  {item.meta}
-                </div>
-              </div>
-
-              <div class="pt-1">
-                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#D4A359]/14 group-hover:bg-[#D4A359] border border-[#D4A359]/35 group-hover:border-[#D4A359] ns-meta text-[12px] font-medium text-[#E8C88A] group-hover:text-[#111214] transition-all duration-300">
-                  <span>Leer brief completo</span>
-                  <span class="transition-transform duration-300 group-hover:translate-x-1">→</span>
+          <article class="group flex flex-col rounded-xl overflow-hidden border border-white/10 bg-[#121413] hover:border-[#B87333]/65 transition-all duration-300">
+            <a href={item.href} class="flex flex-col flex-1">
+              <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0A0B]">
+                <img
+                  src={item.imgUrl}
+                  alt={item.titulo}
+                  loading="eager"
+                  decoding="async"
+                  class="w-full h-full object-cover object-[50%_28%] group-hover:scale-[1.03] transition-transform duration-500"
+                />
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#0A0A0B]/85 border border-[#B87333]/45 font-mono text-[10px] uppercase tracking-wider text-[#DFBE82]">
+                  {item.volanta}
                 </span>
               </div>
-            </div>
-          </a>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
+                <div>
+                  <span class="font-mono text-[11px] text-[#9AA0A6]">
+                    EXP. {item.numero} · {item.credit}
+                  </span>
+                  <h3 class="font-['Gloock'] text-xl text-[#F5F2EB] group-hover:text-[#fbbf24] transition-colors mt-1 leading-snug line-clamp-2">
+                    {item.titulo}
+                  </h3>
+                  <p class="mt-2 text-xs text-[#B5B9C0] leading-relaxed line-clamp-3">
+                    {item.subtitulo}
+                  </p>
+                </div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#B87333] group-hover:text-[#fbbf24]">
+                  Abrir brief →
+                </span>
+              </div>
+            </a>
+          </article>
         ))}
       </div>
 
-      <!-- CANON CLÁSICO: 10 fichas con miniatura R2 Wikimedia en gris Material -->
-      <div class="mt-20 sm:mt-24">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-white/[0.08] pb-4 mb-9 gap-3">
+      <!-- CANON CLÁSICO: 10 fichas con la misma estética y tamaño de cards de Últimas -->
+      <div class="mt-16 sm:mt-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-white/[0.08] pb-4 mb-8 gap-3">
           <div>
-            <span class="ns-meta text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#D4A359]">
+            <span class="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#DFBE82]">
               Canon Clásico · Conectado a Atlas TGP
             </span>
-            <h2 class="ns-h2 text-2xl sm:text-[1.7rem] font-semibold text-white mt-1">
+            <h2 class="font-['Gloock'] text-2xl sm:text-3xl font-normal text-[#F5F2EB] mt-1">
               10 obras y autores fundamentales
             </h2>
           </div>
-          <span class="ns-meta text-[11.5px] text-[#8C919A]">
+          <span class="font-mono text-[11px] text-[#9AA0A6]">
             Miniaturas resguardadas en R2 · Notas sincronizadas con D1
           </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {canonClasico.map((item) => (
-            <a
-              href={`https://atlas.thegreatpuzzleproject.com/entidad/${item.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="group flex flex-col rounded-[18px] bg-[#16171A] hover:bg-[#1E2024] border border-white/[0.08] hover:border-white/[0.16] overflow-hidden transition-all duration-300 hover:-translate-y-0.5"
-            >
-              <!-- Miniatura Wiki resguardada en R2 (escala de grises sobria, estilo Aubrey Beardsley) -->
-              <div class="relative h-[186px] bg-[#1A1B1F] overflow-hidden">
-                <img
-                  src={item.imgUrl}
-                  alt={item.autor}
-                  loading="lazy"
-                  decoding="async"
-                  class="w-full h-full object-cover object-[50%_22%] grayscale contrast-[1.06] brightness-[0.9] transition-all duration-500 ease-out group-hover:grayscale-[30%] group-hover:brightness-[0.98] group-hover:scale-[1.03]"
-                />
-                <div
-                  class="pointer-events-none absolute inset-0"
-                  style="background: linear-gradient(180deg, rgba(13,14,16,0.22) 0%, rgba(13,14,16,0.0) 45%, rgba(22,23,26,0.95) 100%);"
-                ></div>
-                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-[#D4A359]/20 border border-[#D4A359]/38 text-[#F3CF8E] ns-meta text-[9.5px] font-semibold uppercase tracking-[0.1em] backdrop-blur-md">
-                  {item.badge}
-                </span>
-                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-[#0D0E10]/78 border border-white/[0.14] text-white/80 ns-meta text-[10px] font-semibold backdrop-blur-md">
-                  {item.num}
-                </span>
-              </div>
-
-              <!-- Cuerpo -->
-              <div class="flex-1 p-5 flex flex-col gap-2.5">
-                <div class="ns-meta text-[10px] font-medium uppercase tracking-[0.13em] text-[#666B73]">
-                  {item.fechaLugar}
-                </div>
-                <h3 class="ns-h1 text-[23px] font-normal leading-[1.12] text-white">
-                  {item.autor}
-                </h3>
-                <div class="ns-body text-[13px] font-medium text-[#D4A359]/90 -mt-1">
-                  {item.obra}
-                </div>
-                <p class="ns-body text-[13.5px] leading-[1.52] text-white/74 mt-1">
-                  {item.nota}
-                </p>
-
-                <div class="mt-auto pt-3.5 border-t border-white/[0.08] flex items-center justify-between gap-2 ns-meta text-[11px] text-[#666B73]">
-                  <span class="truncate">{item.credit}</span>
-                  <span class="shrink-0 text-white/70 group-hover:text-[#D4A359] transition-colors">
-                    Ficha ↗
+            <article class="group flex flex-col rounded-xl overflow-hidden border border-white/10 bg-[#121413] hover:border-[#B87333]/65 transition-all duration-300">
+              <a
+                href={`https://atlas.thegreatpuzzleproject.com/entidad/${item.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex flex-col flex-1"
+              >
+                <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0A0B]">
+                  <img
+                    src={item.imgUrl}
+                    alt={item.autor}
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover object-[50%_22%] group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                  <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#0A0A0B]/85 border border-[#B87333]/45 font-mono text-[10px] uppercase tracking-wider text-[#DFBE82]">
+                    {item.badge}
                   </span>
                 </div>
-              </div>
-            </a>
+
+                <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
+                  <div>
+                    <span class="font-mono text-[11px] text-[#9AA0A6]">
+                      {item.fechaLugar}
+                    </span>
+                    <h3 class="font-['Gloock'] text-xl text-[#F5F2EB] group-hover:text-[#fbbf24] transition-colors mt-1 leading-snug line-clamp-2">
+                      {item.autor} — {item.obra}
+                    </h3>
+                    <p class="mt-2 text-xs text-[#B5B9C0] leading-relaxed line-clamp-3">
+                      {item.nota}
+                    </p>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <span class="font-mono text-[11px] uppercase tracking-wider text-[#B87333] group-hover:text-[#fbbf24]">
+                      Abrir ficha ↗
+                    </span>
+                    <span class="font-mono text-[10px] text-[#7D828A] truncate max-w-[55%]">
+                      {item.credit}
+                    </span>
+                  </div>
+                </div>
+              </a>
+            </article>
           ))}
         </div>
       </div>
